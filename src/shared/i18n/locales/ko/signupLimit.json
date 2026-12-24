@@ -1,0 +1,23 @@
+{
+  "title": "가입 인원 제한",
+  "description": "저장하면 바로 적용됩니다. 지금 인원보다 작게 줄여도 기존 회원은 그대로이고 새 가입만 막힙니다.",
+  "field": {
+    "maxMale": "남성 정원",
+    "maxFemale": "여성 정원",
+    "maxOther": "성별 기타 정원",
+    "maxDaily": "하루 가입자 수"
+  },
+  "current": "지금 {{value}}명",
+  "today": "오늘 {{value}}명",
+  "full": "마감",
+  "unit": "명",
+  "unlimited": "제한 없음",
+  "unlimitedOf": "{{field}} 제한 없음",
+  "zeroHint": "0을 입력하면 가입을 받지 않습니다.",
+  "confirm": {
+    "title": "가입 인원 제한을 바꿀까요?",
+    "change": "{{field}}: {{before}} → {{after}}",
+    "blocked": "\n저장하면 새 가입이 막히는 항목: {{fields}}"
+  },
+  "saved": "가입 인원 제한을 저장했습니다."
+}

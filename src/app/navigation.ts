@@ -13,5 +13,6 @@ export interface NavItem {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', labelKey: 'nav.home', end: true },
+  { to: '/signup-limit', labelKey: 'nav.signupLimit' },
   { to: '/settings', labelKey: 'nav.settings' },
 ];
