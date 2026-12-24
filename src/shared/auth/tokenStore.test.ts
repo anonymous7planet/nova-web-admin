@@ -26,6 +26,17 @@ describe('tokenStore', () => {
     expect(tokenStore.isAccessTokenExpiringSoon()).toBe(true);
   });
 
+  it('토큰이 바뀌거나 지워지면 알리고, 구독을 끊으면 알리지 않는다', () => {
+    const listener = vi.fn();
+    const unsubscribe = tokenStore.subscribe(listener);
+    tokenStore.setTokens(tokenInfo('1'));
+    tokenStore.clear();
+    expect(listener).toHaveBeenCalledTimes(2);
+    unsubscribe();
+    tokenStore.setTokens(tokenInfo('2'));
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+
   it('refresh token 은 만료 시간이 지나면 사라진다', () => {
     vi.useFakeTimers();
     tokenStore.setTokens({ ...tokenInfo('1'), refreshTokenExpiresIn: 10 });

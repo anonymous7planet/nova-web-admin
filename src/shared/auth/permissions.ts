@@ -1,0 +1,49 @@
+/**
+ * 관리자 역할과 화면별 권한 (확정한 전체 표: `docs/admin-permissions.md`)
+ *
+ * 비유: Spring Security 의 `hasAnyRole(...)` 설정을 한 파일에 모은 것.
+ * 화면에서 숨기는 것은 편의일 뿐이고, 실제로 막는 것은 서버다.
+ *
+ * 새 화면 추가: `PERMISSIONS` 에 한 줄 → router.tsx 의 `RequirePermission` 과 navigation.ts 에서 사용
+ */
+
+/** 역할 코드 (nova-api `AdminRoleCode` 와 같은 값) */
+export const AdminRoleCode = {
+  SYSTEM_ADMIN: 'ROLE_SYSTEM',
+  ADMIN: 'ROLE_ADMIN',
+  MANAGER: 'ROLE_MANAGER',
+  ANALYST: 'ROLE_ANALYST',
+} as const;
+export type AdminRoleCode = (typeof AdminRoleCode)[keyof typeof AdminRoleCode];
+
+const ADMIN_UP: readonly AdminRoleCode[] = [AdminRoleCode.SYSTEM_ADMIN, AdminRoleCode.ADMIN];
+const MANAGER_UP: readonly AdminRoleCode[] = [...ADMIN_UP, AdminRoleCode.MANAGER];
+
+/** 권한 → 할 수 있는 역할. 화면이 있는 것만 넣는다 */
+const PERMISSIONS = {
+  'signupLimit:view': MANAGER_UP,
+  'signupLimit:edit': ADMIN_UP,
+} satisfies Record<string, readonly AdminRoleCode[]>;
+export type Permission = keyof typeof PERMISSIONS;
+
+/** 이 역할이 그 권한을 가졌는지. 역할을 모르면(null) 항상 false */
+export function hasPermission(role: AdminRoleCode | null, permission: Permission): boolean {
+  return role !== null && PERMISSIONS[permission].includes(role);
+}
+
+/**
+ * access token(JWT) 의 `role` 값을 읽는다. 읽을 수 없거나 관리자 역할이 아니면 null.
+ *
+ * 서명은 검사하지 않는다. 화면 표시용이며, 위조한 토큰은 서버가 거부한다.
+ */
+export function readRole(accessToken: string | null): AdminRoleCode | null {
+  try {
+    const payload = accessToken?.split('.')[1] ?? '';
+    const { role } = JSON.parse(atob(payload.replaceAll('-', '+').replaceAll('_', '/'))) as {
+      role?: unknown;
+    };
+    return Object.values(AdminRoleCode).find((code) => code === role) ?? null;
+  } catch {
+    return null;
+  }
+}

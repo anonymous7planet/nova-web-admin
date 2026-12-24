@@ -31,8 +31,15 @@ const REFRESH_TOKEN_KEY = 'auth.refreshToken';
 let accessToken: string | null = null;
 /** access token 만료 시각 (ms) */
 let accessTokenExpiresAt: number | null = null;
+const listeners = new Set<() => void>();
 
 export const tokenStore = {
+  /** 토큰이 바뀔 때마다 알려 준다. 돌려받은 함수를 부르면 그만 듣는다 (`useAdminRole` 용) */
+  subscribe(listener: () => void): () => void {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  },
+
   getAccessToken(): string | null {
     return accessToken;
   },
@@ -55,6 +62,7 @@ export const tokenStore = {
     localStore.set(REFRESH_TOKEN_KEY, tokenInfo.refreshToken, {
       ttl: tokenInfo.refreshTokenExpiresIn * 1000,
     });
+    listeners.forEach((listener) => listener());
   },
 
   /** 모든 토큰을 지운다 (로그아웃·세션 만료) */
@@ -62,5 +70,6 @@ export const tokenStore = {
     accessToken = null;
     accessTokenExpiresAt = null;
     localStore.remove(REFRESH_TOKEN_KEY);
+    listeners.forEach((listener) => listener());
   },
 };

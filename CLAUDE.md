@@ -37,7 +37,7 @@ Claude Code가 이 저장소에서 작업할 때 따르는 안내서입니다.
 - nova-api(Spring Cloud MSA)와 연동하는 **관리자 사이트**입니다. nova-web에서 필요한 부분을 가져와 만들었습니다.
 - 기술: React 19, TypeScript 7, Vite 8, React Router 8, TanStack Query 5, Zustand 5, axios, React Hook Form + Zod, i18next, dayjs, Tailwind CSS 4, shadcn/ui 방식, oxlint, Prettier, Vitest + Testing Library + MSW.
 - Node 24 LTS (`.nvmrc`).
-- **반응형 웹**입니다. 휴대폰(320px)부터 PC까지 모든 화면이 동작해야 합니다. 기준: `docs/conventions.md` "반응형"
+- **PC 웹이 주인 반응형 웹**입니다. PC 화면을 먼저 설계하고, 휴대폰(320px)에서도 동작해야 합니다. 기준: `docs/conventions.md` "반응형"
 - 화면 문구는 한국어만 둡니다. 그래도 직접 쓰지 않고 번역 키를 씁니다.
 
 ## 3. 명령어
@@ -56,5 +56,6 @@ docker compose up -d --build   # Docker로 실행 (nova-api 먼저 실행)
 - 코드 규칙: `docs/conventions.md`
 - 새 화면: `src/pages/XxxPage.tsx` → `src/app/router.tsx` → 메뉴에 보이려면 `src/app/navigation.ts`
 - 메뉴에는 실제로 동작하는 화면만 넣습니다.
+- 역할별 권한: `docs/admin-permissions.md` 표를 보고 `src/shared/auth/permissions.ts`에 추가합니다.
 - API 연동 근거: nova-api `docs/api-client-guide.md`, 관리자 메뉴 설계: nova-api `docs/admin/`
 - `src/shared`는 nova-web에서 가져온 공통 코드입니다. 공통 버그를 고치면 nova-web에도 알립니다.

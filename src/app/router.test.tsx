@@ -6,7 +6,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { useAuthStore } from '@/features/auth';
 import { tokenStore } from '@/shared/auth/tokenStore';
 import { eventBus } from '@/shared/lib/eventBus';
-import { fail, tokenInfo } from '@/test/msw/fixtures';
+import { accessTokenOf, fail, ok, tokenInfo } from '@/test/msw/fixtures';
 import { API } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 import { createQueryClient } from './queryClient';
@@ -27,6 +27,58 @@ function signedIn() {
   tokenStore.setTokens(tokenInfo('saved'));
   useAuthStore.setState({ user: { loginId: 'planet01', name: '홍길동' }, status: 'checking' });
 }
+
+/** 역할을 정해 로그인한 상태. 앱을 열 때 재발급받는 토큰에 역할이 들어 있다 */
+function signedInAs(role: string) {
+  signedIn();
+  server.use(
+    mock.post(API('/api/auth/v1/token/refresh'), () =>
+      HttpResponse.json(
+        ok({ tokenInfo: { ...tokenInfo('refreshed'), accessToken: accessTokenOf(role) } }),
+      ),
+    ),
+  );
+}
+
+describe('역할별 메뉴 권한', () => {
+  const LIMIT_API = API('/api/auth/v1/admin/signup-limit');
+
+  it.each([
+    ['ROLE_SYSTEM', true],
+    ['ROLE_ADMIN', true],
+    ['ROLE_MANAGER', true],
+    ['ROLE_ANALYST', false],
+  ])('%s 의 가입 인원 제한 메뉴 표시: %s', async (role, visible) => {
+    signedInAs(role);
+    renderApp('/');
+    expect(await screen.findByRole('link', { name: '설정' })).toBeInTheDocument();
+    expect(screen.queryAllByRole('link', { name: '가입 인원 제한' })).toHaveLength(visible ? 1 : 0);
+  });
+
+  it('권한이 없으면 주소를 직접 입력해도 막고, 서버에 요청하지 않는다', async () => {
+    const called = vi.fn();
+    server.use(
+      mock.get(LIMIT_API, () => {
+        called();
+        return HttpResponse.json(ok(null));
+      }),
+    );
+    signedInAs('ROLE_ANALYST');
+    renderApp('/signup-limit');
+    expect(await screen.findByRole('heading', { name: '접근 권한이 없습니다.' })).toBeVisible();
+    expect(called).not.toHaveBeenCalled();
+  });
+
+  it('토큰이 재발급되어 역할이 바뀌면 메뉴도 바로 바뀐다', async () => {
+    signedInAs('ROLE_MANAGER');
+    renderApp('/');
+    expect(await screen.findByRole('link', { name: '가입 인원 제한' })).toBeInTheDocument();
+    act(() =>
+      tokenStore.setTokens({ ...tokenInfo('new'), accessToken: accessTokenOf('ROLE_ANALYST') }),
+    );
+    expect(screen.queryByRole('link', { name: '가입 인원 제한' })).not.toBeInTheDocument();
+  });
+});
 
 describe('관리자 화면 흐름', () => {
   beforeEach(() => useAuthStore.setState({ user: null, status: 'checking' }));

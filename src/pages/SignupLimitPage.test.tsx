@@ -2,7 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { http as mock, HttpResponse } from 'msw';
 import { Toaster } from 'sonner';
 import { DialogHost } from '@/shared/ui/dialog/DialogHost';
-import { fail, ok } from '@/test/msw/fixtures';
+import { tokenStore } from '@/shared/auth/tokenStore';
+import { accessTokenOf, fail, ok, tokenInfo } from '@/test/msw/fixtures';
 import { API } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
@@ -44,11 +45,31 @@ function renderPage() {
   );
 }
 
+function signInAs(role: string) {
+  tokenStore.setTokens({ ...tokenInfo(), accessToken: accessTokenOf(role) });
+}
+
 const input = (name: string) => screen.findByRole('textbox', { name });
 const saveButton = () => screen.getByRole('button', { name: '저장' });
 const confirmSave = async () => within(await screen.findByRole('dialog'));
 
 describe('SignupLimitPage', () => {
+  beforeEach(() => signInAs('ROLE_ADMIN'));
+
+  it('변경 권한이 없는 매니저에게는 값만 보여 주고 입력칸과 저장 버튼을 숨긴다', async () => {
+    signInAs('ROLE_MANAGER');
+    mockApi();
+    renderPage();
+    expect(await screen.findByText('50명')).toBeInTheDocument();
+    expect(screen.getByText('지금 32명')).toBeInTheDocument();
+    expect(screen.getByText('제한 없음')).toBeInTheDocument();
+    expect(screen.getAllByText('마감')).toHaveLength(1);
+    expect(screen.getByText(/조회만 할 수 있습니다/)).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '저장' })).not.toBeInTheDocument();
+  });
+
   it('제한과 지금 인원을 보여 주고, 다 찬 항목에만 마감을 표시한다', async () => {
     mockApi();
     renderPage();

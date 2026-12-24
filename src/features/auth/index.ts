@@ -5,6 +5,7 @@
  */
 export { LoginForm } from './components/LoginForm';
 export { RequireAuth } from './components/RequireAuth';
+export { RequirePermission } from './components/RequirePermission';
 export { useLogin, useLogout } from './hooks/useAuth';
 export { useAuthBootstrap } from './hooks/useAuthBootstrap';
 export { useAuthStore, type AuthStatus } from './model/authStore';
