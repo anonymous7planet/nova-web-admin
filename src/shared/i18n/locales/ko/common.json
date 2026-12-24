@@ -61,10 +61,7 @@
     }
   },
   "home": {
-    "welcome": "{{name}}님, 환영합니다",
-    "account": "로그인 정보",
-    "loginId": "아이디",
-    "name": "이름"
+    "welcome": "{{name}}님, 환영합니다"
   },
   "select": {
     "placeholder": "선택하세요"
