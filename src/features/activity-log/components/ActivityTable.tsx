@@ -7,6 +7,7 @@ import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { AdminRoleCode } from '@/shared/auth/permissions';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { Badge } from '@/shared/ui/Badge';
 import { DataTable, type DataTableColumn } from '@/shared/ui/DataTable';
@@ -30,6 +31,11 @@ function columnsOf(
   f: ReturnType<typeof useFormatter>,
 ): DataTableColumn<ActivityResponse>[] {
   const none = t('none');
+  /** 권한 변경은 코드로 기록되므로 이름으로 바꿔 보여 준다 */
+  const valueOf = (value: string | null) => {
+    const role = Object.values(AdminRoleCode).find((code) => code === value);
+    return role ? tAccount(`role.${role}`) : (value ?? none);
+  };
   const nowrap = 'whitespace-nowrap';
   return [
     {
@@ -85,7 +91,7 @@ function columnsOf(
           <>
             {changes.map(({ field, before, after }) => (
               <p key={field}>
-                {t('change', { field, before: before ?? none, after: after ?? none })}
+                {t('change', { field, before: valueOf(before), after: valueOf(after) })}
               </p>
             ))}
             {reason && (

@@ -1,5 +1,5 @@
 /**
- * 가입 인원 제한 API (nova-api auth 서비스 `AdminSignupLimitController`, ADMIN·MANAGER 전용)
+ * 가입 인원 제한 API (nova-api auth 서비스 `AdminSignupLimitController`. 조회는 매니저 이상, 변경은 관리자 이상)
  *
  * | 함수 | API |
  * |---|---|

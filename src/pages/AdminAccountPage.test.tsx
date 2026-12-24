@@ -22,7 +22,12 @@ const account = (overrides: Record<string, unknown> = {}) => ({
   createdAt: '2026-12-24T09:00:00',
   ...overrides,
 });
-const me = account({ userUuid: 'uuid-1', loginId: 'planet01', name: '홍길동', role: 'ROLE_ADMIN' });
+const me = account({
+  userUuid: 'uuid-1',
+  loginId: 'planet01',
+  name: '홍길동',
+  role: 'ROLE_SYSTEM',
+});
 
 /** 관리자 계정 API. 변경 요청은 sent 에 쌓이고, 중지·다시 사용하면 목록의 상태도 바뀐다 */
 function mockAccounts(rows = [me, account()]) {
@@ -40,6 +45,17 @@ function mockAccounts(rows = [me, account()]) {
     mock.post(`${ACCOUNTS}/:loginId/password/reset`, ({ params }) => {
       sent.push(`reset ${String(params.loginId)}`);
       return HttpResponse.json(ok({ loginId: params.loginId, initialPassword: 'Reset1!pass' }));
+    }),
+    mock.put(`${ACCOUNTS}/:loginId/role`, async ({ request, params }) => {
+      const { body } = (await request.json()) as { body: { role: string } };
+      sent.push([params.loginId, body]);
+      current = current.map((row) => (row.loginId === params.loginId ? { ...row, ...body } : row));
+      return HttpResponse.json(ok(null));
+    }),
+    mock.delete(`${ACCOUNTS}/:loginId`, ({ params }) => {
+      sent.push(`delete ${String(params.loginId)}`);
+      current = current.filter((row) => row.loginId !== params.loginId);
+      return HttpResponse.json(ok(null));
     }),
     mock.post(`${ACCOUNTS}/:loginId/suspend`, ({ params }) => {
       sent.push(`suspend ${String(params.loginId)}`);
@@ -186,5 +202,55 @@ describe('계정 관리', () => {
     expect(await screen.findByText('다시 사용할 수 있습니다.')).toBeInTheDocument();
     expect(await button('김매니저 사용 중지')).toBeInTheDocument();
     expect(sent).toEqual(['suspend planet02', 'resume planet02']);
+  });
+
+  it('권한을 바꾼다. 지금 권한과 같으면 누를 수 없다', async () => {
+    const sent = mockAccounts();
+    const { user } = renderPage();
+    await user.click(await button('김매니저 권한 변경'));
+    const submit = inDialog().getByRole('button', { name: '권한 변경' });
+    expect(inDialog().getByRole('radio', { name: '매니저' })).toBeChecked();
+    expect(submit).toBeDisabled();
+
+    await user.click(inDialog().getByRole('radio', { name: '분석가' }));
+    await user.click(submit);
+    expect(await screen.findByText('권한을 바꿨습니다.')).toBeInTheDocument();
+    expect(sent).toEqual([['planet02', { role: 'ROLE_ANALYST' }]]);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await screen.findByText('분석가')).toBeInTheDocument();
+  });
+
+  it('권한을 바꾸지 못하면 서버 문구를 보여 주고 창을 닫지 않는다', async () => {
+    mockAccounts();
+    const message = '이 권한의 관리자 인원이 가득 찼습니다.';
+    server.use(
+      mock.put(`${ACCOUNTS}/:loginId/role`, () =>
+        HttpResponse.json(fail({ code: 'AUTH-409-08', message, displayType: 'ALERT' }), {
+          status: 409,
+        }),
+      ),
+    );
+    const { user } = renderPage();
+    await user.click(await button('김매니저 권한 변경'));
+    await user.click(inDialog().getByRole('radio', { name: '최고관리자' }));
+    await user.click(inDialog().getByRole('button', { name: '권한 변경' }));
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '확인' }));
+    expect(inDialog().getByRole('radio', { name: '최고관리자' })).toBeChecked();
+  });
+
+  it('되돌릴 수 없다고 알리고, 확인한 뒤에만 삭제한다', async () => {
+    const sent = mockAccounts();
+    const { user } = renderPage();
+    await user.click(await button('김매니저 삭제'));
+    expect(inDialog().getByText(/되돌릴 수 없고/)).toBeInTheDocument();
+    await user.click(inDialog().getByRole('button', { name: '취소' }));
+    expect(sent).toHaveLength(0);
+
+    await user.click(await button('김매니저 삭제'));
+    await user.click(inDialog().getByRole('button', { name: '삭제' }));
+    expect(await screen.findByText('관리자를 삭제했습니다.')).toBeInTheDocument();
+    expect(sent).toEqual(['delete planet02']);
+    await waitFor(() => expect(screen.queryByText('planet02')).not.toBeInTheDocument());
   });
 });

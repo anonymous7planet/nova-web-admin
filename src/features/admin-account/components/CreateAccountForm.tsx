@@ -18,7 +18,7 @@ import { Input } from '@/shared/ui/Input';
 import { RadioGroup } from '@/shared/ui/RadioGroup';
 import { ADMIN_ID_REGEX } from '@/shared/utils/validation';
 import { useCreateAccount } from '../hooks/useAdminAccounts';
-import { CREATABLE_ROLES, type InitialPassword } from '../model/types';
+import type { InitialPassword } from '../model/types';
 
 const createSchema = z.object({
   // 비우면 서버가 만든다
@@ -27,7 +27,7 @@ const createSchema = z.object({
     .trim()
     .refine((value) => value === '' || ADMIN_ID_REGEX.test(value), 'validation.loginId'),
   name: z.string().trim().min(1, 'validation.required').max(30, 'validation.tooLong'),
-  role: z.enum(CREATABLE_ROLES),
+  role: z.enum(AdminRoleCode),
 });
 type CreateFormValues = z.infer<typeof createSchema>;
 
@@ -94,7 +94,10 @@ export function CreateAccountForm({ onCreated, onCancel }: CreateAccountFormProp
         <RadioGroup
           id="role"
           label={t('field.role')}
-          options={CREATABLE_ROLES.map((role) => ({ value: role, label: t(`role.${role}`) }))}
+          options={Object.values(AdminRoleCode).map((role) => ({
+            value: role,
+            label: t(`role.${role}`),
+          }))}
           invalid={!!errors.role}
           {...register('role')}
         />

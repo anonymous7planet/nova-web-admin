@@ -5,8 +5,9 @@
  */
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/shared/ui/Badge';
+import { isFull } from '@/shared/utils/limitValue';
 import { formatNumber } from '@/shared/utils/number';
-import { countOf, isFull } from '../model/limitForm';
+import { countOf } from '../model/limitForm';
 import type { LimitField, LimitResponse } from '../model/types';
 
 export function LimitCount({ limit, field }: { limit: LimitResponse; field: LimitField }) {

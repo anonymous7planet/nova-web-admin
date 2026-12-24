@@ -20,6 +20,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/members', labelKey: 'nav.members', permission: 'member:view' },
   { to: '/signup-limit', labelKey: 'nav.signupLimit', permission: 'signupLimit:view' },
   { to: '/admin-accounts', labelKey: 'nav.adminAccounts', permission: 'adminAccount:manage' },
+  {
+    to: '/admin-account-limit',
+    labelKey: 'nav.adminAccountLimit',
+    permission: 'adminAccount:manage',
+  },
   { to: '/activity-logs', labelKey: 'nav.activityLogs', permission: 'activityLog:view' },
   { to: '/settings', labelKey: 'nav.settings' },
 ];

@@ -50,6 +50,10 @@ export const routes: RouteObject[] = [
                     path: '/admin-accounts',
                     lazy: () => import('@/pages/AdminAccountPage').then(toRoute),
                   },
+                  {
+                    path: '/admin-account-limit',
+                    lazy: () => import('@/pages/AdminAccountLimitPage').then(toRoute),
+                  },
                 ],
               },
               {
