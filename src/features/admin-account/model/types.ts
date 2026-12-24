@@ -1,11 +1,8 @@
 /** 관리자 계정 타입 (nova-api auth 서비스 `AdminAccountDto` 와 1:1) */
-import { AdminRoleCode } from '@/shared/auth/permissions';
+import type { AdminRoleCode } from '@/shared/auth/permissions';
 
 /** 관리자 계정 상태 (`UserStatusCode` 중 목록에 나오는 값) */
 export type AccountStatus = 'NORMAL' | 'SUSPENDED';
-
-/** 추가할 때 고를 수 있는 권한. 서버가 이 둘만 받는다 */
-export const CREATABLE_ROLES = [AdminRoleCode.MANAGER, AdminRoleCode.ADMIN] as const;
 
 /** `AdminAccountDto.AccountResponse` */
 export interface AccountResponse {
@@ -27,7 +24,19 @@ export interface CreateRequest {
   /** 보내지 않으면 서버가 만든다 */
   loginId?: string;
   name: string;
-  role: (typeof CREATABLE_ROLES)[number];
+  role: AdminRoleCode;
+}
+
+/** `AdminAccountDto.RoleUpdateRequest` */
+export interface RoleUpdateRequest {
+  role: AdminRoleCode;
+}
+
+/** 관리할 수 있는 계정 (아이디가 있어야 한다). 이름이 없으면 아이디를 이름으로 쓴다 */
+export interface ManagedAccount {
+  loginId: string;
+  name: string;
+  role: AdminRoleCode;
 }
 
 /**

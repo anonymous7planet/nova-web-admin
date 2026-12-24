@@ -1,9 +1,9 @@
 /**
- * 관리자 목록 표와 계정별 관리 버튼 (비밀번호 초기화, 사용 중지·다시 사용)
+ * 관리자 목록 표와 계정별 관리 버튼 (비밀번호 초기화, 권한 변경, 사용 중지·다시 사용, 삭제)
  *
  * 본인 계정은 서버가 막으므로 버튼 대신 "본인"을 보여 준다.
  *
- * @example <AccountTable rows={data} myLoginId={user?.loginId} onPasswordReset={setIssued} />
+ * @example <AccountTable rows={data} myLoginId={user?.loginId} onPasswordReset={setIssued} onChangeRole={setChanging} />
  */
 import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
@@ -14,12 +14,14 @@ import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { DataTable, type DataTableColumn } from '@/shared/ui/DataTable';
 import { dialog } from '@/shared/ui/dialog/dialogStore';
+import { cn } from '@/shared/utils/cn';
 import {
+  useDeleteAccount,
   useResetAccountPassword,
   useResumeAccount,
   useSuspendAccount,
 } from '../hooks/useAdminAccounts';
-import type { AccountResponse, InitialPassword } from '../model/types';
+import type { AccountResponse, InitialPassword, ManagedAccount } from '../model/types';
 
 export interface AccountTableProps {
   /** 받는 중이면 undefined */
@@ -28,9 +30,12 @@ export interface AccountTableProps {
   myLoginId: string | undefined;
   /** 비밀번호를 초기화했을 때. 새 초기 비밀번호는 여기서 한 번만 받는다 */
   onPasswordReset: (issued: InitialPassword) => void;
+  /** "권한 변경"을 눌렀을 때 */
+  onChangeRole: (account: ManagedAccount) => void;
 }
 
-type Action = 'resetPassword' | 'suspend' | 'resume';
+/** 확인창을 거쳐 바로 처리하는 일 */
+type Action = 'resetPassword' | 'suspend' | 'resume' | 'delete';
 
 /** 열 정의 (컴포넌트 밖에 둬서 그릴 때마다 새 컴포넌트가 생기지 않게) */
 function columnsOf(
@@ -69,13 +74,19 @@ function columnsOf(
   ];
 }
 
-export function AccountTable({ rows, myLoginId, onPasswordReset }: AccountTableProps) {
+export function AccountTable({
+  rows,
+  myLoginId,
+  onPasswordReset,
+  onChangeRole,
+}: AccountTableProps) {
   const { t } = useTranslation('adminAccount');
   const f = useFormatter();
   const reset = useResetAccountPassword();
   const suspend = useSuspendAccount();
   const resume = useResumeAccount();
-  const busy = reset.isPending || suspend.isPending || resume.isPending;
+  const remove = useDeleteAccount();
+  const busy = reset.isPending || suspend.isPending || resume.isPending || remove.isPending;
 
   const run = async (action: Action, name: string, loginId: string) => {
     const confirmed = await dialog.confirm({
@@ -92,15 +103,23 @@ export function AccountTable({ rows, myLoginId, onPasswordReset }: AccountTableP
     if (action === 'resume') {
       resume.mutate(loginId, { onSuccess: () => toast.success(t('resumed')) });
     }
+    if (action === 'delete') {
+      remove.mutate(loginId, { onSuccess: () => toast.success(t('deleted')) });
+    }
   };
 
-  const renderActions = ({ loginId, status, ...row }: AccountResponse) => {
+  const renderActions = ({ loginId, status, role, ...row }: AccountResponse) => {
     if (!loginId) return null; // 아이디로 부르는 API 라서 할 수 없다
     const name = row.name ?? loginId;
     if (loginId.toLowerCase() === myLoginId?.toLowerCase()) {
       return <span className="text-muted-foreground">{t('me')}</span>;
     }
-    const actions: Action[] = ['resetPassword', status === 'SUSPENDED' ? 'resume' : 'suspend'];
+    const actions: (Action | 'changeRole')[] = [
+      'resetPassword',
+      'changeRole',
+      status === 'SUSPENDED' ? 'resume' : 'suspend',
+      'delete',
+    ];
     return (
       <div className="flex justify-end gap-2">
         {actions.map((action) => (
@@ -108,10 +127,14 @@ export function AccountTable({ rows, myLoginId, onPasswordReset }: AccountTableP
             key={action}
             variant="outline"
             size="sm"
-            className="max-md:h-10"
+            className={cn('max-md:h-10', action === 'delete' && 'text-danger')}
             disabled={busy}
             aria-label={t('action.of', { name, action: t(`action.${action}`) })}
-            onClick={() => void run(action, name, loginId)}
+            onClick={() =>
+              action === 'changeRole'
+                ? onChangeRole({ loginId, name, role })
+                : void run(action, name, loginId)
+            }
           >
             {t(`action.${action}`)}
           </Button>

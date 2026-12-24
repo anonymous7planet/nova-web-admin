@@ -1,16 +1,18 @@
 /**
  * 관리자 계정 화면 (`/admin-accounts`, 최고관리자 전용)
  *
- * 관리자 목록을 보여 주고 계정 추가·비밀번호 초기화·사용 중지를 한다.
+ * 관리자 목록을 보여 주고 계정 추가·비밀번호 초기화·권한 변경·사용 중지·삭제를 한다.
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AccountTable,
+  ChangeRoleForm,
   CreateAccountForm,
   InitialPasswordModal,
   useAdminAccounts,
   type InitialPassword,
+  type ManagedAccount,
 } from '@/features/admin-account';
 import { useAuthStore } from '@/features/auth';
 import { Button } from '@/shared/ui/Button';
@@ -22,6 +24,7 @@ export default function AdminAccountPage() {
   const myLoginId = useAuthStore((s) => s.user?.loginId);
   const { data, error, refetch } = useAdminAccounts();
   const [creating, setCreating] = useState(false);
+  const [changing, setChanging] = useState<ManagedAccount | null>(null);
   // 초기 비밀번호는 창을 닫으면 사라지도록 이 화면의 상태로만 갖고 있는다
   const [issued, setIssued] = useState<InitialPassword | null>(null);
 
@@ -37,7 +40,12 @@ export default function AdminAccountPage() {
       {error && !data ? (
         <ErrorState message={error.message} onRetry={() => void refetch()} />
       ) : (
-        <AccountTable rows={data} myLoginId={myLoginId} onPasswordReset={setIssued} />
+        <AccountTable
+          rows={data}
+          myLoginId={myLoginId}
+          onPasswordReset={setIssued}
+          onChangeRole={setChanging}
+        />
       )}
       <Modal
         open={creating}
@@ -52,6 +60,19 @@ export default function AdminAccountPage() {
             setIssued(created);
           }}
         />
+      </Modal>
+      <Modal
+        open={changing !== null}
+        onClose={() => setChanging(null)}
+        title={t('action.changeRole')}
+      >
+        {changing && (
+          <ChangeRoleForm
+            account={changing}
+            onChanged={() => setChanging(null)}
+            onCancel={() => setChanging(null)}
+          />
+        )}
       </Modal>
       <InitialPasswordModal issued={issued} onClose={() => setIssued(null)} />
     </div>

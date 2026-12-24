@@ -1,4 +1,5 @@
-import { isFull, limitSchema, MAX_LIMIT, toFormValues, toUpdateRequest } from './limitForm';
+import { isFull, MAX_LIMIT } from '@/shared/utils/limitValue';
+import { limitSchema, toFormValues, toUpdateRequest } from './limitForm';
 
 const limits = { maxMale: 50, maxFemale: null, maxOther: 0, maxDaily: 20 };
 

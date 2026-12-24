@@ -45,3 +45,11 @@ export function useSuspendAccount() {
 export function useResumeAccount() {
   return useMutation({ mutationFn: adminAccountApi.resume, onSettled: useRefreshAccounts() });
 }
+
+export function useChangeAccountRole() {
+  return useMutation({ mutationFn: adminAccountApi.changeRole, onSettled: useRefreshAccounts() });
+}
+
+export function useDeleteAccount() {
+  return useMutation({ mutationFn: adminAccountApi.remove, onSettled: useRefreshAccounts() });
+}

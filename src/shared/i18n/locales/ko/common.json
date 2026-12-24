@@ -8,6 +8,7 @@
     "members": "회원 관리",
     "signupLimit": "가입 인원 제한",
     "adminAccounts": "관리자 계정",
+    "adminAccountLimit": "관리자 인원 제한",
     "activityLogs": "활동 기록",
     "settings": "설정",
     "logout": "로그아웃",

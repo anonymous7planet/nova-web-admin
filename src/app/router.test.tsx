@@ -60,12 +60,13 @@ describe('역할별 메뉴 권한', () => {
     ['ROLE_SYSTEM', 1],
     ['ROLE_ADMIN', 0],
     ['ROLE_MANAGER', 0],
-  ])('%s 의 관리자 계정·활동 기록 메뉴 개수: %s', async (role, count) => {
+  ])('%s 의 관리자 계정·인원 제한·활동 기록 메뉴 개수: %s', async (role, count) => {
     signedInAs(role);
     renderApp('/');
     await screen.findByRole('link', { name: '설정' });
     expect(screen.queryAllByRole('link', { name: '관리자 계정' })).toHaveLength(count);
     expect(screen.queryAllByRole('link', { name: '활동 기록' })).toHaveLength(count);
+    expect(screen.queryAllByRole('link', { name: '관리자 인원 제한' })).toHaveLength(count);
   });
 
   it('관리자 계정 화면은 최고관리자가 아니면 주소로도 열 수 없다', async () => {

@@ -17,11 +17,11 @@ import { Checkbox } from '@/shared/ui/Checkbox';
 import { dialog } from '@/shared/ui/dialog/dialogStore';
 import { FormField } from '@/shared/ui/FormField';
 import { Input } from '@/shared/ui/Input';
+import { isFull } from '@/shared/utils/limitValue';
 import { formatNumber } from '@/shared/utils/number';
 import { useUpdateSignupLimit } from '../hooks/useSignupLimit';
 import {
   countOf,
-  isFull,
   limitSchema,
   toFormValues,
   toUpdateRequest,

@@ -109,6 +109,18 @@ describe('활동 기록 목록', () => {
     expect(row.queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it('권한 변경은 권한 이름으로 보여 준다', async () => {
+    mockLogs([
+      activity({
+        action: 'ADMIN_ROLE_CHANGE',
+        actionName: '관리자 권한 변경',
+        changes: [{ field: '권한', before: 'ROLE_MANAGER', after: 'ROLE_ADMIN' }],
+      }),
+    ]);
+    renderPage();
+    expect(await screen.findByText('권한: 매니저 → 관리자')).toBeInTheDocument();
+  });
+
   it('검색하면 조건을 보내고, 지우면 처음으로 돌아간다', async () => {
     const requests = mockLogs([activity()], 100);
     const { user } = renderPage('/activity-logs?page=3');
