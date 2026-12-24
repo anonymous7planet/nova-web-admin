@@ -48,12 +48,13 @@ describe('역할별 메뉴 권한', () => {
     ['ROLE_ADMIN', true],
     ['ROLE_MANAGER', true],
     ['ROLE_ANALYST', false],
-  ])('%s 의 회원 관리·가입 인원 제한 메뉴 표시: %s', async (role, visible) => {
+  ])('%s 의 회원 관리·가입 인원 제한·공통 코드 메뉴 표시: %s', async (role, visible) => {
     signedInAs(role);
     renderApp('/');
     expect(await screen.findByRole('link', { name: '설정' })).toBeInTheDocument();
     expect(screen.queryAllByRole('link', { name: '가입 인원 제한' })).toHaveLength(visible ? 1 : 0);
     expect(screen.queryAllByRole('link', { name: '회원 관리' })).toHaveLength(visible ? 1 : 0);
+    expect(screen.queryAllByRole('link', { name: '공통 코드' })).toHaveLength(visible ? 1 : 0);
   });
 
   it.each([
