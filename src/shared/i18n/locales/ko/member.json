@@ -100,8 +100,20 @@
     "action": "회원 정지",
     "description": "{{nickname}}님이 모든 기기에서 바로 로그아웃되고, 해제할 때까지 로그인할 수 없습니다.",
     "reason": "정지 사유",
-    "reasonHint": "관리자 화면에만 보이고 회원에게는 보이지 않습니다.",
     "done": "회원을 정지했습니다."
+  },
+  "reasonHint": "관리자 화면에만 보이고 회원에게는 보이지 않습니다.",
+  "session": {
+    "title": "로그인 기기",
+    "empty": "로그인한 기기가 없습니다.",
+    "lastIssuedAt": "마지막 사용 {{value}}",
+    "logout": "로그아웃",
+    "logoutOf": "{{deviceId}} 로그아웃",
+    "logoutAll": "모든 기기 로그아웃",
+    "reason": "로그아웃 사유",
+    "confirmOne": "{{nickname}}님을 이 기기에서 로그아웃시킵니다: {{deviceId}}",
+    "confirmAll": "{{nickname}}님을 모든 기기에서 로그아웃시킵니다. 정지가 아니므로 다시 로그인할 수 있습니다.",
+    "done": "로그아웃시켰습니다."
   },
   "resume": {
     "action": "정지 해제",

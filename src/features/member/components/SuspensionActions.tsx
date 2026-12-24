@@ -10,13 +10,14 @@ import { usePermission } from '@/shared/auth/usePermission';
 import { Button } from '@/shared/ui/Button';
 import { dialog } from '@/shared/ui/dialog/dialogStore';
 import { Modal } from '@/shared/ui/Modal';
-import { useResumeMember } from '../hooks/useMembers';
+import { useResumeMember, useSuspendMember } from '../hooks/useMembers';
 import type { MemberSummary } from '../model/types';
-import { SuspendMemberForm } from './SuspendMemberForm';
+import { ReasonForm } from './ReasonForm';
 
 export function SuspensionActions({ member }: { member: MemberSummary }) {
   const { t } = useTranslation('member');
   const canSuspend = usePermission('member:suspend');
+  const suspend = useSuspendMember();
   const resume = useResumeMember();
   const [open, setOpen] = useState(false);
   const { userUuid, nickname, status } = member;
@@ -51,9 +52,15 @@ export function SuspensionActions({ member }: { member: MemberSummary }) {
         closeOnBackdrop={false}
         title={t('suspend.action')}
       >
-        <SuspendMemberForm
-          member={member}
-          onDone={() => setOpen(false)}
+        <ReasonForm
+          description={t('suspend.description', { nickname })}
+          label={t('suspend.reason')}
+          submitText={t('suspend.action')}
+          onSubmit={async (reason) => {
+            await suspend.mutateAsync({ userUuid, reason });
+            toast.success(t('suspend.done'));
+            setOpen(false);
+          }}
           onCancel={() => setOpen(false)}
         />
       </Modal>

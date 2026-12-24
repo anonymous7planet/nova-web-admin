@@ -4,6 +4,7 @@ export { MemberDetailCards } from './components/MemberDetailCards';
 export { MemberFilters } from './components/MemberFilters';
 export { MemberStatusBadge } from './components/MemberStatusBadge';
 export { MemberTable } from './components/MemberTable';
+export { SessionCard } from './components/SessionCard';
 export { SuspensionActions } from './components/SuspensionActions';
 export { useMember, useMembers } from './hooks/useMembers';
 export { MEMBER_QUERY_DEFAULTS, sanitizeMemberQuery } from './model/memberQuery';

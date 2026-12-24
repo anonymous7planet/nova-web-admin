@@ -33,6 +33,7 @@ describe('hasPermission', () => {
     expect(hasPermission(role, 'signupLimit:edit')).toBe(edit);
     expect(hasPermission(role, 'adminAccount:manage')).toBe(role === 'ROLE_SYSTEM');
     expect(hasPermission(role, 'member:view')).toBe(view);
+    expect(hasPermission(role, 'member:logout')).toBe(view);
     expect(hasPermission(role, 'member:suspend')).toBe(edit);
   });
 });

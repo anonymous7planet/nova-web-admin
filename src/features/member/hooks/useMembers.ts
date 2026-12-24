@@ -44,6 +44,28 @@ export function useMemberPhoto(url: string) {
   });
 }
 
+/** 로그인한 기기. 정지하면 모두 로그아웃되므로 회원 정보와 함께 다시 받는다 */
+export function useMemberSessions(userUuid: string) {
+  return useQuery({
+    queryKey: [...MEMBERS_KEY, 'sessions', userUuid],
+    queryFn: () => memberApi.sessions(userUuid),
+    staleTime: 0,
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+}
+
+/** 강제 로그아웃. 끝나면 그 회원의 기기 목록을 다시 받는다 */
+export function useForceLogout() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: memberApi.logout,
+    onSettled: (_data, _error, { userUuid }) =>
+      queryClient.invalidateQueries({ queryKey: [...MEMBERS_KEY, 'sessions', userUuid] }),
+    // 입력 오류(violations)는 폼에서 입력칸에 연결한다
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+}
+
 /** 정지. 끝나면 목록과 상세를 다시 받는다 */
 export function useSuspendMember() {
   const queryClient = useQueryClient();

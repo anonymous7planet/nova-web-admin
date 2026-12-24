@@ -77,6 +77,13 @@ export interface MemberInfo {
   introductions: { title: string; content: string }[];
 }
 
+/** 로그인한 기기 (`AdminSessionDto.SessionResponse`) */
+export interface MemberSession {
+  deviceId: string;
+  /** 마지막 로그인·재발급 시각. 예전 형식이면 null */
+  lastIssuedAt: string | null;
+}
+
 /** `AdminMemberDto.MemberDetail` */
 export interface MemberDetail {
   summary: MemberSummary;
