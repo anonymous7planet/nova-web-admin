@@ -1,0 +1,82 @@
+/** 활동 기록 조건. 주소에 담는다 (새로고침·뒤로 가기 유지) */
+import { DATE_FORMAT, isValidDate } from '@/shared/utils/date';
+
+/** 한 페이지의 기록 수 */
+export const ACTIVITY_PAGE_SIZE = 20;
+/** 검색어 최대 길이 (서버와 같음) */
+export const LOGIN_ID_MAX = 20;
+export const TARGET_MAX = 40;
+
+/** 한 일 코드 (nova-api `docs/api-client-guide.md`). 서버에 새 코드가 생기면 번역과 함께 추가한다 */
+export const ACTIVITY_ACTIONS = [
+  'ADMIN_LOGIN',
+  'INITIAL_PASSWORD_CHANGE',
+  'LOGOUT',
+  'LOGOUT_ALL',
+  'PASSWORD_CHANGE',
+  'ADMIN_WITHDRAW',
+  'MEMBER_LIST',
+  'MEMBER_SEARCH',
+  'MEMBER_VIEW',
+  'MEMBER_SUSPEND',
+  'MEMBER_RESUME',
+  'SESSION_LIST',
+  'SESSION_LOGOUT',
+  'SESSION_LOGOUT_ALL',
+  'SIGNUP_LIMIT_VIEW',
+  'SIGNUP_LIMIT_CHANGE',
+  'ADMIN_LIST',
+  'ADMIN_CREATE',
+  'ADMIN_PASSWORD_RESET',
+  'ADMIN_SUSPEND',
+  'ADMIN_RESUME',
+  'ADMIN_LIMIT_VIEW',
+  'ADMIN_LIMIT_CHANGE',
+  'ACTIVITY_LOG_VIEW',
+  'ACTIVITY_LOG_EXPORT',
+] as const;
+
+export interface ActivityFilters {
+  loginId: string;
+  action: string;
+  target: string;
+  /** `YYYY-MM-DD`, 그날 포함 */
+  from: string;
+  to: string;
+}
+
+export interface ActivityQuery extends ActivityFilters {
+  /** 0부터 */
+  page: number;
+}
+
+/** 주소에 아무것도 없을 때의 조건 */
+export const ACTIVITY_QUERY_DEFAULTS: ActivityQuery = {
+  loginId: '',
+  action: '',
+  target: '',
+  from: '',
+  to: '',
+  page: 0,
+};
+
+const dateOnly = (value: string) => (isValidDate(value, DATE_FORMAT.DATE) ? value : '');
+
+/** 주소에 잘못된 값이 있으면 그 조건을 뺀다 (예: `?action=WRONG`) */
+export function sanitizeActivityQuery(query: ActivityQuery): ActivityQuery {
+  return {
+    loginId: query.loginId.trim().slice(0, LOGIN_ID_MAX),
+    action: ACTIVITY_ACTIONS.some((code) => code === query.action) ? query.action : '',
+    target: query.target.trim().slice(0, TARGET_MAX),
+    from: dateOnly(query.from),
+    to: dateOnly(query.to),
+    page: query.page,
+  };
+}
+
+/** 서버로 보낼 조건. 빈 조건은 뺀다 */
+export function toFilterParams({ loginId, action, target, from, to }: ActivityFilters) {
+  return Object.fromEntries(
+    Object.entries({ loginId, action, target, from, to }).filter(([, value]) => value !== ''),
+  );
+}

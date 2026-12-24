@@ -11,7 +11,8 @@
  * 1. `GATEWAY-401-04`(access token 만료) → 토큰 재발급 → **원래 요청을 1번 다시 보낸다**
  * 2. 재발급 실패·토큰 오류·이용 정지 → 토큰을 지우고 `auth:sessionExpired` 이벤트 발행 (로그인 화면으로)
  * 3. `COMMON-429-00`(요청 과다) + GET 요청 → `Retry-After` 초만큼 기다린 뒤 1번 다시 보낸다 (10초 이하일 때만)
- * 4. 모든 오류는 {@link NovaApiError} 로 바꿔 던진다
+ * 4. 파일로 받는 요청의 오류(Blob)도 JSON 으로 읽어 위와 똑같이 처리한다
+ * 5. 모든 오류는 {@link NovaApiError} 로 바꿔 던진다
  *
  * ⚠️ `COMMON-504-00`(서비스 응답 시간 초과)은 서버에서 처리됐을 수 있으므로 자동으로 다시 보내지 않는다.
  *
@@ -59,6 +60,7 @@ apiClient.interceptors.request.use((config) => {
 });
 
 apiClient.interceptors.response.use(undefined, async (rawError: AxiosError) => {
+  await readBlobError(rawError);
   const error = NovaApiError.from(rawError);
   const config = rawError.config as InternalAxiosRequestConfig | undefined;
 
@@ -101,6 +103,19 @@ apiClient.interceptors.response.use(undefined, async (rawError: AxiosError) => {
 
   throw error;
 });
+
+/**
+ * 파일로 받는 요청(`responseType: 'blob'`)은 오류 응답도 Blob 으로 온다.
+ * JSON 으로 바꿔 두어야 토큰 재발급과 서버 문구 표시가 다른 요청과 똑같이 동작한다.
+ */
+async function readBlobError({ response }: AxiosError) {
+  if (!response || !(response.data instanceof Blob)) return;
+  try {
+    response.data = JSON.parse(await response.data.text());
+  } catch {
+    // JSON 이 아니면 그대로 둔다 (알 수 없는 오류로 처리된다)
+  }
+}
 
 function expireSession(reason: string) {
   tokenStore.clear();

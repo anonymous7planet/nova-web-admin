@@ -17,6 +17,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { env } from '@/shared/config/env';
 import { setDateLocale } from '@/shared/utils/date';
+import koActivityLog from './locales/ko/activityLog.json';
 import koAdminAccount from './locales/ko/adminAccount.json';
 import koAuth from './locales/ko/auth.json';
 import koCommon from './locales/ko/common.json';
@@ -28,6 +29,7 @@ import { toSupportedLanguage, type Language } from './languages';
 export const resources = {
   ko: {
     common: koCommon,
+    activityLog: koActivityLog,
     adminAccount: koAdminAccount,
     auth: koAuth,
     member: koMember,
@@ -45,7 +47,7 @@ void i18n.use(initReactI18next).init({
   resources,
   lng: env.defaultLanguage,
   fallbackLng: 'ko',
-  ns: ['common', 'adminAccount', 'auth', 'member', 'signupLimit'],
+  ns: ['common', 'activityLog', 'adminAccount', 'auth', 'member', 'signupLimit'],
   defaultNS: 'common',
   interpolation: { escapeValue: false }, // React 가 이미 XSS 를 막아 준다
   returnNull: false,
