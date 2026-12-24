@@ -1,0 +1,106 @@
+{
+  "title": "팝업·배너",
+  "description": "앱에 띄우는 팝업과 띠 배너입니다. 켜져 있고 노출 기간 안일 때만 화면에 나갑니다. 일시는 모두 한국 시간입니다.",
+  "readOnly": "조회만 할 수 있습니다. 등록·수정·켜기·끄기는 관리자 이상만 할 수 있습니다.",
+  "list": "팝업·배너 목록",
+  "total": "전체 {{value}}건",
+  "noResult": "조건에 맞는 팝업·배너가 없습니다.",
+  "all": "전체",
+  "none": "-",
+  "backToList": "목록으로",
+  "period": "{{start}} ~ {{end}}",
+  "field": {
+    "displayId": "번호",
+    "site": "사이트",
+    "shape": "모양",
+    "audience": "볼 사람",
+    "status": "상태",
+    "titleText": "제목",
+    "content": "본문",
+    "buttonText": "버튼 글자",
+    "linkUrl": "버튼 링크",
+    "period": "노출 기간",
+    "startAt": "시작 일시",
+    "endAt": "종료 일시",
+    "sortOrder": "순서",
+    "language": "언어",
+    "actions": "관리"
+  },
+  "site": {
+    "NOVA_APP": "Nova앱"
+  },
+  "shape": {
+    "CENTER_POPUP": "가운데 팝업",
+    "BOTTOM_POPUP": "아래 팝업",
+    "TOP_BANNER": "띠 배너"
+  },
+  "audience": {
+    "ALL": "전체",
+    "GUEST": "로그인 전",
+    "MEMBER": "로그인 후"
+  },
+  "status": {
+    "HIDDEN": "꺼짐",
+    "SCHEDULED": "예약",
+    "ACTIVE": "노출 중",
+    "ENDED": "종료"
+  },
+  "language": {
+    "ko": "한국어",
+    "en": "영어",
+    "ja": "일본어",
+    "zh": "중국어"
+  },
+  "filter": {
+    "submit": "검색",
+    "reset": "조건 지우기"
+  },
+  "action": {
+    "create": "등록",
+    "edit": "수정",
+    "on": "켜기",
+    "off": "끄기",
+    "of": "{{name}} {{action}}"
+  },
+  "detail": {
+    "settings": "노출 설정",
+    "texts": "언어별 내용",
+    "fallback": "한국어로 보임"
+  },
+  "form": {
+    "createTitle": "팝업·배너 등록",
+    "editTitle": "팝업·배너 수정",
+    "createHint": "꺼진 상태로 등록됩니다. 내용을 확인한 뒤 켜 주세요.",
+    "editHint": "켜져 있으면 저장하는 즉시 화면에 반영됩니다.",
+    "titles": "제목",
+    "contents": "본문",
+    "contentsHint": "팝업은 한국어와 영어 본문이 꼭 필요합니다. 줄바꿈만 되고 HTML은 글자 그대로 보입니다.",
+    "button": "버튼 (선택)",
+    "buttonHint": "버튼을 쓰려면 한국어·영어 글자와 링크를 모두 입력합니다.",
+    "fallbackHint": "일본어·중국어를 비우면 한국어로 보입니다.",
+    "linkHint": "/로 시작하는 사이트 안의 주소나 https:// 주소",
+    "endHint": "이 시각부터 보이지 않습니다.",
+    "sortHint": "0~9999, 작은 수가 먼저. 한 번에 팝업 3개, 띠 배너 2개까지만 나갑니다.",
+    "sortRange": "0~9999로 입력해 주세요.",
+    "dateTime": "일시를 올바르게 입력해 주세요.",
+    "periodOrder": "종료 일시는 시작 일시보다 늦어야 합니다.",
+    "contentRequired": "팝업은 본문이 필요합니다.",
+    "buttonIncomplete": "버튼을 쓰려면 입력해 주세요.",
+    "link": "/로 시작하는 사이트 안의 주소나 https:// 주소만 쓸 수 있습니다.",
+    "create": "등록",
+    "created": "꺼진 상태로 등록했습니다. 확인한 뒤 켜 주세요.",
+    "updated": "수정했습니다."
+  },
+  "confirm": {
+    "on": {
+      "title": "화면에 켤까요?",
+      "message": "\"{{name}}\"이(가) 노출 기간에 맞춰 화면에 나갑니다."
+    },
+    "off": {
+      "title": "화면에서 끌까요?",
+      "message": "\"{{name}}\"이(가) 노출 기간이 남아 있어도 화면에서 바로 빠집니다."
+    }
+  },
+  "turnedOn": "켰습니다. 지금 상태: {{status}}",
+  "turnedOff": "껐습니다."
+}

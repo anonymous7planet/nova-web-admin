@@ -33,6 +33,8 @@ const PERMISSIONS = {
   'signupLimit:edit': ADMIN_UP,
   'commonCode:view': MANAGER_UP,
   'commonCode:edit': ADMIN_UP,
+  'display:view': MANAGER_UP,
+  'display:edit': ADMIN_UP,
 } satisfies Record<string, readonly AdminRoleCode[]>;
 export type Permission = keyof typeof PERMISSIONS;
 
