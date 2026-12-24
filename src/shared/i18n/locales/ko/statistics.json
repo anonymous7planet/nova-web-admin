@@ -1,0 +1,42 @@
+{
+  "people": "{{value}}명",
+  "tiles": {
+    "label": "회원 현황",
+    "todaySignups": "오늘 가입",
+    "todayHint": "어제 {{value}}명",
+    "totalMembers": "전체 회원",
+    "totalHint": "정지 포함, 탈퇴 제외",
+    "suspendedMembers": "정지 회원",
+    "suspendedHint": "지금 정지된 회원",
+    "recentLoginMembers": "최근 로그인 회원",
+    "recentHint": "최근 7일, 자동 로그인 제외"
+  },
+  "trend": {
+    "title": "일별 가입 추이",
+    "description": "하루는 한국 시간 0시부터입니다. 가입 후 탈퇴한 사람도 셉니다.",
+    "days": "기간",
+    "lastDays": "최근 {{value}}일",
+    "total": "{{days}}일 동안 {{value}}명 가입",
+    "today": "{{date}} (오늘)",
+    "table": "표로 보기",
+    "date": "날짜",
+    "count": "가입자 수"
+  },
+  "group": {
+    "genders": "성별",
+    "ageGroups": "연령대 (만 나이)",
+    "serviceModes": "이용 모드",
+    "item": "항목",
+    "count": "회원 수",
+    "ratio": "비율",
+    "unknown": "미입력"
+  },
+  "age": {
+    "UNDER_20": "20세 미만",
+    "20S": "20대",
+    "30S": "30대",
+    "40S": "40대",
+    "50S": "50대",
+    "OVER_60": "60세 이상"
+  }
+}

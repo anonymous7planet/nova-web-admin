@@ -1,0 +1,151 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { http as mock, HttpResponse } from 'msw';
+import { fail, ok } from '@/test/msw/fixtures';
+import { API } from '@/test/msw/handlers';
+import { server } from '@/test/msw/server';
+import { renderWithProviders } from '@/test/render';
+import HomePage from './HomePage';
+
+const MEMBERS = API('/api/auth/v1/admin/statistics/members');
+const SIGNUPS = API('/api/auth/v1/admin/statistics/signups');
+
+const STATISTICS = {
+  todaySignups: 7,
+  yesterdaySignups: 5,
+  totalMembers: 1200,
+  suspendedMembers: 1,
+  recentLoginMembers: 40,
+  genders: [
+    { code: 'M', count: 900 },
+    { code: 'F', count: 300 },
+    { code: 'O', count: 0 },
+  ],
+  ageGroups: [
+    { code: 'UNDER_20', count: 0 },
+    { code: '20S', count: 1100 },
+    { code: 'UNKNOWN', count: 100 },
+  ],
+  // 화면에 번역이 없는 새 코드
+  serviceModes: [{ code: 'NEW_MODE', count: 1200 }],
+};
+
+/** 12월 24일까지 days 일. 마지막 날은 7명, 나머지는 1명 */
+const signups = (days: number) =>
+  Array.from({ length: days }, (_, index) => ({
+    date: new Date(Date.UTC(2026, 11, 24 - (days - 1 - index))).toISOString().slice(0, 10),
+    count: index === days - 1 ? 7 : 1,
+  }));
+
+/** 통계 API. 요청한 기간이 days 에 쌓인다 */
+function mockApi() {
+  const days: (string | null)[] = [];
+  server.use(
+    mock.get(MEMBERS, () => HttpResponse.json(ok(STATISTICS))),
+    mock.get(SIGNUPS, ({ request }) => {
+      const value = new URL(request.url).searchParams.get('days');
+      days.push(value);
+      return HttpResponse.json(ok(signups(Number(value))));
+    }),
+  );
+  return days;
+}
+
+const forbidden = () =>
+  HttpResponse.json(fail({ code: 'COMMON-403-01', message: '접근 권한이 없습니다.' }), {
+    status: 403,
+  });
+
+describe('회원 현황', () => {
+  it('가입자 수와 회원 수를 보여 준다', async () => {
+    mockApi();
+    renderWithProviders(<HomePage />);
+    const today = (await screen.findByText('오늘 가입')).parentElement!;
+    expect(today).toHaveTextContent('7명');
+    expect(today).toHaveTextContent('어제 5명');
+    expect(screen.getByText('전체 회원').parentElement).toHaveTextContent('1,200명');
+    expect(screen.getByText('정지 회원').parentElement).toHaveTextContent('1명');
+    expect(screen.getByText('최근 로그인 회원').parentElement).toHaveTextContent('40명');
+  });
+
+  it('항목별 회원 수와 비율을 보여 주고, UNKNOWN 은 미입력으로 바꾼다', async () => {
+    mockApi();
+    renderWithProviders(<HomePage />);
+    const genders = within(await screen.findByRole('table', { name: '성별' }));
+    expect(genders.getAllByRole('row')).toHaveLength(4); // 제목 + 3개
+    expect(genders.getByText('900명').closest('tr')).toHaveTextContent('75%');
+    expect(genders.getByText('0명').closest('tr')).toHaveTextContent('0%');
+    expect(genders.getByRole('rowheader', { name: '남성' })).toBeInTheDocument();
+    expect(screen.getByRole('rowheader', { name: 'NEW_MODE' })).toBeInTheDocument();
+    expect(screen.getByRole('rowheader', { name: '20대' })).toBeInTheDocument();
+    expect(screen.getByRole('rowheader', { name: '미입력' })).toBeInTheDocument();
+  });
+
+  it('회원이 한 명도 없어도 0으로 보여 준다', async () => {
+    mockApi();
+    server.use(
+      mock.get(MEMBERS, () =>
+        HttpResponse.json(ok({ ...STATISTICS, genders: [{ code: 'M', count: 0 }] })),
+      ),
+    );
+    renderWithProviders(<HomePage />);
+    expect(await screen.findByRole('table', { name: '성별' })).toHaveTextContent('0명0%');
+  });
+
+  it('실패하면 서버 문구를 보여 주고, 가입 추이는 그대로 보인다', async () => {
+    mockApi();
+    server.use(mock.get(MEMBERS, forbidden));
+    renderWithProviders(<HomePage />);
+    expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
+    expect(await screen.findByText('30일 동안 36명 가입')).toBeInTheDocument();
+  });
+});
+
+describe('일별 가입 추이', () => {
+  it('기본은 30일이고, 기간을 바꾸면 다시 조회한다', async () => {
+    const days = mockApi();
+    const { user } = renderWithProviders(<HomePage />);
+    expect(await screen.findByText('30일 동안 36명 가입')).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('기간'), '7');
+    expect(await screen.findByText('7일 동안 13명 가입')).toBeInTheDocument();
+    expect(days).toEqual(['30', '7']);
+  });
+
+  it('주소의 기간을 쓰고, 잘못된 기간이면 30일로 조회한다', async () => {
+    const days = mockApi();
+    const { unmount } = renderWithProviders(<HomePage />, { route: '/?days=90' });
+    await waitFor(() => expect(days).toEqual(['90']));
+    unmount();
+    renderWithProviders(<HomePage />, { route: '/?days=15' });
+    await waitFor(() => expect(days).toEqual(['90', '30']));
+  });
+
+  it('막대에 올리면 날짜와 가입자 수를 보여 준다', async () => {
+    mockApi();
+    renderWithProviders(<HomePage />, { route: '/?days=7' });
+    const chart = await screen.findByTestId('signup-chart');
+    const bars = chart.querySelectorAll('[data-date]');
+    expect(bars).toHaveLength(7);
+    fireEvent.pointerEnter(bars[6]!);
+    expect(within(chart).getByText('2026-12-24 (오늘)')).toBeInTheDocument();
+    expect(within(chart).getByText('7명')).toBeInTheDocument();
+    fireEvent.pointerEnter(bars[0]!);
+    expect(within(chart).getByText('2026-12-18')).toBeInTheDocument();
+  });
+
+  it('표에는 최근 날짜부터 나온다', async () => {
+    mockApi();
+    const { user } = renderWithProviders(<HomePage />, { route: '/?days=7' });
+    await user.click(await screen.findByText('표로 보기'));
+    const rows = within(screen.getByRole('table', { name: '일별 가입 추이' })).getAllByRole('row');
+    expect(rows).toHaveLength(8);
+    expect(rows[1]).toHaveTextContent('2026-12-247명');
+  });
+
+  it('실패하면 다시 시도할 수 있다', async () => {
+    mockApi();
+    server.use(mock.get(SIGNUPS, forbidden, { once: true }));
+    const { user } = renderWithProviders(<HomePage />);
+    await user.click(await screen.findByRole('button', { name: '다시 시도' }));
+    expect(await screen.findByText('30일 동안 36명 가입')).toBeInTheDocument();
+  });
+});

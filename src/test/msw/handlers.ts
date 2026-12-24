@@ -29,6 +29,23 @@ export const handlers = [
 
   http.post(API('/api/auth/v1/logout'), () => HttpResponse.json(ok(null))),
 
+  // 홈 화면의 회원 통계 (회원이 없는 상태)
+  http.get(API('/api/auth/v1/admin/statistics/members'), () =>
+    HttpResponse.json(
+      ok({
+        todaySignups: 0,
+        yesterdaySignups: 0,
+        totalMembers: 0,
+        suspendedMembers: 0,
+        recentLoginMembers: 0,
+        genders: [],
+        ageGroups: [],
+        serviceModes: [],
+      }),
+    ),
+  ),
+  http.get(API('/api/auth/v1/admin/statistics/signups'), () => HttpResponse.json(ok([]))),
+
   // 서버 코드 (shared/api/enumCodes.ts). 이름은 Accept-Language 언어로 준다
   http.get(API('/api/system/v1/codes/enums/:name'), ({ params, request }) => {
     const name = String(params.name);

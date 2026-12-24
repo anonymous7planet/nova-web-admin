@@ -1,0 +1,62 @@
+/**
+ * 항목별 회원 수를 가로 막대와 숫자로 보여 주는 카드.
+ * 막대 길이는 카드 안에서 가장 큰 값을 기준으로 하고, 비율은 전체 합계를 기준으로 한다.
+ *
+ * @example <CountBars title="성별" counts={data.genders} labelOf={genderLabelOf} />
+ */
+import { useTranslation } from 'react-i18next';
+import { useFormatter } from '@/shared/hooks/useFormatter';
+import { Card } from '@/shared/ui/Card';
+import type { CountResponse } from '../model/types';
+
+export interface CountBarsProps {
+  title: string;
+  counts: readonly CountResponse[];
+  /** 코드 → 표시 이름 (`UNKNOWN` 은 여기서 "미입력" 으로 바꾼다) */
+  labelOf: (code: string) => string;
+}
+
+export function CountBars({ title, counts, labelOf }: CountBarsProps) {
+  const { t } = useTranslation('statistics');
+  const f = useFormatter();
+  const nameOf = (code: string) => (code === 'UNKNOWN' ? t('group.unknown') : labelOf(code));
+  const total = counts.reduce((sum, { count }) => sum + count, 0);
+  const max = Math.max(...counts.map(({ count }) => count), 1);
+
+  return (
+    <Card as="section" title={title}>
+      <table className="w-full text-sm">
+        <caption className="sr-only">{title}</caption>
+        <thead className="sr-only">
+          <tr>
+            <th scope="col">{t('group.item')}</th>
+            <td aria-hidden />
+            <th scope="col">{t('group.count')}</th>
+            <th scope="col">{t('group.ratio')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {counts.map(({ code, count }) => (
+            <tr key={code}>
+              <th scope="row" className="py-1.5 pr-3 text-left font-normal whitespace-nowrap">
+                {nameOf(code)}
+              </th>
+              <td aria-hidden className="w-full py-1.5">
+                <div
+                  className="h-3 rounded-r-sm bg-primary"
+                  style={{ width: `${(count / max) * 100}%` }}
+                />
+              </td>
+              <td className="py-1.5 pl-2 text-right whitespace-nowrap tabular-nums">
+                {t('people', { value: f.number(count) })}
+              </td>
+              <td className="py-1.5 pl-3 text-right whitespace-nowrap text-muted-foreground tabular-nums">
+                {f.percent(total ? count / total : 0)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Card>
+  );
+}
