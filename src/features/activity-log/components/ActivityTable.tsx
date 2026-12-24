@@ -21,7 +21,7 @@ export interface ActivityTableProps {
   className?: string;
 }
 
-/** 대상이 회원인 기록 (그 밖의 대상은 관리자 아이디, 공통 코드 ID, 팝업·배너 번호) */
+/** 대상이 회원인 기록 (그 밖의 대상은 관리자 아이디, 공통 코드 ID, 팝업·배너·공지사항 번호) */
 const isMemberAction = (action: string) => /^(MEMBER|SESSION)_/.test(action);
 
 /** 열 정의 (컴포넌트 밖에 둬서 그릴 때마다 새 컴포넌트가 생기지 않게) */

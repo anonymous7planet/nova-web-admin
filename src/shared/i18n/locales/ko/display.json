@@ -23,11 +23,7 @@
     "startAt": "시작 일시",
     "endAt": "종료 일시",
     "sortOrder": "순서",
-    "language": "언어",
     "actions": "관리"
-  },
-  "site": {
-    "NOVA_APP": "Nova앱"
   },
   "shape": {
     "CENTER_POPUP": "가운데 팝업",
@@ -45,12 +41,6 @@
     "ACTIVE": "노출 중",
     "ENDED": "종료"
   },
-  "language": {
-    "ko": "한국어",
-    "en": "영어",
-    "ja": "일본어",
-    "zh": "중국어"
-  },
   "filter": {
     "submit": "검색",
     "reset": "조건 지우기"
@@ -64,8 +54,7 @@
   },
   "detail": {
     "settings": "노출 설정",
-    "texts": "언어별 내용",
-    "fallback": "한국어로 보임"
+    "texts": "언어별 내용"
   },
   "form": {
     "createTitle": "팝업·배너 등록",

@@ -19,6 +19,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', labelKey: 'nav.home', end: true },
   { to: '/members', labelKey: 'nav.members', permission: 'member:view' },
   { to: '/signup-limit', labelKey: 'nav.signupLimit', permission: 'signupLimit:view' },
+  { to: '/notices', labelKey: 'nav.notices', permission: 'notice:view' },
   { to: '/displays', labelKey: 'nav.displays', permission: 'display:view' },
   { to: '/codes', labelKey: 'nav.commonCodes', permission: 'commonCode:view' },
   { to: '/admin-accounts', labelKey: 'nav.adminAccounts', permission: 'adminAccount:manage' },

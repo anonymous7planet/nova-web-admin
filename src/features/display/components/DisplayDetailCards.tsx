@@ -3,45 +3,10 @@
  *
  * @example <DisplayDetailCards display={display} />
  */
-import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/shared/ui/Card';
-import { DataTable, type DataTableColumn } from '@/shared/ui/DataTable';
-import { LANGUAGES } from '../model/displayForm';
+import { LocalizedTextTable } from '@/shared/ui/LocalizedTextTable';
 import type { DisplayResponse } from '../model/types';
-
-type Language = (typeof LANGUAGES)[number];
-
-/** 열 정의 (컴포넌트 밖에 둬서 그릴 때마다 새 컴포넌트가 생기지 않게) */
-function columnsOf(t: TFunction<'display'>, display: DisplayResponse): DataTableColumn<Language>[] {
-  const text = (
-    key: 'title' | 'content' | 'buttonText',
-    header: string,
-    className: string,
-  ): DataTableColumn<Language> => ({
-    key,
-    header,
-    className: `align-top ${className}`,
-    cell: ({ suffix, main }) => {
-      const value = display[`${key}${suffix}`];
-      if (value) return <span className="whitespace-pre-line">{value}</span>;
-      // 한국어 값도 없으면 대신 보일 글자가 없다
-      const empty = !main && display[key] ? t('detail.fallback') : t('none');
-      return <span className="text-muted-foreground">{empty}</span>;
-    },
-  });
-  return [
-    {
-      key: 'language',
-      header: t('field.language'),
-      className: 'align-top whitespace-nowrap',
-      cell: ({ code }) => t(`language.${code}`),
-    },
-    text('title', t('field.titleText'), 'min-w-40'),
-    text('content', t('field.content'), 'min-w-64'),
-    text('buttonText', t('field.buttonText'), 'min-w-28'),
-  ];
-}
 
 export function DisplayDetailCards({ display }: { display: DisplayResponse }) {
   const { t } = useTranslation('display');
@@ -69,12 +34,28 @@ export function DisplayDetailCards({ display }: { display: DisplayResponse }) {
         </dl>
       </Card>
       <Card as="section" title={t('detail.texts')}>
-        <DataTable
+        <LocalizedTextTable
           caption={t('detail.texts')}
-          hideCaption
-          columns={columnsOf(t, display)}
-          rows={LANGUAGES}
-          rowKey={({ code }) => code}
+          fields={[
+            {
+              key: 'title',
+              header: t('field.titleText'),
+              className: 'min-w-40',
+              textOf: ({ suffix }) => display[`title${suffix}`],
+            },
+            {
+              key: 'content',
+              header: t('field.content'),
+              className: 'min-w-64',
+              textOf: ({ suffix }) => display[`content${suffix}`],
+            },
+            {
+              key: 'buttonText',
+              header: t('field.buttonText'),
+              className: 'min-w-28',
+              textOf: ({ suffix }) => display[`buttonText${suffix}`],
+            },
+          ]}
         />
       </Card>
     </>

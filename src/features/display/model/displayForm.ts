@@ -1,12 +1,12 @@
 /** 팝업·배너 등록·수정 폼의 입력 규칙과 서버 값 변환 (규칙은 서버 `AdminDisplayDto` 와 같음) */
 import { z } from 'zod';
 import {
-  DISPLAY_AUDIENCES,
-  DISPLAY_SHAPES,
-  DISPLAY_SITES,
-  type DisplayResponse,
-  type SaveRequest,
-} from './types';
+  fromInputDateTime,
+  INPUT_DATE_TIME_REGEX,
+  SITES,
+  toInputDateTime,
+} from '@/shared/utils/siteContent';
+import { DISPLAY_AUDIENCES, DISPLAY_SHAPES, type DisplayResponse, type SaveRequest } from './types';
 
 export const TITLE_MAX = 100;
 export const CONTENT_MAX = 1000;
@@ -14,25 +14,15 @@ export const BUTTON_MAX = 30;
 export const LINK_MAX = 500;
 const SORT_MAX = 9999;
 
-/** 언어별 입력칸 이름의 끝 글자. 한국어·영어만 필수다 */
-export const LANGUAGES = [
-  { code: 'ko', suffix: '', main: true },
-  { code: 'en', suffix: 'En', main: true },
-  { code: 'ja', suffix: 'Ja', main: false },
-  { code: 'zh', suffix: 'Zh', main: false },
-] as const;
-
 /** 사이트 안의 주소(`/` 로 시작) 또는 https 주소. `//다른사이트`, `javascript:` 는 막는다 */
 const LINK_REGEX = /^(\/(?![/\\])[^\s\\\p{Cc}]*|https:\/\/[^\s\\\p{Cc}]+)$/u;
-/** `<input type="datetime-local">` 의 값 */
-const DATE_TIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 const text = (max: number) => z.string().trim().max(max, 'validation.tooLong');
 const requiredTitle = text(TITLE_MAX).min(1, 'validation.required');
 const dateTime = z
   .string()
   .min(1, 'validation.required')
-  .refine((value) => value === '' || DATE_TIME_REGEX.test(value), 'display:form.dateTime');
+  .refine((value) => value === '' || INPUT_DATE_TIME_REGEX.test(value), 'display:form.dateTime');
 
 export const displaySchema = z
   .object({
@@ -91,7 +81,7 @@ export const displaySchema = z
 export type DisplayFormValues = z.infer<typeof displaySchema>;
 
 export const EMPTY_FORM: DisplayFormValues = {
-  site: DISPLAY_SITES[0],
+  site: SITES[0],
   shape: 'CENTER_POPUP',
   audience: 'ALL',
   title: '',
@@ -111,10 +101,6 @@ export const EMPTY_FORM: DisplayFormValues = {
   endAt: '',
   sortOrder: '0',
 };
-
-/** 서버 일시(`2026-12-24 10:00:00`) → 입력칸 값(`2026-12-24T10:00`). 한국 시간 그대로 둔다 */
-const toInputDateTime = (value: string) => value.slice(0, 16).replace(' ', 'T');
-const toServerDateTime = (value: string) => `${value.replace('T', ' ')}:00`;
 
 /** 서버 값 → 폼 */
 export const toFormValues = (display: DisplayResponse): DisplayFormValues => ({
@@ -153,7 +139,7 @@ export const toSaveRequest = (form: DisplayFormValues): SaveRequest => ({
   buttonTextJa: form.buttonTextJa || null,
   buttonTextZh: form.buttonTextZh || null,
   linkUrl: form.linkUrl || null,
-  startAt: toServerDateTime(form.startAt),
-  endAt: toServerDateTime(form.endAt),
+  startAt: fromInputDateTime(form.startAt),
+  endAt: fromInputDateTime(form.endAt),
   sortOrder: Number(form.sortOrder),
 });

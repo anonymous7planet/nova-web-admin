@@ -48,15 +48,21 @@ describe('역할별 메뉴 권한', () => {
     ['ROLE_ADMIN', true],
     ['ROLE_MANAGER', true],
     ['ROLE_ANALYST', false],
-  ])('%s 의 회원 관리·가입 인원 제한·팝업·배너·공통 코드 메뉴 표시: %s', async (role, visible) => {
-    signedInAs(role);
-    renderApp('/');
-    expect(await screen.findByRole('link', { name: '설정' })).toBeInTheDocument();
-    expect(screen.queryAllByRole('link', { name: '가입 인원 제한' })).toHaveLength(visible ? 1 : 0);
-    expect(screen.queryAllByRole('link', { name: '회원 관리' })).toHaveLength(visible ? 1 : 0);
-    expect(screen.queryAllByRole('link', { name: '공통 코드' })).toHaveLength(visible ? 1 : 0);
-    expect(screen.queryAllByRole('link', { name: '팝업·배너' })).toHaveLength(visible ? 1 : 0);
-  });
+  ])(
+    '%s 의 회원 관리·가입 인원 제한·공지사항·팝업·배너·공통 코드 메뉴 표시: %s',
+    async (role, visible) => {
+      signedInAs(role);
+      renderApp('/');
+      expect(await screen.findByRole('link', { name: '설정' })).toBeInTheDocument();
+      expect(screen.queryAllByRole('link', { name: '가입 인원 제한' })).toHaveLength(
+        visible ? 1 : 0,
+      );
+      expect(screen.queryAllByRole('link', { name: '회원 관리' })).toHaveLength(visible ? 1 : 0);
+      expect(screen.queryAllByRole('link', { name: '공통 코드' })).toHaveLength(visible ? 1 : 0);
+      expect(screen.queryAllByRole('link', { name: '팝업·배너' })).toHaveLength(visible ? 1 : 0);
+      expect(screen.queryAllByRole('link', { name: '공지사항' })).toHaveLength(visible ? 1 : 0);
+    },
+  );
 
   it.each([
     ['ROLE_SYSTEM', 1],
@@ -71,12 +77,16 @@ describe('역할별 메뉴 권한', () => {
     expect(screen.queryAllByRole('link', { name: '관리자 인원 제한' })).toHaveLength(count);
   });
 
-  it('매니저는 팝업·배너 등록·수정 화면을 주소로도 열 수 없다', async () => {
+  it('매니저는 공지사항·팝업·배너 등록·수정 화면을 주소로도 열 수 없다', async () => {
     signedInAs('ROLE_MANAGER');
     const { router } = renderApp('/displays/new');
     expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
-    await act(() => router.navigate('/displays/7/edit'));
-    expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
+    for (const path of ['/displays/7/edit', '/notices/new', '/notices/7/edit']) {
+      await act(() => router.navigate('/settings'));
+      expect(await screen.findByRole('heading', { name: '설정' })).toBeInTheDocument();
+      await act(() => router.navigate(path));
+      expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
+    }
   });
 
   it('관리자 계정 화면은 최고관리자가 아니면 주소로도 열 수 없다', async () => {

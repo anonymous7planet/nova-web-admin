@@ -1,0 +1,71 @@
+{
+  "title": "공지사항",
+  "description": "공개한 공지사항은 게시 일시부터 화면에 보입니다. 일시는 모두 한국 시간입니다.",
+  "readOnly": "조회만 할 수 있습니다. 등록·수정·숨김·공개는 관리자 이상만 할 수 있습니다.",
+  "list": "공지사항 목록",
+  "total": "전체 {{value}}건",
+  "noResult": "조건에 맞는 공지사항이 없습니다.",
+  "all": "전체",
+  "backToList": "목록으로",
+  "pinned": "고정",
+  "field": {
+    "noticeId": "번호",
+    "site": "사이트",
+    "status": "상태",
+    "titleText": "제목",
+    "content": "본문",
+    "pinned": "맨 위 고정",
+    "publishAt": "게시 일시",
+    "actions": "관리"
+  },
+  "pinnedValue": {
+    "on": "고정",
+    "off": "고정 안 함"
+  },
+  "status": {
+    "HIDDEN": "숨김",
+    "SCHEDULED": "예약",
+    "ACTIVE": "게시 중"
+  },
+  "filter": {
+    "submit": "검색",
+    "reset": "조건 지우기"
+  },
+  "action": {
+    "create": "등록",
+    "edit": "수정",
+    "show": "공개",
+    "hide": "숨기기",
+    "of": "{{name}} {{action}}"
+  },
+  "detail": {
+    "settings": "게시 설정",
+    "texts": "언어별 내용"
+  },
+  "form": {
+    "createTitle": "공지사항 등록",
+    "editTitle": "공지사항 수정",
+    "createHint": "숨긴 상태로 등록됩니다. 내용을 확인한 뒤 공개해 주세요.",
+    "editHint": "공개 중이면 저장하는 즉시 화면에 반영됩니다.",
+    "fallbackHint": "일본어·중국어를 비우면 한국어로 보입니다.",
+    "contentsHint": "줄바꿈만 되고 HTML은 글자 그대로 보입니다.",
+    "publishHint": "미래로 넣으면 그 시각부터 보입니다.",
+    "pinnedLabel": "목록 맨 위에 고정",
+    "dateTime": "일시를 올바르게 입력해 주세요.",
+    "create": "등록",
+    "created": "숨긴 상태로 등록했습니다. 확인한 뒤 공개해 주세요.",
+    "updated": "수정했습니다."
+  },
+  "confirm": {
+    "show": {
+      "title": "공지사항을 공개할까요?",
+      "message": "\"{{name}}\"이(가) 게시 일시부터 화면에 보입니다."
+    },
+    "hide": {
+      "title": "공지사항을 숨길까요?",
+      "message": "\"{{name}}\"이(가) 화면에서 바로 빠집니다."
+    }
+  },
+  "shown": "공개했습니다. 지금 상태: {{status}}",
+  "hidden": "숨겼습니다."
+}
