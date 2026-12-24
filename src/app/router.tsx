@@ -53,6 +53,15 @@ export const routes: RouteObject[] = [
                 ],
               },
               {
+                element: <RequirePermission permission="activityLog:view" />,
+                children: [
+                  {
+                    path: '/activity-logs',
+                    lazy: () => import('@/pages/ActivityLogPage').then(toRoute),
+                  },
+                ],
+              },
+              {
                 element: <RequirePermission permission="signupLimit:view" />,
                 children: [
                   {

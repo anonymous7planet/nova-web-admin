@@ -228,4 +228,38 @@ describe('http 파일 업로드 (FormData)', () => {
     expect(sent?.data).toBeInstanceOf(FormData);
     expect((sent!.data as FormData).getAll('files')).toHaveLength(2);
   });
+
+  describe('파일 받기 (오류도 Blob 으로 온다)', () => {
+    it('토큰이 만료됐으면 재발급 후 다시 받는다', async () => {
+      tokenStore.setTokens(tokenInfo('old'));
+      server.use(
+        mock.get(API('/api/file'), ({ request }) =>
+          request.headers.get('Authorization') === 'Bearer access-old'
+            ? HttpResponse.json(fail({ code: 'GATEWAY-401-04' }), { status: 401 })
+            : new HttpResponse('abc'),
+        ),
+      );
+      const { blob } = await http.download('/api/file');
+      expect(blob.size).toBe(3);
+      expect(tokenStore.getAccessToken()).toBe('access-refreshed');
+    });
+
+    it('서버가 거절하면 서버의 코드와 문구를 쓴다', async () => {
+      server.use(
+        mock.get(API('/api/file'), () =>
+          HttpResponse.json(fail({ code: 'AUTH-400-11', message: '기간을 줄여주세요.' }), {
+            status: 400,
+          }),
+        ),
+      );
+      const error = await http.download('/api/file').catch((e: unknown) => e);
+      expect(error).toMatchObject({ code: 'AUTH-400-11', message: '기간을 줄여주세요.' });
+    });
+
+    it('JSON 이 아닌 오류는 알 수 없는 오류로 처리한다', async () => {
+      server.use(mock.get(API('/api/file'), () => new HttpResponse('<html>', { status: 502 })));
+      const error = await http.download('/api/file').catch((e: unknown) => e);
+      expect(error).toMatchObject({ code: ErrorCode.UNKNOWN_ERROR, status: 502 });
+    });
+  });
 });

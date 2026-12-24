@@ -27,6 +27,7 @@ const PERMISSIONS = {
   'member:view': MANAGER_UP,
   'member:logout': MANAGER_UP,
   'member:suspend': ADMIN_UP,
+  'activityLog:view': SYSTEM_ONLY,
   'adminAccount:manage': SYSTEM_ONLY,
   'signupLimit:view': MANAGER_UP,
   'signupLimit:edit': ADMIN_UP,
