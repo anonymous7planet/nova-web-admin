@@ -1,0 +1,90 @@
+/** 회원 관리 타입 (nova-api auth 서비스 `AdminMemberDto` 와 1:1) */
+import type { YesNo } from '@/shared/api/codes';
+
+/** `UserStatusCode` */
+export const MEMBER_STATUSES = ['PENDING', 'NORMAL', 'SUSPENDED', 'WITHDRAWN'] as const;
+export type MemberStatus = (typeof MEMBER_STATUSES)[number];
+
+/** `ServiceModeCode` */
+export const SERVICE_MODES = ['NONE', 'FRIEND', 'MATCH_PENDING', 'MATCH'] as const;
+export type ServiceMode = (typeof SERVICE_MODES)[number];
+
+/** `GenderCode` */
+export const GENDERS = ['M', 'F', 'O'] as const;
+export type Gender = (typeof GENDERS)[number];
+
+/** `AdminMemberDto.MemberSummary`. 이름은 서버가 가려서 준다 (홍*동) */
+export interface MemberSummary {
+  userUuid: string;
+  nickname: string;
+  name: string | null;
+  status: MemberStatus;
+  serviceMode: ServiceMode | null;
+  gender: Gender | null;
+  birthDate: string | null;
+  joinedAt: string;
+  lastLoginAt: string | null;
+  reportCount: number | null;
+}
+
+/** `ProfileImageDto.ImageResponse`. 사진은 로그인 토큰을 보내야 받을 수 있다 */
+export interface ImageResponse {
+  imageId: number;
+  sortOrder: number;
+  isMain: YesNo;
+  url: string;
+}
+
+/** `MemberProfileDto.MyInfoResponse`. 선택 항목은 null 일 수 있다 */
+export interface MemberInfo {
+  account: {
+    /** 탈퇴 후 같은 정보로 다시 가입한 예전 계정은 이메일·휴대폰이 null */
+    email: string | null;
+    name: string | null;
+    phoneNumber: string | null;
+    city: string | null;
+    district: string | null;
+    loginProvider: string | null;
+    agreements: { isMarketingAgreed: YesNo | null } | null;
+  };
+  birthDate: string | null;
+  gender: Gender | null;
+  height: number | null;
+  mbti: string | null;
+  bloodType: string | null;
+  educationLevel: string | null;
+  elementarySchool: string | null;
+  middleSchool: string | null;
+  highSchool: string | null;
+  university: string | null;
+  major: string | null;
+  jobCategory: string | null;
+  jobDetail: string | null;
+  religion: string | null;
+  isSmoker: YesNo | null;
+  smokingAmount: number | null;
+  smokeType: string | null;
+  isDrinker: YesNo | null;
+  drinkingAmount: number | null;
+  drinkingType: string | null;
+  bodyType: string | null;
+  incomeRange: string | null;
+  maritalStatus: string | null;
+  hasChildren: YesNo | null;
+  marriagePlan: string | null;
+  siblingOrder: string | null;
+  hobbies: string[];
+  introductions: { title: string; content: string }[];
+}
+
+/** `AdminMemberDto.MemberDetail` */
+export interface MemberDetail {
+  summary: MemberSummary;
+  /** 정지 중일 때만 있다 */
+  suspendedReason: string | null;
+  suspendedAt: string | null;
+  /** 탈퇴한 회원만 있다 */
+  withdrawnAt: string | null;
+  info: MemberInfo;
+  images: ImageResponse[];
+}

@@ -1,0 +1,10 @@
+/** 회원 관리 기능의 공개 API. 다른 곳에서는 이 파일로만 가져다 쓴다. */
+export { ContactSearchForm } from './components/ContactSearchForm';
+export { MemberDetailCards } from './components/MemberDetailCards';
+export { MemberFilters } from './components/MemberFilters';
+export { MemberStatusBadge } from './components/MemberStatusBadge';
+export { MemberTable } from './components/MemberTable';
+export { SuspensionActions } from './components/SuspensionActions';
+export { useMember, useMembers } from './hooks/useMembers';
+export { MEMBER_QUERY_DEFAULTS, sanitizeMemberQuery } from './model/memberQuery';
+export type { MemberSummary } from './model/types';

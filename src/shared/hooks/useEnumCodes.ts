@@ -22,7 +22,12 @@ export interface CodeOption {
   label: string;
 }
 
-export function useEnumCodes(enumName: string) {
+export interface UseEnumCodesOptions {
+  /** 실패해도 공통 오류 안내를 띄우지 않는다. 코드 값으로 대신 보여 줄 수 있는 조회 화면용 */
+  silent?: boolean;
+}
+
+export function useEnumCodes(enumName: string, { silent = false }: UseEnumCodesOptions = {}) {
   const language = useCodeLanguage();
   const query = useQuery({
     queryKey: ['codes', 'enums', enumName, language],
@@ -30,6 +35,7 @@ export function useEnumCodes(enumName: string) {
     placeholderData: keepPreviousData,
     staleTime: Infinity,
     gcTime: Infinity,
+    meta: { skipGlobalErrorHandler: silent },
   });
 
   const codes: EnumCode[] = useMemo(() => query.data?.codes ?? [], [query.data]);

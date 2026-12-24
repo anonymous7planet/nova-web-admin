@@ -1,0 +1,38 @@
+import { MEMBER_QUERY_DEFAULTS, sanitizeMemberQuery, toRequestParams } from './memberQuery';
+
+describe('회원 목록 조건', () => {
+  it('올바른 값은 그대로 둔다', () => {
+    const query = {
+      nickname: '별빛',
+      status: 'NORMAL',
+      gender: 'M',
+      serviceMode: 'FRIEND',
+      joinedFrom: '2026-12-01',
+      joinedTo: '2026-12-31',
+      page: 2,
+    };
+    expect(sanitizeMemberQuery(query)).toEqual(query);
+  });
+
+  it('주소에 잘못된 값이 있으면 그 조건만 뺀다', () => {
+    expect(
+      sanitizeMemberQuery({
+        nickname: ` ${'가'.repeat(25)} `,
+        status: 'WRONG',
+        gender: 'X',
+        serviceMode: 'match',
+        joinedFrom: '2026-02-30',
+        joinedTo: 'abc',
+        page: 1,
+      }),
+    ).toEqual({ ...MEMBER_QUERY_DEFAULTS, nickname: '가'.repeat(20), page: 1 });
+  });
+
+  it('빈 조건은 서버로 보내지 않는다', () => {
+    expect(toRequestParams({ ...MEMBER_QUERY_DEFAULTS, status: 'PENDING' })).toEqual({
+      status: 'PENDING',
+      page: 0,
+      size: 20,
+    });
+  });
+});

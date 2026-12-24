@@ -1,0 +1,112 @@
+{
+  "title": "회원 관리",
+  "list": "회원 목록",
+  "total": "전체 {{value}}명",
+  "noResult": "조건에 맞는 회원이 없습니다.",
+  "backToList": "목록으로",
+  "none": "-",
+  "all": "전체",
+  "field": {
+    "nickname": "닉네임",
+    "name": "이름",
+    "status": "상태",
+    "serviceMode": "이용 모드",
+    "gender": "성별",
+    "age": "나이",
+    "joinedAt": "가입일",
+    "lastLoginAt": "마지막 로그인",
+    "reportCount": "신고",
+    "joinedFrom": "가입일 시작",
+    "joinedTo": "가입일 끝"
+  },
+  "status": {
+    "PENDING": "가입 대기",
+    "NORMAL": "정상",
+    "SUSPENDED": "정지",
+    "WITHDRAWN": "탈퇴"
+  },
+  "serviceMode": {
+    "NONE": "미승인",
+    "FRIEND": "친구",
+    "MATCH_PENDING": "맞선 승인 대기",
+    "MATCH": "맞선"
+  },
+  "age": "{{value}}세",
+  "count": "{{value}}회",
+  "filter": {
+    "submit": "검색",
+    "reset": "조건 지우기",
+    "dateOrder": "시작일이 종료일보다 늦습니다."
+  },
+  "contact": {
+    "label": "이메일·휴대폰으로 찾기",
+    "hint": "전체를 정확히 입력해야 찾을 수 있습니다.",
+    "submit": "찾기",
+    "result": "이메일·휴대폰으로 찾은 회원 {{value}}명",
+    "empty": "일치하는 회원이 없습니다."
+  },
+  "detail": {
+    "suspension": "정지 정보",
+    "suspendedReason": "정지 사유",
+    "suspendedAt": "정지 일시",
+    "withdrawnAt": "탈퇴 일시",
+    "account": "계정",
+    "email": "이메일",
+    "phoneNumber": "휴대폰",
+    "region": "사는 곳",
+    "loginProvider": "가입 경로",
+    "marketing": "마케팅 수신 동의",
+    "profile": "프로필",
+    "birthDate": "생년월일",
+    "height": "키",
+    "bodyType": "체형",
+    "mbti": "MBTI",
+    "bloodType": "혈액형",
+    "religion": "종교",
+    "career": "학력·직업",
+    "educationLevel": "최종 학력",
+    "elementarySchool": "초등학교",
+    "middleSchool": "중학교",
+    "highSchool": "고등학교",
+    "university": "대학교",
+    "major": "전공",
+    "jobCategory": "직업군",
+    "jobDetail": "상세 직업",
+    "incomeRange": "연소득",
+    "life": "생활",
+    "smoking": "흡연",
+    "drinking": "음주",
+    "maritalStatus": "결혼 경험",
+    "hasChildren": "자녀",
+    "marriagePlan": "희망 결혼 시기",
+    "siblingOrder": "형제 관계",
+    "hobbies": "관심사",
+    "introductions": "자기소개",
+    "photos": "프로필 사진",
+    "photo": "프로필 사진 {{number}}",
+    "mainPhoto": "대표",
+    "photoFailed": "사진을 불러오지 못했습니다.",
+    "cm": "{{value}}cm",
+    "perDay": "하루 {{value}}개비",
+    "bottle": "{{value}}병"
+  },
+  "loginProvider": {
+    "LOCAL": "이메일",
+    "KAKAO": "카카오",
+    "NAVER": "네이버",
+    "APPLE": "애플"
+  },
+  "suspend": {
+    "action": "회원 정지",
+    "description": "{{nickname}}님이 모든 기기에서 바로 로그아웃되고, 해제할 때까지 로그인할 수 없습니다.",
+    "reason": "정지 사유",
+    "reasonHint": "관리자 화면에만 보이고 회원에게는 보이지 않습니다.",
+    "done": "회원을 정지했습니다."
+  },
+  "resume": {
+    "action": "정지 해제",
+    "title": "정지를 해제할까요?",
+    "message": "{{nickname}}님이 쓰던 비밀번호로 다시 로그인할 수 있습니다. 적어 둔 정지 사유는 사라집니다.",
+    "done": "정지를 해제했습니다."
+  }
+}

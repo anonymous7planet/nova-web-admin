@@ -1,0 +1,315 @@
+/** 회원 목록·상세 화면 테스트 (목록에서 상세로 오가는 흐름 포함) */
+import { QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http as mock, HttpResponse } from 'msw';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { Toaster } from 'sonner';
+import { createQueryClient } from '@/app/queryClient';
+import { tokenStore } from '@/shared/auth/tokenStore';
+import { DialogHost } from '@/shared/ui/dialog/DialogHost';
+import { accessTokenOf, fail, ok, tokenInfo } from '@/test/msw/fixtures';
+import { API } from '@/test/msw/handlers';
+import { memberDetail, memberSummary, pageOf } from '@/test/msw/members';
+import { server } from '@/test/msw/server';
+import MemberDetailPage from './MemberDetailPage';
+import MemberListPage from './MemberListPage';
+
+const MEMBERS = API('/api/auth/v1/admin/members');
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(
+    [
+      { path: '/members', element: <MemberListPage /> },
+      { path: '/members/:userUuid', element: <MemberDetailPage /> },
+    ],
+    { initialEntries: [path] },
+  );
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <RouterProvider router={router} />
+      <DialogHost />
+      <Toaster />
+    </QueryClientProvider>,
+  );
+  return { router, user: userEvent.setup() };
+}
+
+function signInAs(role: string) {
+  tokenStore.setTokens({ ...tokenInfo(), accessToken: accessTokenOf(role) });
+}
+
+/** 목록 API. 받은 조건은 requests 에 쌓인다 */
+function mockList(totalElements = 1) {
+  const requests: Record<string, string>[] = [];
+  server.use(
+    mock.get(MEMBERS, ({ request }) => {
+      const params = Object.fromEntries(new URL(request.url).searchParams);
+      requests.push(params);
+      return HttpResponse.json(ok(pageOf([memberSummary()], Number(params.page), totalElements)));
+    }),
+  );
+  return requests;
+}
+
+/** 상세 API. 정지·해제하면 다음 조회부터 바뀐 상태를 준다 */
+function mockDetail(detail = memberDetail()) {
+  let current = detail;
+  const sent: unknown[] = [];
+  server.use(
+    mock.get(`${MEMBERS}/uuid-1`, () => HttpResponse.json(ok(current))),
+    mock.get(
+      API('/api/auth/v1/members/uuid-1/profile-images/a.jpg'),
+      () => new HttpResponse(new Uint8Array([1]), { headers: { 'Content-Type': 'image/jpeg' } }),
+    ),
+    mock.post(`${MEMBERS}/uuid-1/suspend`, async ({ request }) => {
+      const { body } = (await request.json()) as { body: { reason: string } };
+      sent.push(body);
+      current = memberDetail({
+        summary: memberSummary({ status: 'SUSPENDED' }),
+        suspendedReason: body.reason,
+        suspendedAt: '2026-12-24T11:00:00',
+      });
+      return HttpResponse.json(ok(null));
+    }),
+    mock.post(`${MEMBERS}/uuid-1/resume`, () => {
+      sent.push('resume');
+      current = memberDetail();
+      return HttpResponse.json(ok(null));
+    }),
+  );
+  return sent;
+}
+
+const suspended = () =>
+  memberDetail({
+    summary: memberSummary({ status: 'SUSPENDED' }),
+    suspendedReason: '욕설 신고 3회',
+    suspendedAt: '2026-12-24T11:00:00',
+  });
+
+beforeEach(() => signInAs('ROLE_ADMIN'));
+
+describe('회원 목록', () => {
+  it('회원을 보여 주고, 조건이 없으면 페이지 값만 보낸다', async () => {
+    const requests = mockList();
+    renderAt('/members');
+    const row = within((await screen.findByRole('link', { name: '별빛여행자' })).closest('tr')!);
+    for (const text of ['홍*동', '정상', '친구', '남성', '2회', '2026-12-24']) {
+      expect(row.getByText(text)).toBeInTheDocument();
+    }
+    expect(screen.getByText('전체 1명')).toBeInTheDocument();
+    expect(requests).toEqual([{ page: '0', size: '20' }]);
+  });
+
+  it('검색을 누르면 조건을 주소에 담아 첫 페이지부터 조회하고, 지우면 처음으로 돌아간다', async () => {
+    const requests = mockList(100);
+    const { router, user } = renderAt('/members?page=3');
+    await screen.findByText('전체 100명');
+    await user.type(screen.getByLabelText('닉네임'), '별빛');
+    await user.selectOptions(screen.getByLabelText('상태'), '정지');
+    await user.selectOptions(screen.getByLabelText('성별'), '여성');
+    expect(requests).toHaveLength(1); // 누르기 전에는 조회하지 않는다
+    await user.click(screen.getByRole('button', { name: '검색' }));
+
+    await waitFor(() =>
+      expect(requests.at(-1)).toEqual({
+        nickname: '별빛',
+        status: 'SUSPENDED',
+        gender: 'F',
+        page: '0',
+        size: '20',
+      }),
+    );
+    expect(new URLSearchParams(router.state.location.search).get('nickname')).toBe('별빛');
+
+    await user.click(screen.getByRole('button', { name: '조건 지우기' }));
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    expect(screen.getByLabelText('닉네임')).toHaveValue('');
+  });
+
+  it('가입일 시작이 끝보다 늦으면 조회하지 않고 알린다', async () => {
+    const requests = mockList();
+    const { user } = renderAt('/members?joinedFrom=2026-12-10&joinedTo=2026-12-20');
+    await screen.findByText('전체 1명');
+    await user.clear(screen.getByLabelText('가입일 시작'));
+    await user.type(screen.getByLabelText('가입일 시작'), '2026-12-25');
+    await user.click(screen.getByRole('button', { name: '검색' }));
+    expect(await screen.findByText('시작일이 종료일보다 늦습니다.')).toBeInTheDocument();
+    expect(requests).toHaveLength(1);
+  });
+
+  it('없는 페이지면 마지막 페이지로 옮긴다', async () => {
+    const requests = mockList(45);
+    renderAt('/members?page=99');
+    await waitFor(() => expect(requests.at(-1)?.page).toBe('2'));
+  });
+
+  it('조건에 맞는 회원이 없으면 안내한다', async () => {
+    server.use(mock.get(MEMBERS, () => HttpResponse.json(ok(pageOf([])))));
+    renderAt('/members?nickname=없음');
+    expect(await screen.findByText('조건에 맞는 회원이 없습니다.')).toBeInTheDocument();
+  });
+
+  it('불러오지 못하면 서버 문구와 다시 시도 버튼을 보여 준다', async () => {
+    server.use(
+      mock.get(MEMBERS, () =>
+        HttpResponse.json(fail({ code: 'COMMON-403-01', message: '접근 권한이 없습니다.' }), {
+          status: 403,
+        }),
+      ),
+    );
+    const { user } = renderAt('/members');
+    expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
+    mockList();
+    await user.click(screen.getByRole('button', { name: '다시 시도' }));
+    expect(await screen.findByRole('link', { name: '별빛여행자' })).toBeInTheDocument();
+  });
+});
+
+describe('이메일·휴대폰으로 찾기', () => {
+  it('본문으로만 보내고 주소에는 남기지 않는다', async () => {
+    mockList(100);
+    const sent: unknown[] = [];
+    server.use(
+      mock.post(`${MEMBERS}/search`, async ({ request }) => {
+        sent.push(((await request.json()) as { body: unknown }).body);
+        expect(request.url).not.toContain('example.com');
+        return HttpResponse.json(ok([memberSummary({ nickname: '찾은회원' })]));
+      }),
+    );
+    const { router, user } = renderAt('/members');
+    await screen.findByText('전체 100명');
+    await user.type(screen.getByLabelText('이메일·휴대폰으로 찾기'), ' user@example.com ');
+    await user.click(screen.getByRole('button', { name: '찾기' }));
+
+    expect(await screen.findByRole('link', { name: '찾은회원' })).toBeInTheDocument();
+    expect(sent).toEqual([{ contact: 'user@example.com' }]);
+    expect(router.state.location.search).toBe('');
+
+    await user.click(screen.getByRole('button', { name: '목록으로' }));
+    expect(screen.getByRole('link', { name: '별빛여행자' })).toBeInTheDocument();
+  });
+
+  it('비어 있으면 보내지 않고, 일치하는 회원이 없으면 안내한다', async () => {
+    mockList();
+    const called = vi.fn();
+    server.use(
+      mock.post(`${MEMBERS}/search`, () => {
+        called();
+        return HttpResponse.json(ok([]));
+      }),
+    );
+    const { user } = renderAt('/members');
+    await screen.findByText('전체 1명');
+    await user.click(screen.getByRole('button', { name: '찾기' }));
+    expect(await screen.findByText('필수 입력 항목입니다.')).toBeInTheDocument();
+    expect(called).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText('이메일·휴대폰으로 찾기'), '01012345678');
+    await user.click(screen.getByRole('button', { name: '찾기' }));
+    expect(await screen.findByText('일치하는 회원이 없습니다.')).toBeInTheDocument();
+  });
+});
+
+describe('회원 상세', () => {
+  it('목록의 조건을 기억해 돌아가고, 가린 개인정보와 코드 이름을 보여 준다', async () => {
+    mockList();
+    mockDetail();
+    const { router, user } = renderAt('/members?status=NORMAL');
+    await user.click(await screen.findByRole('link', { name: '별빛여행자' }));
+
+    expect(await screen.findByRole('heading', { name: '별빛여행자' })).toBeInTheDocument();
+    for (const text of ['us**@example.com', '010****5678', '서울 강남구', '카카오', '175.5cm']) {
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
+    expect(screen.getByText('예 (하루 10개비, 전자담배)')).toBeInTheDocument();
+    expect(await screen.findByText('일반 직장인')).toBeInTheDocument();
+    expect(await screen.findByText('여행')).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: '프로필 사진 1' })).toHaveAttribute(
+      'src',
+      expect.stringContaining('blob:'),
+    );
+    expect(screen.queryByText('정지 정보')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: '목록으로' }));
+    expect(router.state.location.search).toBe('?status=NORMAL');
+  });
+
+  it('코드 이름을 못 받으면 코드 값을 보여 주고 오류 창을 띄우지 않는다', async () => {
+    mockDetail();
+    server.use(
+      mock.get(API('/api/system/v1/codes/enums/:name'), () =>
+        HttpResponse.json(fail({ code: 'COMMON-400-00', displayType: 'ALERT' }), { status: 400 }),
+      ),
+    );
+    renderAt('/members/uuid-1');
+    expect(await screen.findByText('OFFICE')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('없는 회원이면 서버 문구를 보여 준다', async () => {
+    server.use(
+      mock.get(`${MEMBERS}/uuid-1`, () =>
+        HttpResponse.json(fail({ code: 'AUTH-404-01', message: '사용자를 찾을 수 없습니다.' }), {
+          status: 404,
+        }),
+      ),
+    );
+    renderAt('/members/uuid-1');
+    expect(await screen.findByText('사용자를 찾을 수 없습니다.')).toBeInTheDocument();
+  });
+});
+
+describe('회원 정지·해제', () => {
+  it('사유를 적어야 정지할 수 있고, 정지하면 화면이 바로 바뀐다', async () => {
+    const sent = mockDetail();
+    const { user } = renderAt('/members/uuid-1');
+    await user.click(await screen.findByRole('button', { name: '회원 정지' }));
+    const modal = within(screen.getByRole('dialog'));
+    await user.click(modal.getByRole('button', { name: '회원 정지' }));
+    expect(await modal.findByText('필수 입력 항목입니다.')).toBeInTheDocument();
+    expect(sent).toHaveLength(0);
+
+    await user.type(modal.getByLabelText(/정지 사유/), '욕설 신고 3회');
+    await user.click(modal.getByRole('button', { name: '회원 정지' }));
+    expect(await screen.findByText('회원을 정지했습니다.')).toBeInTheDocument();
+    expect(sent).toEqual([{ reason: '욕설 신고 3회' }]);
+    expect(await screen.findByRole('button', { name: '정지 해제' })).toBeInTheDocument();
+    expect(screen.getByText('욕설 신고 3회')).toBeInTheDocument();
+  });
+
+  it('확인한 뒤에만 정지를 해제한다', async () => {
+    const sent = mockDetail(suspended());
+    const { user } = renderAt('/members/uuid-1');
+    await user.click(await screen.findByRole('button', { name: '정지 해제' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '취소' }));
+    expect(sent).toHaveLength(0);
+
+    await user.click(screen.getByRole('button', { name: '정지 해제' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '정지 해제' }));
+    expect(await screen.findByText('정지를 해제했습니다.')).toBeInTheDocument();
+    expect(sent).toEqual(['resume']);
+    expect(await screen.findByRole('button', { name: '회원 정지' })).toBeInTheDocument();
+  });
+
+  it('매니저는 정지 사유까지 볼 수 있지만 버튼은 없다', async () => {
+    signInAs('ROLE_MANAGER');
+    mockDetail(suspended());
+    renderAt('/members/uuid-1');
+    expect(await screen.findByText('욕설 신고 3회')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '정지 해제' })).not.toBeInTheDocument();
+  });
+
+  it('탈퇴한 회원에게는 버튼이 없다', async () => {
+    mockDetail(
+      memberDetail({
+        summary: memberSummary({ status: 'WITHDRAWN' }),
+        withdrawnAt: '2026-12-24T12:00:00',
+      }),
+    );
+    renderAt('/members/uuid-1');
+    expect(await screen.findByText('탈퇴 일시')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '회원 정지' })).not.toBeInTheDocument();
+  });
+});
