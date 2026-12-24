@@ -1,0 +1,30 @@
+# ============================================================
+# nova-web-admin 컨테이너 실행
+#
+# - nova-api 의 docker-compose 가 만든 네트워크(nova-network)에 붙는다.
+#   → nginx 가 /api 요청을 게이트웨이 컨테이너(nova-gateway-server:8080)로 넘긴다.
+# - nova-api 를 먼저 띄워야 한다. (네트워크가 없으면 "network nova-network not found" 오류)
+# - 환경 값은 .env.docker.local 에 적는다 (git 제외, 없어도 실행됨). 예: VITE_NOVA_SECRET=...
+#
+#   docker compose up -d --build   # 빌드 후 실행
+#   docker compose logs -f         # 로그 보기
+#   docker compose down            # 중지
+# ============================================================
+services:
+  nova-web-admin:
+    build: .
+    image: nova-web-admin:latest
+    container_name: nova-web-admin
+    ports:
+      - '${WEB_PORT:-3001}:8080'
+    env_file:
+      - path: .env.docker.local
+        required: false
+    restart: unless-stopped
+    networks:
+      - nova-network
+
+networks:
+  nova-network:
+    name: nova-network
+    external: true

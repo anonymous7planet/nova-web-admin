@@ -1,0 +1,2 @@
+# 커밋 전: 바뀐 파일만 린트·포맷 (lint-staged)
+npx lint-staged
