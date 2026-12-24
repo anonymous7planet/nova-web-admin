@@ -66,6 +66,32 @@ export const routes: RouteObject[] = [
                 ],
               },
               {
+                element: <RequirePermission permission="display:view" />,
+                children: [
+                  {
+                    path: '/displays',
+                    lazy: () => import('@/pages/DisplayListPage').then(toRoute),
+                  },
+                  {
+                    path: '/displays/:displayId',
+                    lazy: () => import('@/pages/DisplayDetailPage').then(toRoute),
+                  },
+                ],
+              },
+              {
+                element: <RequirePermission permission="display:edit" />,
+                children: [
+                  {
+                    path: '/displays/new',
+                    lazy: () => import('@/pages/DisplayCreatePage').then(toRoute),
+                  },
+                  {
+                    path: '/displays/:displayId/edit',
+                    lazy: () => import('@/pages/DisplayEditPage').then(toRoute),
+                  },
+                ],
+              },
+              {
                 element: <RequirePermission permission="commonCode:view" />,
                 children: [
                   { path: '/codes', lazy: () => import('@/pages/CommonCodePage').then(toRoute) },

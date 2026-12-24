@@ -35,6 +35,8 @@ describe('hasPermission', () => {
     expect(hasPermission(role, 'activityLog:view')).toBe(role === 'ROLE_SYSTEM');
     expect(hasPermission(role, 'commonCode:view')).toBe(view);
     expect(hasPermission(role, 'commonCode:edit')).toBe(edit);
+    expect(hasPermission(role, 'display:view')).toBe(view);
+    expect(hasPermission(role, 'display:edit')).toBe(edit);
     expect(hasPermission(role, 'member:view')).toBe(view);
     expect(hasPermission(role, 'member:logout')).toBe(view);
     expect(hasPermission(role, 'member:suspend')).toBe(edit);

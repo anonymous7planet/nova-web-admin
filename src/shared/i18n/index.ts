@@ -22,6 +22,7 @@ import koAdminAccount from './locales/ko/adminAccount.json';
 import koAuth from './locales/ko/auth.json';
 import koCommon from './locales/ko/common.json';
 import koCommonCode from './locales/ko/commonCode.json';
+import koDisplay from './locales/ko/display.json';
 import koMember from './locales/ko/member.json';
 import koSignupLimit from './locales/ko/signupLimit.json';
 import koStatistics from './locales/ko/statistics.json';
@@ -35,6 +36,7 @@ export const resources = {
     adminAccount: koAdminAccount,
     auth: koAuth,
     commonCode: koCommonCode,
+    display: koDisplay,
     member: koMember,
     signupLimit: koSignupLimit,
     statistics: koStatistics,
@@ -57,6 +59,7 @@ void i18n.use(initReactI18next).init({
     'adminAccount',
     'auth',
     'commonCode',
+    'display',
     'member',
     'signupLimit',
     'statistics',

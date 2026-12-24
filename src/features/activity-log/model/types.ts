@@ -20,7 +20,7 @@ export interface ActivityResponse {
   role: AdminRoleCode | null;
   action: string;
   actionName: string;
-  /** 회원 uuid, 관리자 아이디 또는 공통 코드 ID */
+  /** 회원 uuid, 관리자 아이디, 공통 코드 ID 또는 팝업·배너 번호 */
   target: string | null;
   reason: string | null;
   /** 바꾼 것이 없거나 실패했으면 빈 배열 */
