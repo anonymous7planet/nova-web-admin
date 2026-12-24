@@ -4,21 +4,32 @@
  * | 함수 | API | 인증 |
  * |---|---|---|
  * | login | POST /api/auth/v1/login/admin | 불필요 (`X-Device-Id` 필수 → 공통 헤더가 자동으로 붙인다) |
+ * | changePassword | POST /api/auth/v1/login/admin/password | 불필요 (초기 비밀번호를 바꾸면서 로그인) |
  * | logout | POST /api/auth/v1/logout | 불필요 (refresh token 으로 본인 확인) |
  *
  * 토큰 재발급은 `@/shared/auth/tokenRefresher` 가 자동으로 처리한다.
  */
 import { http } from '@/shared/api/http';
-import type { AdminLoginRequest, AdminLoginResponse } from '../model/types';
+import type {
+  AdminLoginRequest,
+  AdminLoginResponse,
+  AdminPasswordChangeRequest,
+} from '../model/types';
 
 export const AUTH_API = {
   LOGIN: '/api/auth/v1/login/admin',
+  CHANGE_PASSWORD: '/api/auth/v1/login/admin/password',
   LOGOUT: '/api/auth/v1/logout',
 } as const;
 
 export const authApi = {
   login: (request: AdminLoginRequest) =>
     http.post<AdminLoginResponse, AdminLoginRequest>(AUTH_API.LOGIN, request, { skipAuth: true }),
+
+  changePassword: (request: AdminPasswordChangeRequest) =>
+    http.post<AdminLoginResponse, AdminPasswordChangeRequest>(AUTH_API.CHANGE_PASSWORD, request, {
+      skipAuth: true,
+    }),
 
   logout: (refreshToken: string) =>
     http.post<void>(AUTH_API.LOGOUT, { refreshToken }, { skipAuth: true }),

@@ -31,6 +31,7 @@ describe('hasPermission', () => {
   ] as const)('%s: 가입 인원 제한·회원 조회 %s, 변경·정지 %s', (role, view, edit) => {
     expect(hasPermission(role, 'signupLimit:view')).toBe(view);
     expect(hasPermission(role, 'signupLimit:edit')).toBe(edit);
+    expect(hasPermission(role, 'adminAccount:manage')).toBe(role === 'ROLE_SYSTEM');
     expect(hasPermission(role, 'member:view')).toBe(view);
     expect(hasPermission(role, 'member:suspend')).toBe(edit);
   });

@@ -17,6 +17,12 @@ export const ErrorCode = {
   AUTH_USER_SUSPENDED: 'AUTH-403-04',
   /** 로그인 실패 (이메일 또는 비밀번호가 틀림). 가입 여부는 알려 주지 않는다 */
   LOGIN_FAILED: 'AUTH-400-03',
+  /** 새 비밀번호가 지금 비밀번호와 같음 */
+  SAME_AS_OLD_PASSWORD: 'AUTH-400-07',
+  /** 초기 비밀번호를 쓰는 관리자의 로그인 → 새 비밀번호 설정으로 */
+  PASSWORD_CHANGE_REQUIRED: 'AUTH-403-05',
+  /** 이미 쓰는 관리자 아이디 */
+  DUPLICATE_LOGIN_ID: 'AUTH-409-07',
   /** 탈퇴한 회원 (비밀번호가 맞을 때만 알려 준다) */
   USER_WITHDRAWN: 'AUTH-410-01',
   /** 로그인 시도 횟수 초과로 계정 잠김 → 비밀번호 재설정 안내 */

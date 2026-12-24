@@ -47,6 +47,6 @@
 2026-12-24 nova-api 코드 기준입니다. 서버를 고치면 이 목록에서 지웁니다.
 
 - `ROLE_SYSTEM`은 로그인은 되지만 관리자 API가 모두 403입니다 (`UserInfo.isAdmin()`).
-- 서버는 `ROLE_ADMIN`을 최고관리자로 봅니다. 관리자 계정 추가·비밀번호 초기화도 `ROLE_ADMIN`만 됩니다.
+- 서버는 `ROLE_ADMIN`을 최고관리자로 봅니다. 관리자 계정 API도 `ROLE_ADMIN`만 됩니다. 서버가 `ROLE_SYSTEM`을 허용할 때까지 관리자 계정 화면(`/admin-accounts`)은 쓸 수 없습니다.
 - `ROLE_ANALYST`는 로그인에 쓰는 `UserRoleCode`에 없습니다.
 - 가입 인원 제한은 `ROLE_MANAGER`도 API로 바꿀 수 있습니다.

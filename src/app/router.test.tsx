@@ -56,6 +56,23 @@ describe('역할별 메뉴 권한', () => {
     expect(screen.queryAllByRole('link', { name: '회원 관리' })).toHaveLength(visible ? 1 : 0);
   });
 
+  it.each([
+    ['ROLE_SYSTEM', 1],
+    ['ROLE_ADMIN', 0],
+    ['ROLE_MANAGER', 0],
+  ])('%s 의 관리자 계정 메뉴 개수: %s', async (role, count) => {
+    signedInAs(role);
+    renderApp('/');
+    await screen.findByRole('link', { name: '설정' });
+    expect(screen.queryAllByRole('link', { name: '관리자 계정' })).toHaveLength(count);
+  });
+
+  it('관리자 계정 화면은 최고관리자가 아니면 주소로도 열 수 없다', async () => {
+    signedInAs('ROLE_ADMIN');
+    renderApp('/admin-accounts');
+    expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
+  });
+
   it('권한이 없으면 주소를 직접 입력해도 막고, 서버에 요청하지 않는다', async () => {
     const called = vi.fn();
     server.use(

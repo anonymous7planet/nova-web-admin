@@ -13,6 +13,14 @@ export interface AdminLoginRequest {
   password: string;
 }
 
+/** 초기 비밀번호를 새 비밀번호로 바꾸면서 로그인 (`UserAuthDto.AdminPasswordChangeRequest`) */
+export interface AdminPasswordChangeRequest {
+  loginId: string;
+  currentPassword: string;
+  newPassword: string;
+  newPasswordConfirm: string;
+}
+
 export interface AdminLoginResponse {
   loginId: string;
   name: string;
