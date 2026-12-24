@@ -24,6 +24,7 @@ import koCommon from './locales/ko/common.json';
 import koCommonCode from './locales/ko/commonCode.json';
 import koDisplay from './locales/ko/display.json';
 import koMember from './locales/ko/member.json';
+import koNotice from './locales/ko/notice.json';
 import koSignupLimit from './locales/ko/signupLimit.json';
 import koStatistics from './locales/ko/statistics.json';
 import { toSupportedLanguage, type Language } from './languages';
@@ -38,6 +39,7 @@ export const resources = {
     commonCode: koCommonCode,
     display: koDisplay,
     member: koMember,
+    notice: koNotice,
     signupLimit: koSignupLimit,
     statistics: koStatistics,
   },
@@ -61,6 +63,7 @@ void i18n.use(initReactI18next).init({
     'commonCode',
     'display',
     'member',
+    'notice',
     'signupLimit',
     'statistics',
   ],

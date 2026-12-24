@@ -7,6 +7,7 @@
     "home": "홈",
     "members": "회원 관리",
     "signupLimit": "가입 인원 제한",
+    "notices": "공지사항",
     "displays": "팝업·배너",
     "commonCodes": "공통 코드",
     "adminAccounts": "관리자 계정",
@@ -94,5 +95,16 @@
     "prev": "이전",
     "next": "다음",
     "page": "{{page}} 페이지"
+  },
+  "site": {
+    "NOVA_APP": "Nova앱"
+  },
+  "language": {
+    "label": "언어",
+    "ko": "한국어",
+    "en": "영어",
+    "ja": "일본어",
+    "zh": "중국어",
+    "fallback": "한국어로 보임"
   }
 }

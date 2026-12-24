@@ -1,8 +1,5 @@
 /** 팝업·배너 타입 (nova-api system 서비스 `AdminDisplayDto` 와 1:1) */
 
-/** 노출할 사이트. 서버에 사이트가 늘면 번역(`display.json` 의 `site`)과 함께 추가한다 */
-export const DISPLAY_SITES = ['NOVA_APP'] as const;
-
 export const DISPLAY_SHAPES = ['CENTER_POPUP', 'BOTTOM_POPUP', 'TOP_BANNER'] as const;
 export type DisplayShape = (typeof DISPLAY_SHAPES)[number];
 

@@ -1,5 +1,6 @@
 /** 팝업·배너 목록 조건 (주소에 담긴다) */
-import { DISPLAY_SHAPES, DISPLAY_SITES, DISPLAY_STATUSES } from './types';
+import { SITES } from '@/shared/utils/siteContent';
+import { DISPLAY_SHAPES, DISPLAY_STATUSES } from './types';
 
 export interface DisplayFilters {
   site: string;
@@ -19,7 +20,7 @@ const oneOf = (values: readonly string[], value: string) => (values.includes(val
 
 /** 주소에 잘못된 값이 있으면 그 조건을 뺀다 (예: `?status=WRONG`) */
 export const sanitizeDisplayQuery = (query: DisplayQuery): DisplayQuery => ({
-  site: oneOf(DISPLAY_SITES, query.site),
+  site: oneOf(SITES, query.site),
   shape: oneOf(DISPLAY_SHAPES, query.shape),
   status: oneOf(DISPLAY_STATUSES, query.status),
   page: query.page,

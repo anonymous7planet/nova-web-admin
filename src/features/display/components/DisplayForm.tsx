@@ -20,25 +20,20 @@ import { FormField } from '@/shared/ui/FormField';
 import { Input } from '@/shared/ui/Input';
 import { Select } from '@/shared/ui/Select';
 import { Textarea } from '@/shared/ui/Textarea';
+import { LANGUAGES, SITES, type Language } from '@/shared/utils/siteContent';
 import { useCreateDisplay, useUpdateDisplay } from '../hooks/useDisplays';
 import {
   BUTTON_MAX,
   CONTENT_MAX,
   displaySchema,
   EMPTY_FORM,
-  LANGUAGES,
   LINK_MAX,
   TITLE_MAX,
   toFormValues,
   toSaveRequest,
   type DisplayFormValues,
 } from '../model/displayForm';
-import {
-  DISPLAY_AUDIENCES,
-  DISPLAY_SHAPES,
-  DISPLAY_SITES,
-  type DisplayResponse,
-} from '../model/types';
+import { DISPLAY_AUDIENCES, DISPLAY_SHAPES, type DisplayResponse } from '../model/types';
 
 export interface DisplayFormProps {
   /** 수정할 팝업·배너. 없으면 등록 */
@@ -69,9 +64,9 @@ export function DisplayForm({ display, onDone, onCancel }: DisplayFormProps) {
   } = useForm<DisplayFormValues>({ resolver: zodResolver(displaySchema), defaultValues });
   const isPopup = useWatch({ control, name: 'shape' }) !== 'TOP_BANNER';
 
-  const sites: { value: string; label: string }[] = DISPLAY_SITES.map((value) => ({
+  const sites: { value: string; label: string }[] = SITES.map((value) => ({
     value,
-    label: t(`site.${value}`),
+    label: tc(`site.${value}`),
   }));
   // 화면이 아직 모르는 사이트여도 수정할 때 바뀌지 않게 한다
   if (display && !sites.some(({ value }) => value === display.site)) {
@@ -97,8 +92,7 @@ export function DisplayForm({ display, onDone, onCancel }: DisplayFormProps) {
   });
 
   /** 언어별 입력칸 이름 (예: "영어 제목"). 화면 낭독기가 칸을 구분할 수 있게 한다 */
-  const labelOf = (code: (typeof LANGUAGES)[number]['code'], field: string) =>
-    `${t(`language.${code}`)} ${field}`;
+  const labelOf = (code: Language['code'], field: string) => `${tc(`language.${code}`)} ${field}`;
 
   return (
     <form onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-4">

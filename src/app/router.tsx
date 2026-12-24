@@ -66,6 +66,32 @@ export const routes: RouteObject[] = [
                 ],
               },
               {
+                element: <RequirePermission permission="notice:view" />,
+                children: [
+                  {
+                    path: '/notices',
+                    lazy: () => import('@/pages/NoticeListPage').then(toRoute),
+                  },
+                  {
+                    path: '/notices/:noticeId',
+                    lazy: () => import('@/pages/NoticeDetailPage').then(toRoute),
+                  },
+                ],
+              },
+              {
+                element: <RequirePermission permission="notice:edit" />,
+                children: [
+                  {
+                    path: '/notices/new',
+                    lazy: () => import('@/pages/NoticeCreatePage').then(toRoute),
+                  },
+                  {
+                    path: '/notices/:noticeId/edit',
+                    lazy: () => import('@/pages/NoticeEditPage').then(toRoute),
+                  },
+                ],
+              },
+              {
                 element: <RequirePermission permission="display:view" />,
                 children: [
                   {

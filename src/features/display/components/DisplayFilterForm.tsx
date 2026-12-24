@@ -8,8 +8,9 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button';
 import { FormField } from '@/shared/ui/FormField';
 import { Select } from '@/shared/ui/Select';
+import { SITES } from '@/shared/utils/siteContent';
 import type { DisplayFilters } from '../model/displayQuery';
-import { DISPLAY_SHAPES, DISPLAY_SITES, DISPLAY_STATUSES } from '../model/types';
+import { DISPLAY_SHAPES, DISPLAY_STATUSES } from '../model/types';
 
 export interface DisplayFilterFormProps {
   /** 지금 적용된 조건 */
@@ -20,6 +21,7 @@ export interface DisplayFilterFormProps {
 
 export function DisplayFilterForm({ filters, onSubmit, onReset }: DisplayFilterFormProps) {
   const { t } = useTranslation('display');
+  const { t: tc } = useTranslation();
   const fields = [
     {
       name: 'status',
@@ -31,7 +33,7 @@ export function DisplayFilterForm({ filters, onSubmit, onReset }: DisplayFilterF
     },
     {
       name: 'site',
-      options: DISPLAY_SITES.map((value) => ({ value, label: t(`site.${value}`) })),
+      options: SITES.map((value) => ({ value, label: tc(`site.${value}`) })),
     },
   ] as const;
 
