@@ -18,10 +18,9 @@ import { Button } from '@/shared/ui/Button';
 import { FormField } from '@/shared/ui/FormField';
 import { Input } from '@/shared/ui/Input';
 import { PasswordInput } from '@/shared/ui/PasswordInput';
+import { ADMIN_ID_REGEX } from '@/shared/utils/validation';
 import { useLogin } from '../hooks/useAuth';
-
-/** 관리자 아이디: 영문으로 시작, 영문·숫자 4~20자 (nova-api `RegexUtils.ADMIN_ID_REGEX`) */
-const ADMIN_ID_REGEX = /^[a-zA-Z][a-zA-Z0-9]{3,19}$/;
+import type { AdminLoginRequest } from '../model/types';
 
 const loginSchema = z.object({
   loginId: z
@@ -44,9 +43,11 @@ const INLINE_ERROR_CODES = new Set<string>([
 export interface LoginFormProps {
   /** 로그인 성공 후 실행 (예: 원래 가려던 화면으로 이동) */
   onSuccess?: () => void;
+  /** 초기 비밀번호로 로그인했을 때. 새 비밀번호를 정하는 화면으로 넘긴다 */
+  onPasswordChangeRequired?: (credentials: AdminLoginRequest) => void;
 }
 
-export function LoginForm({ onSuccess }: LoginFormProps) {
+export function LoginForm({ onSuccess, onPasswordChangeRequired }: LoginFormProps) {
   const { t } = useTranslation('auth');
   const login = useLogin();
   // 로그인 실패·탈퇴·잠김 안내 (서버 문구)
@@ -66,7 +67,13 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     try {
       await login.mutateAsync(request);
     } catch (error) {
-      if (isNovaApiError(error) && INLINE_ERROR_CODES.has(error.code)) {
+      if (
+        onPasswordChangeRequired &&
+        isNovaApiError(error) &&
+        error.code === ErrorCode.PASSWORD_CHANGE_REQUIRED
+      ) {
+        onPasswordChangeRequired(request);
+      } else if (isNovaApiError(error) && INLINE_ERROR_CODES.has(error.code)) {
         setLoginError({ code: error.code, message: error.message });
       } else if (!applyServerViolations(error, setError)) {
         handleApiError(error);

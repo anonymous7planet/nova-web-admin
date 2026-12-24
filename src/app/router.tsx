@@ -44,6 +44,15 @@ export const routes: RouteObject[] = [
                 ],
               },
               {
+                element: <RequirePermission permission="adminAccount:manage" />,
+                children: [
+                  {
+                    path: '/admin-accounts',
+                    lazy: () => import('@/pages/AdminAccountPage').then(toRoute),
+                  },
+                ],
+              },
+              {
                 element: <RequirePermission permission="signupLimit:view" />,
                 children: [
                   {

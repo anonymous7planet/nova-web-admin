@@ -25,6 +25,16 @@ export function useLogin() {
   });
 }
 
+/** 초기 비밀번호를 새 비밀번호로 바꾸면서 로그인 */
+export function useChangePasswordAndLogin() {
+  return useMutation({
+    mutationFn: authApi.changePassword,
+    onSuccess: signInWithResponse,
+    gcTime: 0, // 비밀번호가 든 요청을 캐시에 남기지 않는다
+    meta: { skipGlobalErrorHandler: true },
+  });
+}
+
 /** 현재 기기 로그아웃. 서버 요청이 실패해도 이 브라우저의 로그인 정보는 지운다 */
 export function useLogout() {
   const signOut = useAuthStore((s) => s.signOut);

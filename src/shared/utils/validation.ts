@@ -21,6 +21,9 @@ export const MOBILE_PHONE_REGEX = /^01[016789]-?\d{3,4}-?\d{4}$/;
 export const PASSWORD_REGEX =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,25}$/;
 
+/** 관리자 아이디: 영문으로 시작, 영문·숫자 4~20자 (nova-api `RegexUtils.ADMIN_ID_REGEX`) */
+export const ADMIN_ID_REGEX = /^[a-zA-Z][a-zA-Z0-9]{3,19}$/;
+
 /** @example isEmail('user@nova.com') // true */
 export function isEmail(value: string): boolean {
   return EMAIL_REGEX.test(value);

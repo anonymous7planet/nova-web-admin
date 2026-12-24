@@ -20,9 +20,13 @@ const ADMIN_UP: readonly AdminRoleCode[] = [AdminRoleCode.SYSTEM_ADMIN, AdminRol
 const MANAGER_UP: readonly AdminRoleCode[] = [...ADMIN_UP, AdminRoleCode.MANAGER];
 
 /** 권한 → 할 수 있는 역할. 화면이 있는 것만 넣는다 */
+/** 최고관리자만 */
+const SYSTEM_ONLY: readonly AdminRoleCode[] = [AdminRoleCode.SYSTEM_ADMIN];
+
 const PERMISSIONS = {
   'member:view': MANAGER_UP,
   'member:suspend': ADMIN_UP,
+  'adminAccount:manage': SYSTEM_ONLY,
   'signupLimit:view': MANAGER_UP,
   'signupLimit:edit': ADMIN_UP,
 } satisfies Record<string, readonly AdminRoleCode[]>;
