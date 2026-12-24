@@ -1,6 +1,6 @@
 # nova-web-admin
 
-[nova-api](https://github.com/anonymous7planet/nova-api)와 연동하는 **관리자 사이트**입니다. 휴대폰·태블릿·PC에서 쓰는 반응형 웹입니다.
+[nova-api](https://github.com/anonymous7planet/nova-api)와 연동하는 **관리자 사이트**입니다. PC 웹이 주인 반응형 웹입니다.
 [nova-web](https://github.com/anonymous7planet/nova-web)에서 필요한 부분을 가져와 만들었습니다.
 
 ## 지금 되는 것
@@ -8,8 +8,9 @@
 - 관리자 로그인·로그아웃 (`/login`)
 - 로그인 유지, 토큰 자동 재발급, 만료 시 로그인 화면 이동
 - 왼쪽 메뉴 + 상단 바 (휴대폰에서는 펼치는 메뉴)
+- 역할별 메뉴 표시·접근 차단 (기준: [docs/admin-permissions.md](docs/admin-permissions.md))
 - 홈 (`/`): 로그인 정보
-- 가입 인원 제한 (`/signup-limit`): 성별 정원·하루 가입자 수 조회와 변경
+- 가입 인원 제한 (`/signup-limit`): 성별 정원·하루 가입자 수 조회와 변경 (매니저는 조회만)
 - 설정 (`/settings`): 밝게·어둡게 테마, 앱 정보
 
 ## 빠른 시작

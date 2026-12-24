@@ -1,0 +1,35 @@
+import { accessTokenOf } from '@/test/msw/fixtures';
+import { AdminRoleCode, hasPermission, readRole } from './permissions';
+
+describe('readRole', () => {
+  it.each(Object.values(AdminRoleCode))('토큰에서 %s 을(를) 읽는다', (role) => {
+    expect(readRole(accessTokenOf(role))).toBe(role);
+  });
+
+  it('base64url 문자(-, _)가 들어 있어도 읽는다', () => {
+    const payload = btoa('{"role":"ROLE_ADMIN","x":"~~~???>>>"}');
+    expect(payload).toMatch(/[+/]/);
+    const token = `h.${payload.replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')}.s`;
+    expect(readRole(token)).toBe('ROLE_ADMIN');
+  });
+
+  it.each([null, '', 'access-1', 'h.!!!.s', accessTokenOf('ROLE_USER')])(
+    '%s 은(는) 관리자 역할이 아니므로 null',
+    (token) => {
+      expect(readRole(token)).toBeNull();
+    },
+  );
+});
+
+describe('hasPermission', () => {
+  it.each([
+    ['ROLE_SYSTEM', true, true],
+    ['ROLE_ADMIN', true, true],
+    ['ROLE_MANAGER', true, false],
+    ['ROLE_ANALYST', false, false],
+    [null, false, false],
+  ] as const)('%s: 가입 인원 제한 조회 %s, 변경 %s', (role, view, edit) => {
+    expect(hasPermission(role, 'signupLimit:view')).toBe(view);
+    expect(hasPermission(role, 'signupLimit:edit')).toBe(edit);
+  });
+});

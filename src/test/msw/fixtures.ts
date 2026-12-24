@@ -32,6 +32,11 @@ export function fail(error: Partial<NovaErrorResponse> & { code: string }): Nova
   };
 }
 
+/** 역할(role)이 들어 있는 가짜 access token (서명은 가짜) */
+export function accessTokenOf(role: string): string {
+  return `header.${btoa(JSON.stringify({ role }))}.signature`;
+}
+
 export function tokenInfo(suffix = '1'): TokenInfo {
   return {
     accessToken: `access-${suffix}`,

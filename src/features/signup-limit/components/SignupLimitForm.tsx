@@ -12,7 +12,6 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { handleApiError } from '@/shared/api/errorHandler';
 import { applyServerViolations } from '@/shared/api/formErrors';
-import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { Checkbox } from '@/shared/ui/Checkbox';
 import { dialog } from '@/shared/ui/dialog/dialogStore';
@@ -29,6 +28,7 @@ import {
   type LimitFormValues,
 } from '../model/limitForm';
 import { LIMIT_FIELDS, type LimitResponse, type UpdateRequest } from '../model/types';
+import { LimitCount } from './LimitCount';
 
 export function SignupLimitForm({ limit }: { limit: LimitResponse }) {
   const { t } = useTranslation('signupLimit');
@@ -97,17 +97,13 @@ export function SignupLimitForm({ limit }: { limit: LimitResponse }) {
 
   return (
     <form onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-6">
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {LIMIT_FIELDS.map((field) => {
           const label = t(`field.${field}`);
           const error = errors[field]?.value;
-          const count = countOf(limit, field);
           return (
             <FormField key={field} label={label} htmlFor={field} error={error?.message}>
-              <p className="flex min-h-6 items-center gap-2 text-sm text-muted-foreground">
-                {t(field === 'maxDaily' ? 'today' : 'current', { value: formatNumber(count) })}
-                {isFull(limit[field], count) && <Badge variant="danger">{t('full')}</Badge>}
-              </p>
+              <LimitCount limit={limit} field={field} />
               {/* 제한이 없으면 칸을 숨긴다. 남은 숫자가 적용 중인 값처럼 보이지 않게 */}
               {!form[field]?.unlimited && (
                 <div className="flex items-center gap-2">

@@ -2,12 +2,15 @@
  * 로그인 후 관리자 화면의 공통 틀: 왼쪽 메뉴(사이드바) + 상단 바 + 내용
  *
  * - PC(md 이상): 메뉴가 항상 보인다
+ * - 메뉴는 로그인한 관리자의 역할로 볼 수 있는 것만 보인다
  * - 휴대폰: 상단 바의 메뉴 버튼으로 펼치고, 메뉴를 고르면 닫힌다
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet } from 'react-router';
 import { useAuthStore, useLogout } from '@/features/auth';
+import { hasPermission } from '@/shared/auth/permissions';
+import { useAdminRole } from '@/shared/auth/usePermission';
 import { Button } from '@/shared/ui/Button';
 import { cn } from '@/shared/utils/cn';
 import { NAV_ITEMS } from './navigation';
@@ -15,8 +18,13 @@ import { NAV_ITEMS } from './navigation';
 export function AdminLayout() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
+  const role = useAdminRole();
   const logout = useLogout();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const navItems = NAV_ITEMS.filter(
+    ({ permission }) => !permission || hasPermission(role, permission),
+  );
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -60,7 +68,7 @@ export function AdminLayout() {
           )}
         >
           <ul className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
