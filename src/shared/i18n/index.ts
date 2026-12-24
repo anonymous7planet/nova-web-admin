@@ -21,6 +21,7 @@ import koActivityLog from './locales/ko/activityLog.json';
 import koAdminAccount from './locales/ko/adminAccount.json';
 import koAuth from './locales/ko/auth.json';
 import koCommon from './locales/ko/common.json';
+import koCommonCode from './locales/ko/commonCode.json';
 import koMember from './locales/ko/member.json';
 import koSignupLimit from './locales/ko/signupLimit.json';
 import { toSupportedLanguage, type Language } from './languages';
@@ -32,6 +33,7 @@ export const resources = {
     activityLog: koActivityLog,
     adminAccount: koAdminAccount,
     auth: koAuth,
+    commonCode: koCommonCode,
     member: koMember,
     signupLimit: koSignupLimit,
   },
@@ -47,7 +49,7 @@ void i18n.use(initReactI18next).init({
   resources,
   lng: env.defaultLanguage,
   fallbackLng: 'ko',
-  ns: ['common', 'activityLog', 'adminAccount', 'auth', 'member', 'signupLimit'],
+  ns: ['common', 'activityLog', 'adminAccount', 'auth', 'commonCode', 'member', 'signupLimit'],
   defaultNS: 'common',
   interpolation: { escapeValue: false }, // React 가 이미 XSS 를 막아 준다
   returnNull: false,

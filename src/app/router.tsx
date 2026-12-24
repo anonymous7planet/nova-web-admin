@@ -66,6 +66,12 @@ export const routes: RouteObject[] = [
                 ],
               },
               {
+                element: <RequirePermission permission="commonCode:view" />,
+                children: [
+                  { path: '/codes', lazy: () => import('@/pages/CommonCodePage').then(toRoute) },
+                ],
+              },
+              {
                 element: <RequirePermission permission="signupLimit:view" />,
                 children: [
                   {

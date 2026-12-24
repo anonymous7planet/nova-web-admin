@@ -23,6 +23,10 @@ export const ErrorCode = {
   PASSWORD_CHANGE_REQUIRED: 'AUTH-403-05',
   /** 이미 쓰는 관리자 아이디 */
   DUPLICATE_LOGIN_ID: 'AUTH-409-07',
+  /** 이미 있는 공통 코드 ID */
+  DUPLICATE_CODE_ID: 'SYSTEM-409-01',
+  /** 공통 코드의 상위 코드가 없거나 다른 그룹 */
+  INVALID_PARENT_CODE: 'SYSTEM-400-02',
   /** 탈퇴한 회원 (비밀번호가 맞을 때만 알려 준다) */
   USER_WITHDRAWN: 'AUTH-410-01',
   /** 로그인 시도 횟수 초과로 계정 잠김 → 비밀번호 재설정 안내 */
