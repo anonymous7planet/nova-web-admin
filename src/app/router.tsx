@@ -29,6 +29,10 @@ export const routes: RouteObject[] = [
             element: <AdminLayout />,
             children: [
               { index: true, lazy: () => import('@/pages/HomePage').then(toRoute) },
+              {
+                path: '/signup-limit',
+                lazy: () => import('@/pages/SignupLimitPage').then(toRoute),
+              },
               { path: '/settings', lazy: () => import('@/pages/SettingsPage').then(toRoute) },
             ],
           },
