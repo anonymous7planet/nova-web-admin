@@ -34,6 +34,7 @@ describe('관리자 화면 흐름', () => {
   it('로그인하지 않으면 로그인 화면으로 보내고, 로그인하면 원래 화면으로 돌아온다', async () => {
     const { router, user } = renderApp('/settings');
     expect(await screen.findByRole('heading', { name: '관리자 로그인' })).toBeInTheDocument();
+    expect(screen.getByText('Nova Admin')).toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
 
     await user.type(screen.getByRole('textbox', { name: /아이디/ }), 'planet01');

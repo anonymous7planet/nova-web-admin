@@ -1,6 +1,6 @@
 # nova-web-admin
 
-[nova-api](https://github.com/anonymous7planet/nova-api)와 연동하는 **관리자 사이트**입니다.
+[nova-api](https://github.com/anonymous7planet/nova-api)와 연동하는 **관리자 사이트**입니다. 휴대폰·태블릿·PC에서 쓰는 반응형 웹입니다.
 [nova-web](https://github.com/anonymous7planet/nova-web)에서 필요한 부분을 가져와 만들었습니다.
 
 ## 지금 되는 것

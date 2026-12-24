@@ -41,6 +41,7 @@ export function AdminLayout() {
           <Button
             variant="outline"
             size="sm"
+            className="max-md:h-10"
             loading={logout.isPending}
             onClick={() => logout.mutate()}
           >

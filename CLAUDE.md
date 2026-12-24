@@ -37,6 +37,7 @@ Claude Code가 이 저장소에서 작업할 때 따르는 안내서입니다.
 - nova-api(Spring Cloud MSA)와 연동하는 **관리자 사이트**입니다. nova-web에서 필요한 부분을 가져와 만들었습니다.
 - 기술: React 19, TypeScript 7, Vite 8, React Router 8, TanStack Query 5, Zustand 5, axios, React Hook Form + Zod, i18next, dayjs, Tailwind CSS 4, shadcn/ui 방식, oxlint, Prettier, Vitest + Testing Library + MSW.
 - Node 24 LTS (`.nvmrc`).
+- **반응형 웹**입니다. 휴대폰(320px)부터 PC까지 모든 화면이 동작해야 합니다. 기준: `docs/conventions.md` "반응형"
 - 화면 문구는 한국어만 둡니다. 그래도 직접 쓰지 않고 번역 키를 씁니다.
 
 ## 3. 명령어

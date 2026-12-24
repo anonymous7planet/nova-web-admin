@@ -82,5 +82,8 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    /* 한국어를 단어 단위로 줄바꿈한다. 띄어쓰기 없이 긴 값(이메일·주소)만 중간에서 끊는다 */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 }
