@@ -1,0 +1,40 @@
+# PR·main push 마다 실행: 타입 검사 → 린트 → 포맷 검사 → 테스트 → 빌드
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: 의존성 설치
+        run: npm ci
+
+      - name: 타입 검사
+        run: npm run typecheck
+
+      - name: 린트
+        run: npm run lint
+
+      - name: 포맷 검사
+        run: npm run format:check
+
+      - name: 테스트
+        run: npm run test:run
+
+      - name: 빌드
+        run: npm run build

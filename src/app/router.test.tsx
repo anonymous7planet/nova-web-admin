@@ -1,0 +1,93 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http as mock, HttpResponse } from 'msw';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { useAuthStore } from '@/features/auth';
+import { tokenStore } from '@/shared/auth/tokenStore';
+import { eventBus } from '@/shared/lib/eventBus';
+import { fail, tokenInfo } from '@/test/msw/fixtures';
+import { API } from '@/test/msw/handlers';
+import { server } from '@/test/msw/server';
+import { createQueryClient } from './queryClient';
+import { routes } from './router';
+
+function renderApp(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  return { router, user: userEvent.setup() };
+}
+
+/** 이미 로그인한 브라우저 상태 (refresh token 과 이름이 남아 있음) */
+function signedIn() {
+  tokenStore.setTokens(tokenInfo('saved'));
+  useAuthStore.setState({ user: { loginId: 'planet01', name: '홍길동' }, status: 'checking' });
+}
+
+describe('관리자 화면 흐름', () => {
+  beforeEach(() => useAuthStore.setState({ user: null, status: 'checking' }));
+
+  it('로그인하지 않으면 로그인 화면으로 보내고, 로그인하면 원래 화면으로 돌아온다', async () => {
+    const { router, user } = renderApp('/settings');
+    expect(await screen.findByRole('heading', { name: '관리자 로그인' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+
+    await user.type(screen.getByRole('textbox', { name: /아이디/ }), 'planet01');
+    await user.type(screen.getByLabelText(/비밀번호/, { selector: 'input' }), 'password1!');
+    await user.click(screen.getByRole('button', { name: '로그인' }));
+
+    expect(await screen.findByRole('heading', { name: '설정' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/settings');
+  });
+
+  it('외부 주소로는 이동시키지 않는다', async () => {
+    signedIn();
+    const { router } = renderApp('/login?redirect=//evil.example');
+    expect(await screen.findByText('홍길동님, 환영합니다')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('메뉴 버튼으로 펼치고, 메뉴를 고르면 이동한 뒤 닫힌다', async () => {
+    signedIn();
+    const { router, user } = renderApp('/');
+    await user.click(await screen.findByRole('button', { name: '메뉴 열기' }));
+    expect(screen.getByRole('button', { name: '메뉴 닫기' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await user.click(screen.getByRole('link', { name: '설정' }));
+    expect(await screen.findByRole('heading', { name: '설정' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/settings');
+    expect(screen.getByRole('button', { name: '메뉴 열기' })).toBeInTheDocument();
+  });
+
+  it('로그아웃하면 토큰을 지우고 로그인 화면으로 간다 (서버 요청이 실패해도)', async () => {
+    server.use(
+      mock.post(API('/api/auth/v1/logout'), () =>
+        HttpResponse.json(fail({ code: 'COMMON-500-00' }), { status: 500 }),
+      ),
+    );
+    signedIn();
+    const { user } = renderApp('/');
+    await user.click(await screen.findByRole('button', { name: '로그아웃' }));
+    expect(await screen.findByRole('heading', { name: '관리자 로그인' })).toBeInTheDocument();
+    expect(tokenStore.getRefreshToken()).toBeNull();
+  });
+
+  it('세션이 만료되면 로그인 화면으로 간다', async () => {
+    signedIn();
+    const { router } = renderApp('/');
+    await screen.findByText('홍길동님, 환영합니다');
+    act(() => eventBus.emit('auth:sessionExpired', undefined as never));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+  });
+
+  it('없는 주소면 안내 화면을 보여 준다', async () => {
+    renderApp('/nope');
+    expect(await screen.findByText('페이지를 찾을 수 없습니다.')).toBeInTheDocument();
+  });
+});

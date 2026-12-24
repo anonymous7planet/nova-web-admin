@@ -1,0 +1,2 @@
+# 커밋 메시지 형식 검사: "[Type] 한국어 요약" (commitlint.config.js)
+npx --no -- commitlint --edit "$1"

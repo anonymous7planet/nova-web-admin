@@ -1,3 +1,99 @@
 # nova-web-admin
 
-Nova 관리자 사이트
+[nova-api](https://github.com/anonymous7planet/nova-api)와 연동하는 **관리자 사이트**입니다.
+[nova-web](https://github.com/anonymous7planet/nova-web)에서 필요한 부분을 가져와 만들었습니다.
+
+## 지금 되는 것
+
+- 관리자 로그인·로그아웃 (`/login`)
+- 로그인 유지, 토큰 자동 재발급, 만료 시 로그인 화면 이동
+- 왼쪽 메뉴 + 상단 바 (휴대폰에서는 펼치는 메뉴)
+- 홈 (`/`): 로그인 정보
+- 설정 (`/settings`): 밝게·어둡게 테마, 앱 정보
+
+## 빠른 시작
+
+Windows + IntelliJ 기준입니다.
+
+1. [Node.js](https://nodejs.org) 24 LTS를 설치합니다.
+2. 의존성을 설치합니다. (약 400MB)
+
+   ```bash
+   npm install
+   ```
+
+3. 맨 위 폴더에 `.env.development.local` 파일을 만들고 한 줄을 넣습니다. (git에 올라가지 않음)
+
+   ```bash
+   VITE_NOVA_SECRET=백엔드에서_받은_값
+   ```
+
+4. nova-api를 게이트웨이(8080)까지 실행합니다.
+5. 개발 서버를 실행합니다.
+
+   ```bash
+   npm run dev
+   ```
+
+6. <http://localhost:3001>에 접속합니다. (nova-web은 3000)
+
+## 명령어
+
+| 명령어           | 하는 일                     |
+| ---------------- | --------------------------- |
+| `npm run dev`    | 개발 서버 실행              |
+| `npm run verify` | 타입 + 린트 + 포맷 + 테스트 |
+| `npm test`       | 테스트 (저장하면 다시 실행) |
+| `npm run build`  | 운영 빌드 → `dist/`         |
+
+## 폴더 구조
+
+| 폴더            | 역할                         |
+| --------------- | ---------------------------- |
+| `src/app/`      | 라우터·메뉴·공통 틀          |
+| `src/pages/`    | 화면 (주소 하나 = 파일 하나) |
+| `src/features/` | 기능 단위 (`auth` 등)        |
+| `src/shared/`   | 공통 API·UI·훅·유틸          |
+| `src/test/`     | 테스트 설정·가짜 API         |
+| `docker/`       | nginx 설정·시작 스크립트     |
+
+의존은 `app → pages → features → shared` 한쪽으로만 합니다.
+
+**새 화면 추가**
+
+1. `src/pages/XxxPage.tsx`를 만듭니다.
+2. `src/app/router.tsx`에 주소를 추가합니다.
+3. 메뉴에 보이려면 `src/app/navigation.ts`에 추가합니다.
+
+자세한 코드 규칙: [docs/conventions.md](docs/conventions.md)
+
+## 환경 변수
+
+| 변수                    | 설명                        |
+| ----------------------- | --------------------------- |
+| `VITE_APP_NAME`         | 앱 이름 (탭 제목)           |
+| `VITE_API_BASE_URL`     | API 주소 (비우면 같은 주소) |
+| `VITE_NOVA_SECRET`      | `X-Nova-Secret` 헤더 값     |
+| `VITE_API_TIMEOUT`      | 요청 제한 시간(ms)          |
+| `VITE_DEV_PORT`         | 개발 서버 포트              |
+| `VITE_DEV_PROXY_TARGET` | 개발 서버가 넘길 게이트웨이 |
+
+`VITE_*` 값은 브라우저에 그대로 보입니다. **비밀 값을 넣지 않습니다.**
+
+## 테스트
+
+- 전체: IntelliJ에서 `package.json`을 열고 `"test:run"` 왼쪽 ▶ 클릭
+- 파일 하나: 테스트 파일(`*.test.tsx`)을 열고 `describe`·`it` 왼쪽 ▶ 클릭
+- API는 실제 서버 대신 MSW(가짜 서버)를 씁니다.
+
+## Docker
+
+1. nova-api를 Docker로 먼저 띄웁니다. (`nova-network`가 생김)
+2. `.env.docker.local`에 `VITE_NOVA_SECRET=값`을 적습니다. (git 제외)
+3. 실행합니다.
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+4. <http://localhost:3001>에 접속합니다.

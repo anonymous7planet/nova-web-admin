@@ -1,0 +1,86 @@
+/*
+ * 전역 스타일 — Tailwind CSS v4
+ *
+ * 색상·글꼴 같은 디자인 값(토큰)은 아래 @theme 에서 정한다.
+ * 여기서 정한 값은 `bg-primary`, `text-primary-foreground` 처럼 클래스로 바로 쓸 수 있다.
+ * 브랜드 색을 바꾸려면 --color-primary 만 바꾸면 된다.
+ */
+@import 'tailwindcss';
+
+/*
+ * 다크 모드: <html class="dark"> 일 때 dark: 접두어가 붙은 클래스가 적용된다.
+ * (클래스는 shared/theme 이 붙이고 뗀다. 사용자가 설정에서 밝게·어둡게·기기 설정을 고른다)
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * 디자인 토큰 (shadcn/ui 와 같은 이름)
+ *
+ * 화면 코드에서는 gray-500, white 같은 고정 색 대신 아래 이름을 쓴다.
+ * 그래야 밝은/어두운 테마가 자동으로 바뀐다.
+ *
+ * | 클래스 예                     | 쓰는 곳                     |
+ * | ----------------------------- | --------------------------- |
+ * | bg-background                 | 화면 바탕                   |
+ * | bg-card                       | 카드·입력칸·상단 바         |
+ * | bg-muted / hover:bg-muted     | 옅은 바탕, 눌림 효과        |
+ * | text-foreground               | 본문 글자                   |
+ * | text-muted-foreground         | 보조 글자 (설명·안내)       |
+ * | border-border / border-input  | 구분선 / 입력칸 테두리      |
+ * | text-danger·success·warning   | 오류·성공·주의 글자         |
+ * | bg-primary / text-primary     | 브랜드 색 (버튼·링크)       |
+ */
+@theme {
+  /*
+   * 브랜드 색 — 아래 한 줄만 바꾸면 버튼·링크·입력창 강조색이 모두 바뀐다.
+   * 후보 (흰 글자 대비 4.5 이상이라 버튼 글씨가 잘 보인다)
+   *   A 바이올렛 #7c3aed · B 라벤더 #6d5bd0 (현재) · C 딥 퍼플 #5b21b6 · D 그레이프 #9333ea
+   */
+  --color-primary: #6d5bd0;
+  --color-primary-foreground: oklch(0.99 0 0);
+
+  /* 밝은 테마 (기본) */
+  --color-background: var(--color-gray-50);
+  --color-foreground: var(--color-gray-900);
+  --color-card: var(--color-white);
+  --color-muted: var(--color-gray-100);
+  --color-muted-foreground: var(--color-gray-600);
+  --color-border: var(--color-gray-200);
+  --color-input: var(--color-gray-300);
+  --color-danger: var(--color-red-700);
+  --color-success: var(--color-green-700);
+  --color-warning: var(--color-amber-700);
+
+  --font-sans:
+    'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Noto Sans KR', 'Noto Sans JP',
+    'Noto Sans SC', sans-serif;
+}
+
+/*
+ * 어두운 테마: 같은 토큰 이름에 어두운 값을 넣는다.
+ * 브랜드 색은 어두운 바탕에서 잘 보이도록 밝은 보라 + 어두운 글자로 바꾼다 (대비 4.5 이상).
+ */
+.dark {
+  --color-primary: #b3a7f7;
+  --color-primary-foreground: oklch(0.2 0.04 285);
+  --color-background: oklch(0.16 0.01 285);
+  --color-foreground: oklch(0.96 0 0);
+  --color-card: oklch(0.21 0.012 285);
+  --color-muted: oklch(0.27 0.012 285);
+  --color-muted-foreground: oklch(0.75 0.01 285);
+  --color-border: oklch(0.32 0.012 285);
+  --color-input: oklch(0.42 0.012 285);
+  --color-danger: var(--color-red-400);
+  --color-success: var(--color-green-400);
+  --color-warning: var(--color-amber-400);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
