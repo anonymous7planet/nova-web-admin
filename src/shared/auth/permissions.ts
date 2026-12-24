@@ -21,6 +21,8 @@ const MANAGER_UP: readonly AdminRoleCode[] = [...ADMIN_UP, AdminRoleCode.MANAGER
 
 /** 권한 → 할 수 있는 역할. 화면이 있는 것만 넣는다 */
 const PERMISSIONS = {
+  'member:view': MANAGER_UP,
+  'member:suspend': ADMIN_UP,
   'signupLimit:view': MANAGER_UP,
   'signupLimit:edit': ADMIN_UP,
 } satisfies Record<string, readonly AdminRoleCode[]>;

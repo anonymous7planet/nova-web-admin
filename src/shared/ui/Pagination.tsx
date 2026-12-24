@@ -25,7 +25,7 @@ export interface PaginationProps {
 }
 
 const itemClass =
-  'grid h-9 min-w-9 place-items-center rounded-md px-2 text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-primary';
+  'inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-md px-2 text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-primary';
 
 export function Pagination({
   page,
@@ -52,7 +52,7 @@ export function Pagination({
             disabled={page <= 0}
             onClick={() => go(page - 1)}
           >
-            <span aria-hidden="true">‹ </span>
+            <span aria-hidden="true">‹</span>
             {t('pagination.prev')}
           </button>
         </li>
@@ -88,7 +88,7 @@ export function Pagination({
             onClick={() => go(page + 1)}
           >
             {t('pagination.next')}
-            <span aria-hidden="true"> ›</span>
+            <span aria-hidden="true">›</span>
           </button>
         </li>
       </ul>
