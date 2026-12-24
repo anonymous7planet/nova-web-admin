@@ -16,6 +16,7 @@ import MemberDetailPage from './MemberDetailPage';
 import MemberListPage from './MemberListPage';
 
 const MEMBERS = API('/api/auth/v1/admin/members');
+const SESSIONS = API('/api/auth/v1/admin/users/uuid-1/sessions');
 
 function renderAt(path: string) {
   const router = createMemoryRouter(
@@ -57,6 +58,7 @@ function mockDetail(detail = memberDetail()) {
   let current = detail;
   const sent: unknown[] = [];
   server.use(
+    mock.get(SESSIONS, () => HttpResponse.json(ok([]))),
     mock.get(`${MEMBERS}/uuid-1`, () => HttpResponse.json(ok(current))),
     mock.get(
       API('/api/auth/v1/members/uuid-1/profile-images/a.jpg'),
@@ -311,5 +313,81 @@ describe('회원 정지·해제', () => {
     renderAt('/members/uuid-1');
     expect(await screen.findByText('탈퇴 일시')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '회원 정지' })).not.toBeInTheDocument();
+  });
+});
+
+describe('로그인 기기', () => {
+  /** 기기 API. 로그아웃하면 목록에서도 빠진다 */
+  function mockSessions() {
+    const sent: unknown[] = [];
+    let current = [
+      { deviceId: 'phone-1', lastIssuedAt: '2026-12-24T10:30:00' },
+      { deviceId: 'web/2', lastIssuedAt: null },
+    ];
+    const reasonOf = async (request: Request) =>
+      ((await request.json()) as { body: { reason: string } }).body.reason;
+    server.use(
+      mock.get(SESSIONS, () => HttpResponse.json(ok(current))),
+      mock.post(`${SESSIONS}/logout`, async ({ request }) => {
+        sent.push(['all', await reasonOf(request)]);
+        current = [];
+        return HttpResponse.json(ok(null));
+      }),
+      mock.post(`${SESSIONS}/:deviceId/logout`, async ({ request, params }) => {
+        sent.push([params.deviceId, await reasonOf(request)]);
+        current = current.filter(({ deviceId }) => deviceId !== params.deviceId);
+        return HttpResponse.json(ok(null));
+      }),
+    );
+    return sent;
+  }
+
+  it('매니저도 사유를 적어 한 기기만 로그아웃시킬 수 있다', async () => {
+    signInAs('ROLE_MANAGER');
+    mockDetail();
+    const sent = mockSessions();
+    const { user } = renderAt('/members/uuid-1');
+    expect(await screen.findByText('마지막 사용 2026-12-24 10:30')).toBeInTheDocument();
+    expect(screen.getByText('마지막 사용 -')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'web/2 로그아웃' }));
+    const modal = within(screen.getByRole('dialog'));
+    await user.click(modal.getByRole('button', { name: '로그아웃' }));
+    expect(await modal.findByText('필수 입력 항목입니다.')).toBeInTheDocument();
+    expect(sent).toHaveLength(0);
+
+    await user.type(modal.getByLabelText(/로그아웃 사유/), '분실 신고');
+    await user.click(modal.getByRole('button', { name: '로그아웃' }));
+    expect(await screen.findByText('로그아웃시켰습니다.')).toBeInTheDocument();
+    expect(sent).toEqual([['web/2', '분실 신고']]);
+    await waitFor(() => expect(screen.queryByText('web/2')).not.toBeInTheDocument());
+    expect(screen.getByText('phone-1')).toBeInTheDocument();
+  });
+
+  it('모든 기기를 로그아웃시키면 빈 목록이 되고 버튼이 사라진다', async () => {
+    mockDetail();
+    const sent = mockSessions();
+    const { user } = renderAt('/members/uuid-1');
+    await user.click(await screen.findByRole('button', { name: '모든 기기 로그아웃' }));
+    const modal = within(screen.getByRole('dialog'));
+    await user.type(modal.getByLabelText(/로그아웃 사유/), '도용 의심');
+    await user.click(modal.getByRole('button', { name: '로그아웃' }));
+    expect(await screen.findByText('로그인한 기기가 없습니다.')).toBeInTheDocument();
+    expect(sent).toEqual([['all', '도용 의심']]);
+    expect(screen.queryByRole('button', { name: '모든 기기 로그아웃' })).not.toBeInTheDocument();
+  });
+
+  it('기기 목록만 실패하면 회원 정보는 그대로 보여 준다', async () => {
+    mockDetail();
+    server.use(
+      mock.get(SESSIONS, () =>
+        HttpResponse.json(fail({ code: 'COMMON-400-00', message: '기기 조회 실패' }), {
+          status: 400,
+        }),
+      ),
+    );
+    renderAt('/members/uuid-1');
+    expect(await screen.findByText('기기 조회 실패')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '별빛여행자' })).toBeInTheDocument();
   });
 });

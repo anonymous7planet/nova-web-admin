@@ -1,11 +1,12 @@
 /**
- * 회원 상세 화면 (`/members/:userUuid`, 매니저 이상). 정지·해제는 관리자 이상만 할 수 있다.
+ * 회원 상세 화면 (`/members/:userUuid`, 매니저 이상). 강제 로그아웃은 매니저도, 정지·해제는 관리자 이상만 할 수 있다.
  */
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router';
 import {
   MemberDetailCards,
   MemberStatusBadge,
+  SessionCard,
   SuspensionActions,
   useMember,
 } from '@/features/member';
@@ -48,6 +49,7 @@ export default function MemberDetailPage() {
             <SuspensionActions member={data.summary} />
           </div>
           <MemberDetailCards member={data} />
+          <SessionCard member={data.summary} />
         </>
       ) : error ? (
         <ErrorState message={error.message} onRetry={() => void refetch()} />
