@@ -14,6 +14,7 @@ import { ErrorCode } from '@/shared/api/errorCodes';
 import { handleApiError } from '@/shared/api/errorHandler';
 import { applyServerViolations } from '@/shared/api/formErrors';
 import { isNovaApiError } from '@/shared/api/NovaApiError';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { Button } from '@/shared/ui/Button';
 import { FormField } from '@/shared/ui/FormField';
 import { Input } from '@/shared/ui/Input';
@@ -65,6 +66,7 @@ export function CodeForm({ codes, code, groupCode = '', onDone, onCancel }: Code
     resolver: zodResolver(codeSchema),
     defaultValues: code ? toFormValues(code) : emptyForm(groupCode),
   });
+  const allowLeave = useUnsavedChanges(isDirty);
   const group = useWatch({ control, name: 'groupCode' }).trim().toUpperCase();
   const parents = flattenCodes(codes.filter((item) => item.groupCode === group));
 
@@ -76,6 +78,7 @@ export function CodeForm({ codes, code, groupCode = '', onDone, onCancel }: Code
         await create.mutateAsync(toCreateRequest(values));
       }
       toast.success(t(code ? 'updated' : 'created'));
+      allowLeave();
       onDone();
     } catch (error) {
       if (isNovaApiError(error) && error.code === ErrorCode.DUPLICATE_CODE_ID) {

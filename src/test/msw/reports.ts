@@ -36,6 +36,7 @@ export const report = (
   },
   description: '채팅에서 <b>욕설</b> & 비방',
   files: [],
+  chatMessageCount: 0,
   handledMemo: null,
   handledByLoginId: null,
   violationCode: null,

@@ -10,7 +10,7 @@
     "nickname": "닉네임",
     "name": "이름",
     "status": "상태",
-    "serviceMode": "이용 모드",
+    "serviceMode": "이용 서비스",
     "gender": "성별",
     "age": "나이",
     "joinedAt": "가입일",
@@ -29,7 +29,7 @@
   },
   "serviceMode": {
     "NONE": "미승인",
-    "FRIEND": "친구",
+    "FRIEND": "소개팅",
     "MATCH_PENDING": "맞선 승인 대기",
     "MATCH": "맞선"
   },
@@ -145,5 +145,11 @@
     "reason": "반려 사유",
     "hint": "회원에게 그대로 보입니다. 무엇을 고치면 되는지 적어 주세요.",
     "done": "가입을 반려했습니다."
+  },
+  "links": {
+    "label": "이 회원의 기록",
+    "reports": "받은 신고",
+    "sanctions": "제재 이력",
+    "activityLogs": "관리자 활동 기록"
   }
 }

@@ -1,5 +1,5 @@
 /**
- * 신고 상세: 신고 내용, 증거 파일, 두 회원, 1차 검토, 2차 확인, 받은 제재.
+ * 신고 상세: 신고 내용, 증거 파일, 신고된 대화, 두 회원, 1차 검토, 2차 확인, 받은 제재.
  * 글자는 HTML 로 넣지 않고 글자로만 보여 준다.
  *
  * @example <ReportDetailCards report={report} />
@@ -11,6 +11,7 @@ import { useFormatter } from '@/shared/hooks/useFormatter';
 import { buttonVariants } from '@/shared/ui/buttonVariants';
 import { Card } from '@/shared/ui/Card';
 import type { ReportDetail, ReportMember } from '../model/types';
+import { ReportChat } from './ReportChat';
 import { ReportFiles } from './ReportFiles';
 import { Rows, type Row } from './Rows';
 
@@ -151,6 +152,7 @@ export function ReportDetailCards({ report }: { report: ReportDetail }) {
         />
       </Card>
       <ReportFiles files={files} />
+      <ReportChat key={summary.reportId} report={report} />
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <MemberCard
           title={t('field.reported')}

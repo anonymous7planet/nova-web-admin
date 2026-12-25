@@ -3,6 +3,7 @@ import { http as mock, HttpResponse } from 'msw';
 import { fail, ok } from '@/test/msw/fixtures';
 import { API } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
+import { readText } from '@/test/readText';
 import { renderWithProviders } from '@/test/render';
 import MatchingStatisticsPage from './MatchingStatisticsPage';
 
@@ -148,5 +149,45 @@ describe('일별 매칭 추이', () => {
     const rows = within(screen.getByRole('table', { name: '일별 매칭 추이' })).getAllByRole('row');
     expect(rows).toHaveLength(8);
     expect(rows[1]).toHaveTextContent('2026-12-249건4건2건');
+  });
+});
+
+describe('CSV 다운로드', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('화면에 받은 소개·요청·친구 수를 저장한다', async () => {
+    const calls = mockApi();
+    const saved: { name: string; blob: Blob }[] = [];
+    let blob: Blob | null = null;
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((value) => {
+      blob = value as Blob;
+      return 'blob:csv';
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      saved.push({ name: this.download, blob: blob! });
+    });
+    const { user } = renderWithProviders(<MatchingStatisticsPage />);
+    const button = await screen.findByRole('button', { name: 'CSV 다운로드' });
+    expect(button).toBeDisabled(); // 아직 받는 중
+    await waitFor(() => expect(button).toBeEnabled());
+    await user.click(button);
+    expect(saved[0]?.name).toBe('matching-30days-2026-12-24.csv');
+    const text = await readText(saved[0]!.blob);
+    const lines = text.trimEnd().split('\r\n');
+    expect(lines).toHaveLength(31);
+    expect(lines[0]).toBe('날짜,소개,친구 요청,친구가 됨');
+    expect(lines.at(-1)).toBe('2026-12-24,9,4,2');
+    // 새로 요청하지 않는다
+    expect(calls).toHaveLength(2);
+  });
+
+  it('받지 못했으면 누를 수 없다', async () => {
+    mockApi();
+    server.use(mock.get(DAILY, forbidden));
+    renderWithProviders(<MatchingStatisticsPage />);
+    expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'CSV 다운로드' })).toBeDisabled();
   });
 });

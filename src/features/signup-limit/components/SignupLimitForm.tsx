@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { handleApiError } from '@/shared/api/errorHandler';
 import { applyServerViolations } from '@/shared/api/formErrors';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { Button } from '@/shared/ui/Button';
 import { Checkbox } from '@/shared/ui/Checkbox';
 import { dialog } from '@/shared/ui/dialog/dialogStore';
@@ -47,6 +48,7 @@ export function SignupLimitForm({ limit }: { limit: LimitResponse }) {
     // 다시 받은 값이 들어와도 입력 중인 칸은 지우지 않는다
     resetOptions: { keepDirtyValues: true },
   });
+  useUnsavedChanges(isDirty);
   const form = useWatch({ control });
 
   const display = (max: number | null) =>

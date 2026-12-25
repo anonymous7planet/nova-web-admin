@@ -49,6 +49,17 @@ export function useReportImage(url: string) {
   return useQuery(fileOptions(url));
 }
 
+/** 신고된 대화. 파일처럼 화면에 있는 동안 한 번만 받고, 떠나면 바로 지운다 */
+export function useReportMessages(reportId: number) {
+  return useQuery({
+    queryKey: ['reportMessages', reportId],
+    queryFn: () => reportApi.messages(reportId),
+    staleTime: Infinity,
+    gcTime: 0,
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+}
+
 /** 증거 파일 내려받기. 화면에 보이는 이미지는 다시 받지 않는다. 실패하면 공통 오류 처리기가 알린다 */
 export function useDownloadReportFile() {
   const queryClient = useQueryClient();

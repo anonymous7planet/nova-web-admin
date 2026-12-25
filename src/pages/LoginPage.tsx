@@ -24,6 +24,7 @@ export default function LoginPage() {
   // 초기 비밀번호는 이 화면의 상태로만 갖고 있는다 (주소·저장소에 남기지 않는다)
   const [initial, setInitial] = useState<AdminLoginRequest | null>(null);
   const status = useAuthStore((s) => s.status);
+  const signOutReason = useAuthStore((s) => s.signOutReason);
 
   if (status === 'authenticated') return <Navigate to={redirect} replace />;
 
@@ -35,6 +36,11 @@ export default function LoginPage() {
         <h1 className="mb-6 text-xl font-bold">
           {t(initial ? 'newPassword.title' : 'login.title')}
         </h1>
+        {signOutReason === 'idle' && !initial && (
+          <output className="mb-4 block rounded-md bg-muted p-3 text-sm">
+            {t('idle.loggedOut')}
+          </output>
+        )}
         {initial ? (
           <NewPasswordForm
             credentials={initial}

@@ -20,12 +20,13 @@
     "today": "{{date}} (오늘)",
     "table": "표로 보기",
     "date": "날짜",
-    "count": "가입자 수"
+    "count": "가입자 수",
+    "csv": "CSV 다운로드"
   },
   "group": {
     "genders": "성별",
     "ageGroups": "연령대 (만 나이)",
-    "serviceModes": "이용 모드",
+    "serviceModes": "이용 서비스",
     "item": "항목",
     "count": "회원 수",
     "ratio": "비율",

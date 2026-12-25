@@ -17,6 +17,7 @@ import {
 import { usePermission } from '@/shared/auth/usePermission';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { useListParams } from '@/shared/hooks/useListParams';
+import { confirmLeave } from '@/shared/lib/unsavedChanges';
 import { Button } from '@/shared/ui/Button';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Modal } from '@/shared/ui/Modal';
@@ -33,6 +34,10 @@ export default function CommonCodePage() {
   const { params, set } = useListParams(QUERY_DEFAULTS);
   const [form, setForm] = useState<{ code?: CodeResponse } | null>(null);
   const close = () => setForm(null);
+  /** 쓰던 내용이 있으면 확인을 받고 닫는다 */
+  const cancel = async () => {
+    if (await confirmLeave()) close();
+  };
 
   const groups = groupsOf(data ?? []);
   // 주소에 없는 그룹이 적혀 있으면 전체를 보여 준다
@@ -74,7 +79,7 @@ export default function CommonCodePage() {
       )}
       <Modal
         open={form !== null}
-        onClose={close}
+        onClose={() => void cancel()}
         closeOnBackdrop={false}
         size="lg"
         title={form?.code ? `${t('title')} ${t('action.edit')}` : t('action.create')}
@@ -85,7 +90,7 @@ export default function CommonCodePage() {
             code={form.code}
             groupCode={group}
             onDone={close}
-            onCancel={close}
+            onCancel={() => void cancel()}
           />
         )}
       </Modal>

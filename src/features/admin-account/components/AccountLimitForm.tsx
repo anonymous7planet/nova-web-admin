@@ -15,6 +15,7 @@ import { handleApiError } from '@/shared/api/errorHandler';
 import { applyServerViolations } from '@/shared/api/formErrors';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { Badge } from '@/shared/ui/Badge';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { Button } from '@/shared/ui/Button';
 import { Checkbox } from '@/shared/ui/Checkbox';
 import { dialog } from '@/shared/ui/dialog/dialogStore';
@@ -53,6 +54,7 @@ export function AccountLimitForm({ limit }: { limit: LimitResponse }) {
     // 다시 받은 값이 들어와도 입력 중인 칸은 지우지 않는다
     resetOptions: { keepDirtyValues: true },
   });
+  useUnsavedChanges(isDirty);
   const form = useWatch({ control });
 
   const labelOf = (field: LimitField) => t(`role.${ROLE_OF[field]}`);

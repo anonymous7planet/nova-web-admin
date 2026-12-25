@@ -6,6 +6,7 @@ import { Link, useLocation, useParams } from 'react-router';
 import {
   ApprovalActions,
   MemberDetailCards,
+  MemberLinks,
   MemberStatusBadge,
   SessionCard,
   SuspensionActions,
@@ -50,6 +51,7 @@ export default function MemberDetailPage() {
             <ApprovalActions member={data.summary} />
             <SuspensionActions member={data.summary} />
           </div>
+          <MemberLinks userUuid={data.summary.userUuid} />
           <MemberDetailCards member={data} />
           <SessionCard member={data.summary} />
         </>

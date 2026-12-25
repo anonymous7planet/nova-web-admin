@@ -360,3 +360,64 @@ describe('2차 확인', () => {
     expect(screen.queryByRole('button', { name: '확정' })).not.toBeInTheDocument();
   });
 });
+
+describe('신고된 대화', () => {
+  const messages = [
+    { messageId: 1, fromReported: true, content: '<b>욕설</b> & 비방', imageUrl: null },
+    {
+      messageId: 2,
+      fromReported: false,
+      content: null,
+      imageUrl: '/api/auth/v1/admin/reports/7/messages/2/image',
+    },
+  ].map((message) => ({ ...message, sentAt: '2026-12-25 10:00:00' }));
+
+  /** 대화 API. 부른 순서가 쌓인다 */
+  function mockChat(image = () => new HttpResponse('jpg')) {
+    mockApi(report({ chatMessageCount: 2 }));
+    const calls: string[] = [];
+    server.use(
+      mock.get(`${REPORTS}/7/messages`, () => {
+        calls.push('messages');
+        return HttpResponse.json(ok(messages));
+      }),
+      mock.get(`${REPORTS}/7/messages/2/image`, () => {
+        calls.push('image');
+        return image();
+      }),
+    );
+    return calls;
+  }
+
+  it('버튼을 눌렀을 때만 대화와 사진을 받고, HTML 을 글자 그대로 보여 준다', async () => {
+    const calls = mockChat();
+    const { user } = renderPage('/reports/7');
+    const show = await screen.findByRole('button', { name: '대화 보기 (2개)' });
+    expect(calls).toEqual([]);
+
+    await user.click(show);
+    expect(await screen.findByText('<b>욕설</b> & 비방')).toBeInTheDocument();
+    expect(screen.getByText(/별빛여행자 \(신고당한 회원\)/)).toBeInTheDocument();
+    expect(screen.getByText(/달토끼 \(신고한 회원\)/)).toBeInTheDocument();
+    expect(calls).toEqual(['messages']);
+
+    await user.click(screen.getByRole('button', { name: /사진 보기/ }));
+    expect(await screen.findByRole('button', { name: /사진 크게 보기/ })).toBeInTheDocument();
+    expect(calls).toEqual(['messages', 'image']);
+  });
+
+  it('사진이 없으면 안내한다', async () => {
+    mockChat(() => HttpResponse.json(fail({ code: 'AUTH-404-08' }), { status: 404 }));
+    const { user } = renderPage('/reports/7');
+    await user.click(await screen.findByRole('button', { name: '대화 보기 (2개)' }));
+    await user.click(await screen.findByRole('button', { name: /사진 보기/ }));
+    expect(await screen.findByText('이미지를 불러오지 못했습니다.')).toBeInTheDocument();
+  });
+
+  it('대화한 적이 없으면 보이지 않는다', async () => {
+    mockApi();
+    renderPage('/reports/7');
+    await screen.findByText('증거 파일');
+    expect(screen.queryByText('신고된 대화')).not.toBeInTheDocument();
+  });
+});

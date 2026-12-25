@@ -21,6 +21,28 @@ export function downloadBlob(blob: Blob, fileName: string): void {
 }
 
 /**
+ * 표를 CSV 글자로 바꾼다. 쉼표·따옴표·줄바꿈이 든 칸은 따옴표로 감싼다.
+ * 엑셀에서 한글이 깨지지 않게 맨 앞에 UTF-8 표시(BOM)를 붙인다.
+ *
+ * ⚠️ 사용자가 입력한 글자는 넣지 않는다. `=` 로 시작하면 엑셀이 수식으로 실행한다.
+ *
+ * @example toCsv([['날짜', '가입자 수'], ['2026-12-25', 7]])
+ */
+export function toCsv(rows: readonly (readonly (string | number)[])[]): string {
+  return `\uFEFF${rows.map((row) => row.map(toCsvCell).join(',')).join('\r\n')}\r\n`;
+}
+
+function toCsvCell(value: string | number): string {
+  const text = String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+/** 표를 CSV 파일로 저장한다. 형식은 {@link toCsv} */
+export function downloadCsv(rows: Parameters<typeof toCsv>[0], fileName: string): void {
+  downloadBlob(new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' }), fileName);
+}
+
+/**
  * 확장자를 소문자로 가져온다. 없으면 빈 문자열.
  *
  * @example getFileExtension('photo.JPG') // 'jpg'

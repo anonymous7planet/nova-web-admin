@@ -19,17 +19,21 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { STORAGE_PREFIX } from '@/shared/utils/storage';
 import type { AuthUser } from './types';
 
+/** 로그인 화면에서 알려 줄 로그아웃 이유. `idle` 은 오래 쓰지 않아 자동 로그아웃 */
+export type SignOutReason = 'idle';
+
 export type AuthStatus = 'checking' | 'authenticated' | 'unauthenticated';
 
 interface AuthState {
   user: AuthUser | null;
   status: AuthStatus;
+  signOutReason: SignOutReason | null;
   /** 로그인 성공 */
   signIn: (user: AuthUser) => void;
   /** 토큰 재발급 성공 (사용자 정보는 저장된 값을 그대로 쓴다) */
   markAuthenticated: () => void;
   /** 로그아웃·세션 만료 */
-  signOut: () => void;
+  signOut: (reason?: SignOutReason) => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -37,9 +41,17 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
       user: null,
       status: 'checking',
-      signIn: (user) => set({ user, status: 'authenticated' }),
+      signOutReason: null,
+      signIn: (user) => set({ user, status: 'authenticated', signOutReason: null }),
       markAuthenticated: () => set({ status: 'authenticated' }),
-      signOut: () => set({ user: null, status: 'unauthenticated' }),
+      signOut: (reason) =>
+        set((state) => ({
+          user: null,
+          status: 'unauthenticated',
+          // 로그아웃한 뒤 늦게 온 세션 만료가 이유를 지우지 않게 한다
+          signOutReason:
+            reason ?? (state.status === 'unauthenticated' ? state.signOutReason : null),
+        })),
     }),
     {
       name: `${STORAGE_PREFIX}auth.user`,

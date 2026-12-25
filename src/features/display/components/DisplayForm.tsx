@@ -14,6 +14,7 @@ import { ErrorCode } from '@/shared/api/errorCodes';
 import { handleApiError } from '@/shared/api/errorHandler';
 import { applyServerViolations } from '@/shared/api/formErrors';
 import { isNovaApiError } from '@/shared/api/NovaApiError';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
 import { FormField } from '@/shared/ui/FormField';
@@ -62,6 +63,7 @@ export function DisplayForm({ display, onDone, onCancel }: DisplayFormProps) {
     setError,
     formState: { errors, isDirty },
   } = useForm<DisplayFormValues>({ resolver: zodResolver(displaySchema), defaultValues });
+  const allowLeave = useUnsavedChanges(isDirty);
   const isPopup = useWatch({ control, name: 'shape' }) !== 'TOP_BANNER';
 
   const sites: { value: string; label: string }[] = SITES.map((value) => ({
@@ -80,6 +82,7 @@ export function DisplayForm({ display, onDone, onCancel }: DisplayFormProps) {
         ? await update.mutateAsync({ displayId: display.displayId, request })
         : await create.mutateAsync(request);
       toast.success(t(display ? 'form.updated' : 'form.created'));
+      allowLeave();
       onDone(saved);
     } catch (error) {
       const field = isNovaApiError(error) ? ERROR_FIELD[error.code] : undefined;
