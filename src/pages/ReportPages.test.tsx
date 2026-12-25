@@ -157,6 +157,29 @@ describe('신고 상세', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('보관 기간이 지나 증거를 지웠으면 안내하고, 처리 결과와 회원은 그대로 보여 준다', async () => {
+    mockApi(
+      report(
+        {
+          description: null,
+          handledMemo: '증거 부족',
+          handledByLoginId: 'manager01',
+          evidencePurgedAt: '2028-12-25 05:10:00',
+        },
+        { status: 'REJECTED', handledAt: '2026-12-24 11:00:00' },
+      ),
+    );
+    renderPage('/reports/7');
+    // 신고 내용 자리와 증거 파일·대화 자리
+    expect(await screen.findAllByText('보관 기간이 지나 삭제됨 (2028-12-25 05:10)')).toHaveLength(
+      2,
+    );
+    expect(screen.queryByText('적은 내용이 없습니다.')).not.toBeInTheDocument();
+    expect(screen.queryByText('첨부한 파일이 없습니다.')).not.toBeInTheDocument();
+    expect(screen.getByText('증거 부족')).toBeInTheDocument();
+    expect(screen.getByText('별빛여행자')).toBeInTheDocument();
+  });
+
   it('없는 번호면 서버 문구를 보여 준다', async () => {
     server.use(
       mock.get(`${REPORTS}/:id`, () =>

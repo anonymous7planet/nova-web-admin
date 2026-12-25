@@ -64,6 +64,8 @@ export interface ReportDetail {
   currentPoints: number;
   /** 확정 전이거나 같은 사건으로 묶었으면 null */
   sanction: SanctionResponse | null;
+  /** 보관 기간이 지나 신고 내용·증거 파일·대화를 지운 일시. 지우기 전이면 null */
+  evidencePurgedAt: string | null;
 }
 
 /** `ReportDto.HandleRequest`: 1차 검토 */

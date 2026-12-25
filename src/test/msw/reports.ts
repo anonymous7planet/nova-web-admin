@@ -47,6 +47,7 @@ export const report = (
   confirmedAt: null,
   currentPoints: 2,
   sanction: null,
+  evidencePurgedAt: null,
   ...overrides,
 });
 

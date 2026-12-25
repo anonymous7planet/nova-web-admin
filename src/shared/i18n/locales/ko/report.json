@@ -60,6 +60,8 @@
   "countHint": "누적 신고에는 기각된 신고도 포함됩니다. 제재는 확정된 신고의 점수로만 정해집니다.",
   "memberDetail": "회원 상세",
   "sameMember": "이 회원이 받은 신고 모두 보기",
+  "purged": "보관 기간이 지나 삭제됨 ({{time}})",
+  "filesAndChat": "증거 파일·신고된 대화",
   "noDescription": "적은 내용이 없습니다.",
   "content": "신고 내용",
   "review": {
