@@ -51,3 +51,33 @@ export interface InquiryDetail {
   /** 답변한 관리자의 아이디. 답변 전이면 null */
   answeredBy: string | null;
 }
+
+/** 비회원 문의 종류: 서비스 이용, 가입, 제휴·광고, 기타 */
+export const GUEST_INQUIRY_CATEGORIES = ['SERVICE', 'SIGNUP', 'PARTNERSHIP', 'OTHER'] as const;
+export type GuestInquiryCategory = (typeof GUEST_INQUIRY_CATEGORIES)[number];
+
+/** 광고 사이트에서 로그인 없이 보낸 문의. 목록의 한 줄 */
+export interface GuestInquiryListItem {
+  inquiryId: number;
+  /** 문의한 사람이 답변을 확인할 때 쓰는 접수 번호 */
+  inquiryNo: string;
+  category: GuestInquiryCategory;
+  title: string;
+  name: string;
+  status: InquiryStatus;
+  inquiredAt: string;
+  /** 답변 전이면 null */
+  answeredAt: string | null;
+  /** 24시간이 지나도록 답변하지 않았는지 */
+  overdue: boolean;
+}
+
+/** 비회원 문의 상세 */
+export interface GuestInquiryDetail extends GuestInquiryListItem {
+  email: string;
+  content: string;
+  /** 답변 전이면 null */
+  answer: string | null;
+  /** 답변한 관리자의 아이디. 답변 전이면 null */
+  answeredBy: string | null;
+}

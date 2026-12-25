@@ -40,6 +40,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     permission: 'signupLimit:view',
   },
   { to: '/inquiries', group: 'support', labelKey: 'nav.inquiries', permission: 'inquiry:view' },
+  {
+    to: '/guest-inquiries',
+    group: 'support',
+    labelKey: 'nav.guestInquiries',
+    permission: 'inquiry:view',
+  },
   { to: '/faqs', group: 'support', labelKey: 'nav.faqs', permission: 'faq:view' },
   { to: '/notices', group: 'contents', labelKey: 'nav.notices', permission: 'notice:view' },
   { to: '/displays', group: 'contents', labelKey: 'nav.displays', permission: 'display:view' },

@@ -1,25 +1,33 @@
 /**
- * 문의 목록 조건 폼. "검색"을 눌러야 반영된다.
+ * 회원·비회원 문의의 목록 조건 폼. "검색"을 눌러야 반영된다.
  *
- * @example <InquiryFilterForm filters={filters} onSubmit={list.set} onReset={list.reset} />
+ * @example
+ * <InquiryFilterForm categories={options} filters={filters} onSubmit={list.set} onReset={list.reset} />
  */
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button';
 import { FormField } from '@/shared/ui/FormField';
 import { Input } from '@/shared/ui/Input';
-import { Select } from '@/shared/ui/Select';
+import { Select, type SelectOption } from '@/shared/ui/Select';
 import type { InquiryFilters } from '../model/inquiryQuery';
-import { INQUIRY_CATEGORIES, INQUIRY_STATUSES } from '../model/types';
+import { INQUIRY_STATUSES } from '../model/types';
 
 export interface InquiryFilterFormProps {
+  /** 종류 목록. 회원 문의와 비회원 문의가 다르다 */
+  categories: readonly SelectOption[];
   /** 지금 적용된 조건 */
   filters: InquiryFilters;
   onSubmit: (filters: InquiryFilters) => void;
   onReset: () => void;
 }
 
-export function InquiryFilterForm({ filters, onSubmit, onReset }: InquiryFilterFormProps) {
+export function InquiryFilterForm({
+  categories,
+  filters,
+  onSubmit,
+  onReset,
+}: InquiryFilterFormProps) {
   const { t } = useTranslation('inquiry');
   const [dateError, setDateError] = useState(false);
   const selects = [
@@ -27,10 +35,7 @@ export function InquiryFilterForm({ filters, onSubmit, onReset }: InquiryFilterF
       name: 'status',
       options: INQUIRY_STATUSES.map((value) => ({ value, label: t(`status.${value}`) })),
     },
-    {
-      name: 'category',
-      options: INQUIRY_CATEGORIES.map((value) => ({ value, label: t(`category.${value}`) })),
-    },
+    { name: 'category', options: categories },
   ] as const;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {

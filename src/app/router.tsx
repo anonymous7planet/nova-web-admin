@@ -96,6 +96,16 @@ export const routes: RouteObject[] = [
                         handle: titled('pageTitle.inquiry'),
                         lazy: () => import('@/pages/InquiryDetailPage').then(toRoute),
                       },
+                      {
+                        path: '/guest-inquiries',
+                        handle: titled('nav.guestInquiries'),
+                        lazy: () => import('@/pages/GuestInquiryListPage').then(toRoute),
+                      },
+                      {
+                        path: '/guest-inquiries/:inquiryId',
+                        handle: titled('pageTitle.guestInquiry'),
+                        lazy: () => import('@/pages/GuestInquiryDetailPage').then(toRoute),
+                      },
                     ],
                   },
                   {

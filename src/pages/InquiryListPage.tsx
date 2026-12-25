@@ -4,6 +4,7 @@
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  INQUIRY_CATEGORIES,
   INQUIRY_QUERY_DEFAULTS,
   InquiryFilterForm,
   InquiryTable,
@@ -43,6 +44,7 @@ export default function InquiryListPage() {
         {/* 조건이 바뀌면(뒤로 가기·지우기) 입력칸도 그 값으로 다시 그린다 */}
         <InquiryFilterForm
           key={JSON.stringify(filters)}
+          categories={INQUIRY_CATEGORIES.map((value) => ({ value, label: t(`category.${value}`) }))}
           filters={filters}
           onSubmit={(next) => set(next)}
           onReset={reset}

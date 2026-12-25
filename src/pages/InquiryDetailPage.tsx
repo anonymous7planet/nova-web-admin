@@ -7,6 +7,7 @@ import {
   AnswerForm,
   InquiryDetailCards,
   InquiryStatusBadges,
+  useAnswerInquiry,
   useInquiry,
 } from '@/features/inquiry';
 import { usePermission } from '@/shared/auth/usePermission';
@@ -20,6 +21,7 @@ export default function InquiryDetailPage() {
   const { inquiryId = '' } = useParams();
   const canAnswer = usePermission('inquiry:answer');
   const { data, error, refetch } = useInquiry(inquiryId);
+  const send = useAnswerInquiry();
   const summary = data?.inquiry.summary;
   // 목록에서 넘어왔으면 그때의 검색 조건으로 돌아간다
   const { listSearch = '' } = (useLocation().state ?? {}) as { listSearch?: string };
@@ -44,7 +46,11 @@ export default function InquiryDetailPage() {
           </div>
           <InquiryDetailCards detail={data} />
           {canAnswer && summary.status === 'RECEIVED' && (
-            <AnswerForm key={summary.inquiryId} inquiryId={summary.inquiryId} />
+            <AnswerForm
+              key={summary.inquiryId}
+              guide={t('answer.guide')}
+              onSend={(answer) => send.mutateAsync({ inquiryId: summary.inquiryId, answer })}
+            />
           )}
         </>
       ) : error ? (
