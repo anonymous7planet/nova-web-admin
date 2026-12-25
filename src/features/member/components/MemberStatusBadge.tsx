@@ -1,11 +1,11 @@
 /**
- * 회원 상태 배지
+ * 회원 상태 배지. 가입을 반려한 회원은 상태가 아직 가입 대기(PENDING)라서 "가입 반려"로 바꿔 보여 준다.
  *
- * @example <MemberStatusBadge status="SUSPENDED" />
+ * @example <MemberStatusBadge status="PENDING" approval="REJECTED" />
  */
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/shared/ui/Badge';
-import type { MemberStatus } from '../model/types';
+import type { MemberStatus, SignupApproval } from '../model/types';
 
 const VARIANT = {
   PENDING: 'warning',
@@ -14,7 +14,13 @@ const VARIANT = {
   WITHDRAWN: 'neutral',
 } as const;
 
-export function MemberStatusBadge({ status }: { status: MemberStatus }) {
+export interface MemberStatusBadgeProps {
+  status: MemberStatus;
+  approval: SignupApproval;
+}
+
+export function MemberStatusBadge({ status, approval }: MemberStatusBadgeProps) {
   const { t } = useTranslation('member');
+  if (approval === 'REJECTED') return <Badge variant="danger">{t('status.REJECTED')}</Badge>;
   return <Badge variant={VARIANT[status]}>{t(`status.${status}`)}</Badge>;
 }

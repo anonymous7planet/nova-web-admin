@@ -14,6 +14,7 @@ export function memberSummary(overrides: Record<string, unknown> = {}) {
     joinedAt: '2026-12-24T09:00:00',
     lastLoginAt: '2026-12-24T10:00:00',
     reportCount: 2,
+    approval: 'APPROVED',
     ...overrides,
   };
 }
@@ -26,6 +27,8 @@ export function memberDetail(overrides: Record<string, unknown> = {}) {
     suspendedAt: null,
     suspendedUntil: null,
     withdrawnAt: null,
+    rejectedReason: null,
+    rejectedAt: null,
     info: {
       account: {
         userUuid: 'uuid-1',

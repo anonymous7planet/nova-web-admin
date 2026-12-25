@@ -5,6 +5,10 @@ import type { YesNo } from '@/shared/api/codes';
 export const MEMBER_STATUSES = ['PENDING', 'NORMAL', 'SUSPENDED', 'WITHDRAWN'] as const;
 export type MemberStatus = (typeof MEMBER_STATUSES)[number];
 
+/** `SignupApprovalCode`. 승인 없이 가입한 회원도 APPROVED */
+export const SIGNUP_APPROVALS = ['WAITING', 'REJECTED', 'APPROVED'] as const;
+export type SignupApproval = (typeof SIGNUP_APPROVALS)[number];
+
 /** `ServiceModeCode` */
 export const SERVICE_MODES = ['NONE', 'FRIEND', 'MATCH_PENDING', 'MATCH'] as const;
 export type ServiceMode = (typeof SERVICE_MODES)[number];
@@ -25,6 +29,7 @@ export interface MemberSummary {
   joinedAt: string;
   lastLoginAt: string | null;
   reportCount: number | null;
+  approval: SignupApproval;
 }
 
 /** `ProfileImageDto.ImageResponse`. 사진은 로그인 토큰을 보내야 받을 수 있다 */
@@ -94,6 +99,9 @@ export interface MemberDetail {
   suspendedUntil: string | null;
   /** 탈퇴한 회원만 있다 */
   withdrawnAt: string | null;
+  /** 가입 반려 중일 때만 있다. 회원에게도 보이는 사유 */
+  rejectedReason: string | null;
+  rejectedAt: string | null;
   info: MemberInfo;
   images: ImageResponse[];
 }

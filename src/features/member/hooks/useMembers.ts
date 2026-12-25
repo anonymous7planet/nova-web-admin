@@ -85,3 +85,23 @@ export function useResumeMember() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: MEMBERS_KEY }),
   });
 }
+
+/** 가입 승인. 끝나면 목록과 상세를 다시 받는다 */
+export function useApproveMember() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: memberApi.approve,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: MEMBERS_KEY }),
+  });
+}
+
+/** 가입 반려. 끝나면 목록과 상세를 다시 받는다 */
+export function useRejectMember() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: memberApi.reject,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: MEMBERS_KEY }),
+    // 입력 오류(violations)는 폼에서 입력칸에 연결한다
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+}

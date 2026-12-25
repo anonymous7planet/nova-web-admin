@@ -1,10 +1,15 @@
 /**
  * 가입 인원 제한 화면 (`/signup-limit`, 로그인 필요)
  *
- * 성별 정원과 하루 가입자 수를 지금 인원과 함께 보여 주고 바꾼다. 변경 권한이 없으면 조회만 된다.
+ * 성별 정원과 하루 가입자 수를 지금 인원과 함께 보여 주고 바꾼다. 가입 승인제도 여기서 켜고 끈다. 변경 권한이 없으면 조회만 된다.
  */
 import { useTranslation } from 'react-i18next';
-import { SignupLimitForm, SignupLimitView, useSignupLimit } from '@/features/signup-limit';
+import {
+  SignupApprovalCard,
+  SignupLimitForm,
+  SignupLimitView,
+  useSignupLimit,
+} from '@/features/signup-limit';
 import { usePermission } from '@/shared/auth/usePermission';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
@@ -34,6 +39,7 @@ export default function SignupLimitPage() {
           </SkeletonArea>
         </Card>
       )}
+      <SignupApprovalCard canEdit={canEdit} />
     </div>
   );
 }

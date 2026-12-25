@@ -403,3 +403,136 @@ describe('로그인 기기', () => {
     expect(screen.getByRole('heading', { name: '별빛여행자' })).toBeInTheDocument();
   });
 });
+
+describe('가입 승인·반려', () => {
+  const waiting = () =>
+    memberDetail({ summary: memberSummary({ status: 'PENDING', approval: 'WAITING' }) });
+  const rejected = (rejectedReason = '얼굴이 보이는 사진으로 바꿔 주세요') =>
+    memberDetail({
+      summary: memberSummary({ status: 'PENDING', approval: 'REJECTED' }),
+      rejectedReason,
+      rejectedAt: '2026-12-25T10:00:00',
+    });
+
+  /** 승인·반려하면 다음 조회부터 바뀐 상태를 준다 */
+  function mockApproval(detail = waiting()) {
+    mockDetail(detail);
+    let current = detail;
+    const sent: unknown[] = [];
+    server.use(
+      mock.get(`${MEMBERS}/uuid-1`, () => HttpResponse.json(ok(current))),
+      mock.post(`${MEMBERS}/uuid-1/approve`, () => {
+        sent.push('approve');
+        current = memberDetail();
+        return HttpResponse.json(ok(null));
+      }),
+      mock.post(`${MEMBERS}/uuid-1/reject`, async ({ request }) => {
+        const { body } = (await request.json()) as { body: { reason: string } };
+        sent.push(body);
+        current = rejected(body.reason);
+        return HttpResponse.json(ok(null));
+      }),
+    );
+    return sent;
+  }
+
+  // 매니저도 할 수 있다
+  beforeEach(() => signInAs('ROLE_MANAGER'));
+
+  it('확인한 뒤에만 승인하고, 승인하면 버튼이 사라진다', async () => {
+    const sent = mockApproval();
+    const { user } = renderAt('/members/uuid-1');
+    expect(await screen.findByText('가입 대기')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '가입 승인' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '취소' }));
+    expect(sent).toHaveLength(0);
+
+    await user.click(screen.getByRole('button', { name: '가입 승인' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '가입 승인' }));
+    expect(await screen.findByText('가입을 승인했습니다.')).toBeInTheDocument();
+    expect(await screen.findByText('정상')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '가입 승인' })).not.toBeInTheDocument();
+    expect(sent).toEqual(['approve']);
+  });
+
+  it('사유가 회원에게 보인다고 알리고, 사유를 적어야 반려한다', async () => {
+    const sent = mockApproval();
+    const { user } = renderAt('/members/uuid-1');
+    await user.click(await screen.findByRole('button', { name: '가입 반려' }));
+    const modal = within(screen.getByRole('dialog'));
+    expect(modal.getByText(/회원에게 그대로 보입니다/)).toBeInTheDocument();
+    expect(modal.queryByText(/회원에게는 보이지 않습니다/)).not.toBeInTheDocument();
+    await user.click(modal.getByRole('button', { name: '가입 반려' }));
+    expect(await modal.findByText('필수 입력 항목입니다.')).toBeInTheDocument();
+    expect(sent).toHaveLength(0);
+
+    await user.type(modal.getByLabelText(/반려 사유/), '사진을 바꿔 주세요');
+    await user.click(modal.getByRole('button', { name: '가입 반려' }));
+    expect(await screen.findByText('가입을 반려했습니다.')).toBeInTheDocument();
+    expect(await screen.findByText('사진을 바꿔 주세요')).toBeInTheDocument();
+    expect(screen.getByText('가입 반려')).toBeInTheDocument(); // 상태 배지
+    expect(sent).toEqual([{ reason: '사진을 바꿔 주세요' }]);
+  });
+
+  it('반려한 회원은 사유를 바꾸거나 승인할 수 있다', async () => {
+    mockApproval(rejected());
+    renderAt('/members/uuid-1');
+    expect(await screen.findByText('얼굴이 보이는 사진으로 바꿔 주세요')).toBeInTheDocument();
+    expect(screen.getByText('2026-12-25 10:00')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '반려 사유 변경' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '가입 승인' })).toBeInTheDocument();
+  });
+
+  it('다른 관리자가 먼저 처리했으면 서버 문구를 알리고 바뀐 상태를 보여 준다', async () => {
+    mockApproval();
+    const { user } = renderAt('/members/uuid-1');
+    await user.click(await screen.findByRole('button', { name: '가입 승인' }));
+    server.use(
+      mock.get(`${MEMBERS}/uuid-1`, () => HttpResponse.json(ok(memberDetail()))),
+      mock.post(`${MEMBERS}/uuid-1/approve`, () =>
+        HttpResponse.json(
+          fail({
+            code: 'AUTH-409-15',
+            message: '승인을 기다리는 회원이 아닙니다.',
+            displayType: 'TOAST',
+          }),
+          { status: 409 },
+        ),
+      ),
+    );
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '가입 승인' }));
+    expect(await screen.findByText('승인을 기다리는 회원이 아닙니다.')).toBeInTheDocument();
+    expect(await screen.findByText('정상')).toBeInTheDocument();
+  });
+
+  it('승인 전인 회원은 관리자도 정지할 수 없고, 승인된 회원에게는 승인 버튼이 없다', async () => {
+    signInAs('ROLE_ADMIN');
+    mockApproval();
+    const { user } = renderAt('/members/uuid-1');
+    const approve = await screen.findByRole('button', { name: '가입 승인' });
+    expect(screen.queryByRole('button', { name: '회원 정지' })).not.toBeInTheDocument();
+    await user.click(approve);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '가입 승인' }));
+    expect(await screen.findByRole('button', { name: '회원 정지' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '가입 승인' })).not.toBeInTheDocument();
+  });
+
+  it('목록은 승인 상태로 검색하고, 반려한 회원을 구분해 보여 준다', async () => {
+    const requests: (string | null)[] = [];
+    server.use(
+      mock.get(MEMBERS, ({ request }) => {
+        requests.push(new URL(request.url).searchParams.get('approval'));
+        return HttpResponse.json(
+          ok(pageOf([memberSummary({ status: 'PENDING', approval: 'REJECTED' })])),
+        );
+      }),
+    );
+    const { user } = renderAt('/members?approval=WAITING');
+    const link = await screen.findByRole('link', { name: '별빛여행자' });
+    expect(within(link.closest('tr')!).getByText('가입 반려')).toBeInTheDocument();
+    expect(screen.getByLabelText('가입 승인')).toHaveValue('WAITING');
+    await user.selectOptions(screen.getByLabelText('가입 승인'), '반려');
+    await user.click(screen.getByRole('button', { name: '검색' }));
+    await waitFor(() => expect(requests).toEqual(['WAITING', 'REJECTED']));
+  });
+});
