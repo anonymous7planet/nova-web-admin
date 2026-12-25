@@ -44,6 +44,11 @@ export const routes: RouteObject[] = [
                     lazy: () => import('@/pages/MatchingStatisticsPage').then(toRoute),
                   },
                   {
+                    path: '/survey-statistics',
+                    handle: titled('nav.surveyStatistics'),
+                    lazy: () => import('@/pages/SurveyStatisticsPage').then(toRoute),
+                  },
+                  {
                     element: <RequirePermission permission="member:view" />,
                     children: [
                       {
@@ -270,6 +275,16 @@ export const routes: RouteObject[] = [
                         path: '/signup-limit',
                         handle: titled('nav.signupLimit'),
                         lazy: () => import('@/pages/SignupLimitPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="matchingWeight:view" />,
+                    children: [
+                      {
+                        path: '/matching-weights',
+                        handle: titled('nav.matchingWeight'),
+                        lazy: () => import('@/pages/MatchingWeightPage').then(toRoute),
                       },
                     ],
                   },

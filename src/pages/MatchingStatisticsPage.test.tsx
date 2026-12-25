@@ -9,6 +9,44 @@ import MatchingStatisticsPage from './MatchingStatisticsPage';
 
 const SUMMARY = API('/api/auth/v1/admin/statistics/matching');
 const DAILY = API('/api/auth/v1/admin/statistics/matching/daily');
+const WEIGHTS = API('/api/auth/v1/admin/statistics/matching/weights');
+
+const weightResults = [
+  {
+    weight: {
+      weightId: 2,
+      hobby: 25,
+      age: 25,
+      region: 35,
+      lifestyle: 15,
+      startedAt: '2026-12-20 10:00:00',
+    },
+    recommendations: 1200,
+    viewed: 800,
+    requests: 300,
+    friends: 0,
+    viewRate: 66.7,
+    requestRate: 25,
+    friendRate: 0,
+  },
+  {
+    weight: {
+      weightId: 1,
+      hobby: 40,
+      age: 25,
+      region: 20,
+      lifestyle: 15,
+      startedAt: '2026-12-01 00:00:00',
+    },
+    recommendations: 3,
+    viewed: 1,
+    requests: 1,
+    friends: 1,
+    viewRate: 33.3,
+    requestRate: 33.3,
+    friendRate: 33.3,
+  },
+];
 
 const summary = {
   recommendations: { total: 1300, viewed: 180, requested: 60, viewRate: 60, requestRate: 20.5 },
@@ -52,6 +90,10 @@ function mockApi(response: object = summary) {
     mock.get(DAILY, ({ request }) => {
       calls.push(`daily ${daysOf(request)}`);
       return HttpResponse.json(ok(daily(Number(daysOf(request)))));
+    }),
+    mock.get(WEIGHTS, ({ request }) => {
+      calls.push(`weights ${daysOf(request)}`);
+      return HttpResponse.json(ok(weightResults));
     }),
   );
   return calls;
@@ -115,15 +157,52 @@ describe('매칭 현황', () => {
   });
 });
 
+describe('소개 점수 비율별 결과', () => {
+  it('비율마다 소개한 수와 결과의 수·비율을 함께 보여 준다', async () => {
+    mockApi();
+    renderWithProviders(<MatchingStatisticsPage />);
+    await screen.findByText('관심사 25 · 나이 25 · 사는 곳 35 · 생활 습관 15');
+    const rows = within(screen.getByRole('table', { name: '소개 점수 비율별 결과' })).getAllByRole(
+      'row',
+    );
+    expect(rows).toHaveLength(3);
+    expect(rows[1]).toHaveTextContent('1,200건800건 (66.7%)300건 (25.0%)0건 (0.0%)');
+    expect(rows[2]).toHaveTextContent('관심사 40 · 나이 25 · 사는 곳 20 · 생활 습관 15');
+  });
+
+  it('소개한 기록이 없으면 안내를 보여 준다', async () => {
+    mockApi();
+    server.use(mock.get(WEIGHTS, () => HttpResponse.json(ok([]))));
+    renderWithProviders(<MatchingStatisticsPage />);
+    expect(await screen.findByText('기간 안에 소개한 기록이 없습니다.')).toBeInTheDocument();
+  });
+
+  it('실패해도 다른 통계는 보이고, 다시 시도할 수 있다', async () => {
+    mockApi();
+    server.use(mock.get(WEIGHTS, forbidden, { once: true }));
+    const { user } = renderWithProviders(<MatchingStatisticsPage />);
+    expect(await screen.findByLabelText('매칭 현황')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: '다시 시도' }));
+    expect(await screen.findByText(/관심사 25/)).toBeInTheDocument();
+  });
+});
+
 describe('일별 매칭 추이', () => {
-  it('기간을 바꾸면 현황과 추이를 함께 다시 조회한다', async () => {
+  it('기간을 바꾸면 현황, 비율별 결과, 추이를 함께 다시 조회한다', async () => {
     const calls = mockApi();
     const { user } = renderWithProviders(<MatchingStatisticsPage />, { route: '/?days=15' });
     await screen.findByTestId('matching-requests');
-    expect(calls.toSorted()).toEqual(['daily 30', 'summary 30']);
+    expect(calls.toSorted()).toEqual(['daily 30', 'summary 30', 'weights 30']);
     await user.selectOptions(screen.getByLabelText('기간'), '7');
     await waitFor(() =>
-      expect(calls.toSorted()).toEqual(['daily 30', 'daily 7', 'summary 30', 'summary 7']),
+      expect(calls.toSorted()).toEqual([
+        'daily 30',
+        'daily 7',
+        'summary 30',
+        'summary 7',
+        'weights 30',
+        'weights 7',
+      ]),
     );
   });
 
@@ -180,7 +259,7 @@ describe('CSV 다운로드', () => {
     expect(lines[0]).toBe('날짜,소개,친구 요청,친구가 됨');
     expect(lines.at(-1)).toBe('2026-12-24,9,4,2');
     // 새로 요청하지 않는다
-    expect(calls).toHaveLength(2);
+    expect(calls).toHaveLength(3);
   });
 
   it('받지 못했으면 누를 수 없다', async () => {

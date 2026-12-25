@@ -1,4 +1,5 @@
 /** 통계 타입 (nova-api auth 서비스 `MemberStatisticsDto`, `MatchingStatisticsDto` 와 1:1) */
+import type { MatchingWeight } from '@/shared/utils/matchingWeight';
 
 /** `CountResponse`: 항목별 회원 수. 값을 정하지 않은 회원이 있을 때만 끝에 `UNKNOWN` 이 붙는다 */
 export interface CountResponse {
@@ -75,4 +76,16 @@ export interface DailyMatchingResponse {
   recommendations: number;
   requests: number;
   friends: number;
+}
+
+/** `WeightResponse`: 소개 점수 비율별 결과. 비율은 소개한 수 기준 퍼센트(66.7) */
+export interface MatchingWeightResult {
+  weight: MatchingWeight;
+  recommendations: number;
+  viewed: number;
+  requests: number;
+  friends: number;
+  viewRate: number | null;
+  requestRate: number | null;
+  friendRate: number | null;
 }

@@ -6,6 +6,7 @@
   "nav": {
     "home": "홈",
     "matchingStatistics": "매칭 통계",
+    "surveyStatistics": "설문 통계",
     "members": "회원 관리",
     "reports": "신고 관리",
     "sanctions": "제재 관리",
@@ -13,6 +14,7 @@
     "guestInquiries": "비회원 문의",
     "faqs": "FAQ",
     "signupLimit": "가입 인원 제한",
+    "matchingWeight": "소개 점수 비율",
     "notices": "공지사항",
     "displays": "팝업·배너",
     "surveyQuestions": "맞선 설문",
@@ -70,6 +72,12 @@
       "M": "남성",
       "F": "여성",
       "O": "기타"
+    },
+    "matchingWeight": {
+      "hobby": "관심사",
+      "age": "나이",
+      "region": "사는 곳",
+      "lifestyle": "생활 습관"
     },
     "yesNo": {
       "Y": "예",

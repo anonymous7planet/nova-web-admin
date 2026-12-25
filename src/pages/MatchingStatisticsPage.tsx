@@ -1,13 +1,14 @@
 /**
  * 매칭 통계 화면 (`/matching-statistics`, 로그인한 모든 관리자)
  *
- * 기간은 현황과 추이에 함께 쓰이고 주소(`?days=`)에 남는다.
+ * 기간은 현황, 비율별 결과, 추이에 함께 쓰이고 주소(`?days=`)에 남는다.
  */
 import { useTranslation } from 'react-i18next';
 import {
   DEFAULT_STATISTICS_DAYS,
   MatchingSummary,
   MatchingTrend,
+  MatchingWeightResults,
   STATISTICS_DAYS,
   toStatisticsDays,
 } from '@/features/statistics';
@@ -41,6 +42,7 @@ export default function MatchingStatisticsPage() {
         </div>
       </div>
       <MatchingSummary days={days} />
+      <MatchingWeightResults days={days} />
       <MatchingTrend days={days} />
     </div>
   );

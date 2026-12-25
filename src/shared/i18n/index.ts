@@ -25,6 +25,7 @@ import koCommonCode from './locales/ko/commonCode.json';
 import koDisplay from './locales/ko/display.json';
 import koFaq from './locales/ko/faq.json';
 import koInquiry from './locales/ko/inquiry.json';
+import koMatchingWeight from './locales/ko/matchingWeight.json';
 import koMember from './locales/ko/member.json';
 import koNotice from './locales/ko/notice.json';
 import koReport from './locales/ko/report.json';
@@ -46,6 +47,7 @@ export const resources = {
     display: koDisplay,
     faq: koFaq,
     inquiry: koInquiry,
+    matchingWeight: koMatchingWeight,
     member: koMember,
     notice: koNotice,
     report: koReport,
@@ -76,6 +78,7 @@ void i18n.use(initReactI18next).init({
     'display',
     'faq',
     'inquiry',
+    'matchingWeight',
     'member',
     'notice',
     'report',

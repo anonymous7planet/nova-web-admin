@@ -41,6 +41,8 @@ const PERMISSIONS = {
   'adminAccount:manage': SYSTEM_ONLY,
   'signupLimit:view': MANAGER_UP,
   'signupLimit:edit': ADMIN_UP,
+  'matchingWeight:view': MANAGER_UP,
+  'matchingWeight:edit': ADMIN_UP,
   'commonCode:view': MANAGER_UP,
   'commonCode:edit': ADMIN_UP,
   'notice:view': MANAGER_UP,
