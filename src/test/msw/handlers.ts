@@ -30,6 +30,11 @@ export const handlers = [
   http.post(API('/api/auth/v1/logout'), () => HttpResponse.json(ok(null))),
 
   // 홈 화면의 회원 통계 (회원이 없는 상태)
+  http.get(API('/api/auth/v1/admin/todos'), () =>
+    HttpResponse.json(
+      ok({ receivedReports: 0, reviewedReports: 0, waitingApprovals: 0, permanentReviews: 0 }),
+    ),
+  ),
   http.get(API('/api/auth/v1/admin/statistics/members'), () =>
     HttpResponse.json(
       ok({

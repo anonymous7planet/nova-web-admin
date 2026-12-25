@@ -1,0 +1,11 @@
+/** `AdminTodoDto.TodoResponse`: 지금 처리할 일의 개수 */
+export interface TodoResponse {
+  /** 1차 검토를 기다리는 신고 */
+  receivedReports: number;
+  /** 2차 확인을 기다리는 신고 */
+  reviewedReports: number;
+  /** 가입 승인을 기다리는 회원 (반려한 회원 제외) */
+  waitingApprovals: number;
+  /** 영구 정지 결정을 기다리는 제재 (취소한 것 제외) */
+  permanentReviews: number;
+}

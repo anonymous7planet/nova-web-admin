@@ -1,6 +1,9 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { focusManager, onlineManager, QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { http as mock, HttpResponse } from 'msw';
-import { fail, ok } from '@/test/msw/fixtures';
+import { MemoryRouter } from 'react-router';
+import { tokenStore } from '@/shared/auth/tokenStore';
+import { accessTokenOf, fail, ok, tokenInfo } from '@/test/msw/fixtures';
 import { API } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 import { readText } from '@/test/readText';
@@ -188,5 +191,93 @@ describe('CSV 다운로드', () => {
     renderWithProviders(<HomePage />);
     expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'CSV 다운로드' })).toBeDisabled();
+  });
+});
+
+describe('할 일', () => {
+  const TODOS = API('/api/auth/v1/admin/todos');
+  const signInAs = (role: string) =>
+    tokenStore.setTokens({ ...tokenInfo(), accessToken: accessTokenOf(role) });
+
+  /** 할 일 API. 부른 횟수를 센다 */
+  function mockTodos(counts: number[]) {
+    mockApi();
+    const called = vi.fn();
+    const [receivedReports, reviewedReports, waitingApprovals, permanentReviews] = counts;
+    server.use(
+      mock.get(TODOS, () => {
+        called();
+        return HttpResponse.json(
+          ok({ receivedReports, reviewedReports, waitingApprovals, permanentReviews }),
+        );
+      }),
+    );
+    return called;
+  }
+
+  it('개수를 보여 주고, 누르면 조건이 걸린 목록으로 간다', async () => {
+    signInAs('ROLE_MANAGER');
+    mockTodos([1234, 1, 5, 0]);
+    renderWithProviders(<HomePage />);
+    const card = within(await screen.findByRole('region', { name: '할 일' }));
+    const links = card.getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/reports?status=RECEIVED',
+      '/reports?status=REVIEWED',
+      '/members?approval=WAITING',
+      '/sanctions?type=PERMANENT_REVIEW',
+    ]);
+    expect(links[0]).toHaveTextContent('신고 1차 검토1,234건');
+    expect(links[3]).toHaveTextContent('영구 정지 결정0건');
+  });
+
+  it('모두 0이면 처리할 일이 없다고 안내한다', async () => {
+    signInAs('ROLE_ADMIN');
+    mockTodos([0, 0, 0, 0]);
+    renderWithProviders(<HomePage />);
+    expect(await screen.findByText('처리할 일이 없습니다.')).toBeInTheDocument();
+  });
+
+  it('분석가에게는 보이지 않고 API 도 부르지 않는다', async () => {
+    signInAs('ROLE_ANALYST');
+    const called = mockTodos([1, 1, 1, 1]);
+    renderWithProviders(<HomePage />);
+    expect(await screen.findByText('30일 동안 36명 가입')).toBeInTheDocument();
+    expect(screen.queryByText('할 일')).not.toBeInTheDocument();
+    expect(called).not.toHaveBeenCalled();
+  });
+
+  it('창으로 돌아와도 다시 부르지 않고, 홈을 다시 열면 새로 받는다', async () => {
+    signInAs('ROLE_MANAGER');
+    const called = mockTodos([1, 0, 0, 0]);
+    const { queryClient, unmount } = renderWithProviders(<HomePage />);
+    await screen.findByRole('region', { name: '할 일' });
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+      onlineManager.setOnline(false);
+      onlineManager.setOnline(true);
+    });
+    await screen.findByText('30일 동안 36명 가입');
+    expect(called).toHaveBeenCalledTimes(1);
+    focusManager.setFocused(undefined);
+    unmount();
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <HomePage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(called).toHaveBeenCalledTimes(2));
+  });
+
+  it('실패해도 회원 통계는 그대로 보인다', async () => {
+    signInAs('ROLE_MANAGER');
+    mockApi();
+    server.use(mock.get(TODOS, forbidden));
+    renderWithProviders(<HomePage />);
+    expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
+    expect((await screen.findByText('전체 회원')).parentElement).toHaveTextContent('1,200명');
   });
 });
