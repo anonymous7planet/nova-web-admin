@@ -10,6 +10,7 @@ import type { DisplayResponse } from './types';
 
 const VALID: DisplayFormValues = {
   ...EMPTY_FORM,
+  site: 'NOVA_WEB',
   title: '점검 안내',
   titleEn: 'Notice',
   content: '첫 줄\n둘째 줄',

@@ -9,6 +9,7 @@ import { sanitizeNoticeQuery, toRequestParams } from './noticeQuery';
 
 const VALID: NoticeFormValues = {
   ...EMPTY_FORM,
+  site: 'NOVA_WEB',
   title: '점검 안내',
   titleEn: 'Notice',
   content: '첫 줄\n둘째 줄',
@@ -18,6 +19,7 @@ const VALID: NoticeFormValues = {
 
 it.each<[string, Partial<NoticeFormValues>, string[][]]>([
   ['모두 맞음', {}, []],
+  ['사이트를 고르지 않음', { site: '' }, [['site', 'validation.select']]],
   ['한국어 제목 없음', { title: ' ' }, [['title', 'validation.required']]],
   ['제목 100자', { titleEn: 'a'.repeat(100) }, []],
   ['제목 101자', { titleJa: '가'.repeat(101) }, [['titleJa', 'validation.tooLong']]],
@@ -48,6 +50,6 @@ it('빈 글자는 null 로 보내고, 받은 값은 폼으로 되돌린다', () 
 });
 
 it('주소의 잘못된 조건은 빼고 보낸다', () => {
-  const query = sanitizeNoticeQuery({ site: 'NOVA_APP', status: 'ENDED', page: 1 });
-  expect(toRequestParams(query)).toEqual({ site: 'NOVA_APP', page: 1 });
+  const query = sanitizeNoticeQuery({ site: 'NOVA_WEB', status: 'ENDED', page: 1 });
+  expect(toRequestParams(query)).toEqual({ site: 'NOVA_WEB', page: 1 });
 });

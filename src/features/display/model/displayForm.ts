@@ -3,7 +3,6 @@ import { z } from 'zod';
 import {
   fromInputDateTime,
   INPUT_DATE_TIME_REGEX,
-  SITES,
   toInputDateTime,
 } from '@/shared/utils/siteContent';
 import { DISPLAY_AUDIENCES, DISPLAY_SHAPES, type DisplayResponse, type SaveRequest } from './types';
@@ -81,7 +80,8 @@ export const displaySchema = z
 export type DisplayFormValues = z.infer<typeof displaySchema>;
 
 export const EMPTY_FORM: DisplayFormValues = {
-  site: SITES[0],
+  // 어느 사이트에 나갈지 직접 고르게 한다
+  site: '',
   shape: 'CENTER_POPUP',
   audience: 'ALL',
   title: '',

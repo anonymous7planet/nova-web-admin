@@ -177,9 +177,11 @@ describe('FAQ 등록·수정', () => {
     const { user } = renderPage('/faqs/new');
     await user.click(screen.getByRole('button', { name: '등록' }));
     expect(await screen.findAllByText('필수 입력 항목입니다.')).toHaveLength(4);
-    expect(screen.getByText('항목을 선택해 주세요.')).toBeInTheDocument();
+    // 사이트와 분류
+    expect(screen.getAllByText('항목을 선택해 주세요.')).toHaveLength(2);
     expect(sent).toHaveLength(0);
 
+    await user.selectOptions(screen.getByLabelText('사이트*'), 'Nova 광고 사이트');
     await user.selectOptions(screen.getByLabelText('분류*'), '안전·신고');
     fill('한국어 질문*', '새 질문');
     fill('영어 질문*', 'New');
@@ -195,7 +197,7 @@ describe('FAQ 등록·수정', () => {
       [
         'create',
         {
-          site: 'NOVA_APP',
+          site: 'NOVA_WEB',
           category: 'SAFETY',
           question: '새 질문',
           questionEn: 'New',

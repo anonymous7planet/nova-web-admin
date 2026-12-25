@@ -111,8 +111,10 @@
     "page": "{{page}} 페이지"
   },
   "site": {
-    "NOVA_APP": "Nova앱"
+    "NOVA_APP": "Nova앱",
+    "NOVA_WEB": "Nova 광고 사이트"
   },
+  "selectSite": "사이트 선택",
   "language": {
     "label": "언어",
     "ko": "한국어",
