@@ -1,5 +1,5 @@
 /**
- * 회원 상세의 정보 카드들 (가입 반려·정지·계정·프로필·학력과 직업·생활·자기소개·사진)
+ * 회원 상세의 정보 카드들 (개인정보 삭제 안내·가입 반려·정지·계정·프로필·학력과 직업·생활·자기소개·사진)
  *
  * 이름·이메일·휴대폰은 서버가 가린 값을 그대로 보여 준다.
  *
@@ -44,6 +44,13 @@ export function MemberDetailCards({ member }: { member: MemberDetail }) {
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
+      {member.purgedAt && (
+        <Card as="section" title={t('detail.purged')} className="lg:col-span-full">
+          <InfoList>
+            <InfoItem label={t('detail.purgedAt')}>{f.dateTime(member.purgedAt)}</InfoItem>
+          </InfoList>
+        </Card>
+      )}
       {member.rejectedAt && (
         <Card as="section" title={t('detail.rejection')} className="lg:col-span-full">
           <InfoList>
@@ -106,7 +113,7 @@ export function MemberDetailCards({ member }: { member: MemberDetail }) {
               `${f.date(info.birthDate)} (${t('age', { value: getAge(info.birthDate) })})`}
           </InfoItem>
           <InfoItem label={t('detail.height')}>
-            {info.height && t('detail.cm', { value: info.height })}
+            {info.height ? t('detail.cm', { value: info.height }) : null}
           </InfoItem>
           {codeItem('bodyType', info.bodyType)}
           {codeItem('mbti', info.mbti)}

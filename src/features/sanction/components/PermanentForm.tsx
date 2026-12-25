@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { z } from 'zod';
+import { useNickname } from '@/shared/hooks/useNickname';
 import { handleApiError } from '@/shared/api/errorHandler';
 import { applyServerViolations } from '@/shared/api/formErrors';
 import type { SanctionResponse } from '@/shared/api/moderation';
@@ -34,6 +35,7 @@ export interface PermanentFormProps {
 
 export function PermanentForm({ sanction, onClose }: PermanentFormProps) {
   const { t } = useTranslation('sanction');
+  const nicknameOf = useNickname();
   const { t: tc } = useTranslation();
   const decide = useDecidePermanent();
   const {
@@ -61,7 +63,10 @@ export function PermanentForm({ sanction, onClose }: PermanentFormProps) {
   return (
     <form onSubmit={(e) => void submit(e)} noValidate className="flex flex-col gap-4">
       <p className="break-words">
-        {t('permanent.message', { nickname: sanction.nickname, total: sanction.totalPoints })}
+        {t('permanent.message', {
+          nickname: nicknameOf(sanction.nickname),
+          total: sanction.totalPoints,
+        })}
       </p>
       <FormField
         label={t('permanent.decision')}

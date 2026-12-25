@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useNickname } from '@/shared/hooks/useNickname';
 import type { SanctionResponse } from '@/shared/api/moderation';
 import { usePermission } from '@/shared/auth/usePermission';
 import { Button } from '@/shared/ui/Button';
@@ -17,6 +18,7 @@ import { PermanentForm } from './PermanentForm';
 
 export function SanctionActions({ sanction }: { sanction: SanctionResponse }) {
   const { t } = useTranslation('sanction');
+  const nicknameOf = useNickname();
   const canCancel = usePermission('sanction:cancel');
   const canDecide = usePermission('sanction:permanent');
   const cancel = useCancelSanction();
@@ -66,7 +68,7 @@ export function SanctionActions({ sanction }: { sanction: SanctionResponse }) {
           title={t('cancel.action')}
         >
           <ReasonForm
-            description={t('cancel.message', { nickname, points })}
+            description={t('cancel.message', { nickname: nicknameOf(nickname), points })}
             label={t('cancel.reason')}
             submitText={t('cancel.action')}
             onSubmit={async (reason) => {

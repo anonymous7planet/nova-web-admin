@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useFormatter } from '@/shared/hooks/useFormatter';
+import { useNickname } from '@/shared/hooks/useNickname';
 import { buttonVariants } from '@/shared/ui/buttonVariants';
 import { Card } from '@/shared/ui/Card';
 import type { ReportDetail, ReportMember } from '../model/types';
@@ -29,6 +30,7 @@ interface MemberCardProps {
 function MemberCard({ title, member, extra = [], children }: MemberCardProps) {
   const { t } = useTranslation('report');
   const { t: tm } = useTranslation('member');
+  const nicknameOf = useNickname();
   const f = useFormatter();
   return (
     <Card
@@ -46,7 +48,7 @@ function MemberCard({ title, member, extra = [], children }: MemberCardProps) {
     >
       <Rows
         items={[
-          [t('field.nickname'), member.nickname],
+          [t('field.nickname'), nicknameOf(member.nickname)],
           [t('field.memberStatus'), tm(`status.${member.status}`)],
           [t('field.reportCount'), t('count', { value: f.number(member.reportCount ?? 0) })],
           ...extra,

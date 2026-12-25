@@ -27,6 +27,7 @@ export function memberDetail(overrides: Record<string, unknown> = {}) {
     suspendedAt: null,
     suspendedUntil: null,
     withdrawnAt: null,
+    purgedAt: null,
     rejectedReason: null,
     rejectedAt: null,
     info: {

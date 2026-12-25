@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { useFormatter } from '@/shared/hooks/useFormatter';
+import { useNickname } from '@/shared/hooks/useNickname';
 import { DataTable, type DataTableColumn } from '@/shared/ui/DataTable';
 import { getAge } from '@/shared/utils/date';
 import type { MemberSummary } from '../model/types';
@@ -30,6 +31,7 @@ function columnsOf(
   t: TFunction<'member'>,
   tc: TFunction,
   f: Formatter,
+  nicknameOf: ReturnType<typeof useNickname>,
   listSearch: string,
 ): DataTableColumn<MemberSummary>[] {
   const none = t('none');
@@ -43,7 +45,7 @@ function columnsOf(
           state={{ listSearch }}
           className="font-medium text-primary underline-offset-2 hover:underline"
         >
-          {nickname}
+          {nicknameOf(nickname)}
         </Link>
       ),
     },
@@ -88,12 +90,13 @@ export function MemberTable({ rows, empty, className }: MemberTableProps) {
   const { t } = useTranslation('member');
   const { t: tc } = useTranslation();
   const f = useFormatter();
+  const nicknameOf = useNickname();
   const { search } = useLocation();
   return (
     <DataTable
       caption={t('list')}
       hideCaption
-      columns={columnsOf(t, tc, f, search).map((column) => ({
+      columns={columnsOf(t, tc, f, nicknameOf, search).map((column) => ({
         ...column,
         className: 'whitespace-nowrap',
       }))}

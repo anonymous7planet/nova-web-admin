@@ -21,7 +21,8 @@ export type SanctionType = (typeof SANCTION_TYPES)[number];
 export interface SanctionResponse {
   sanctionId: number;
   userUuid: string;
-  nickname: string;
+  /** 개인정보가 지워진 탈퇴 회원은 null */
+  nickname: string | null;
   /** 근거가 된 신고 번호 */
   reportId: number;
   violationCode: ViolationCode;

@@ -560,3 +560,68 @@ describe('회원 기록 바로가기', () => {
     );
   });
 });
+
+describe('개인정보가 삭제된 탈퇴 회원', () => {
+  const summary = memberSummary({
+    status: 'WITHDRAWN',
+    nickname: null,
+    name: null,
+    birthDate: null,
+    serviceMode: null,
+  });
+
+  it('상세에 안내와 삭제 일시를 보여 주고, 빈 값은 "-" 로 보여 준다', async () => {
+    const { info } = memberDetail();
+    const empty = Object.fromEntries(Object.keys(info).map((key) => [key, null]));
+    mockDetail(
+      memberDetail({
+        summary,
+        withdrawnAt: '2026-06-25T04:00:00',
+        purgedAt: '2026-12-25T04:50:00',
+        info: {
+          ...empty,
+          account: {
+            ...info.account,
+            email: null,
+            name: null,
+            phoneNumber: null,
+            city: null,
+            district: null,
+          },
+          gender: 'M',
+          height: 0,
+          hobbies: [],
+          introductions: [],
+        },
+        images: [],
+      }),
+    );
+    renderAt('/members/uuid-1');
+    const notice = await screen.findByRole('region', { name: '개인정보가 삭제된 탈퇴 회원입니다' });
+    expect(notice).toHaveTextContent('삭제 일시2026-12-25 04:50');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('(삭제된 회원)');
+    for (const label of ['이름', '이메일', '휴대폰', '사는 곳', '생년월일', '키']) {
+      expect(screen.getByText(label, { selector: 'dt' }).nextElementSibling).toHaveTextContent(
+        /^-$/,
+      );
+    }
+    expect(screen.queryByText('프로필 사진')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '회원 정지' })).not.toBeInTheDocument();
+  });
+
+  it('지우지 않은 회원에게는 안내가 없다', async () => {
+    mockDetail();
+    renderAt('/members/uuid-1');
+    expect(await screen.findByText('175.5cm')).toBeInTheDocument();
+    expect(screen.queryByText(/개인정보가 삭제된/)).not.toBeInTheDocument();
+  });
+
+  it('목록에서도 눌러서 상세로 갈 수 있다', async () => {
+    server.use(mock.get(MEMBERS, () => HttpResponse.json(ok(pageOf([summary])))));
+    renderAt('/members');
+    expect(await screen.findByRole('link', { name: '(삭제된 회원)' })).toHaveAttribute(
+      'href',
+      '/members/uuid-1',
+    );
+  });
+});

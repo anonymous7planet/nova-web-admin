@@ -20,7 +20,8 @@ export type Gender = (typeof GENDERS)[number];
 /** `AdminMemberDto.MemberSummary`. 이름은 서버가 가려서 준다 (홍*동) */
 export interface MemberSummary {
   userUuid: string;
-  nickname: string;
+  /** 개인정보가 지워진 탈퇴 회원은 null */
+  nickname: string | null;
   name: string | null;
   status: MemberStatus;
   serviceMode: ServiceMode | null;
@@ -99,6 +100,8 @@ export interface MemberDetail {
   suspendedUntil: string | null;
   /** 탈퇴한 회원만 있다 */
   withdrawnAt: string | null;
+  /** 탈퇴 뒤 개인정보를 지운 일시. 값이 있으면 이름·연락처·프로필·사진이 없고 키는 0 이다 */
+  purgedAt: string | null;
   /** 가입 반려 중일 때만 있다. 회원에게도 보이는 사유 */
   rejectedReason: string | null;
   rejectedAt: string | null;
