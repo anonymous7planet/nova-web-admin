@@ -16,6 +16,7 @@ import MemberDetailPage from './MemberDetailPage';
 import MemberListPage from './MemberListPage';
 
 const MEMBERS = API('/api/auth/v1/admin/members');
+const MEMOS = `${MEMBERS}/uuid-1/memos`;
 const SESSIONS = API('/api/auth/v1/admin/users/uuid-1/sessions');
 
 function renderAt(path: string) {
@@ -59,6 +60,7 @@ function mockDetail(detail = memberDetail()) {
   const sent: unknown[] = [];
   server.use(
     mock.get(SESSIONS, () => HttpResponse.json(ok([]))),
+    mock.get(MEMOS, () => HttpResponse.json(ok(pageOf([], 0, 0)))),
     mock.get(`${MEMBERS}/uuid-1`, () => HttpResponse.json(ok(current))),
     mock.get(
       API('/api/auth/v1/members/uuid-1/profile-images/a.jpg'),
@@ -647,6 +649,8 @@ describe('개인정보가 삭제된 탈퇴 회원', () => {
         /^-$/,
       );
     }
+    expect(screen.getByText(/새로 쓸 수 없습니다/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('새 메모*')).not.toBeInTheDocument();
     expect(screen.queryByText('프로필 사진')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '회원 정지' })).not.toBeInTheDocument();
   });
@@ -665,5 +669,138 @@ describe('개인정보가 삭제된 탈퇴 회원', () => {
       'href',
       '/members/uuid-1',
     );
+  });
+});
+
+describe('회원 메모', () => {
+  const memo = (memoId: number, overrides: Record<string, unknown> = {}) => ({
+    memoId,
+    content: `메모 ${memoId}`,
+    writtenBy: 'manager01',
+    writtenAt: '2026-12-25T10:00:00',
+    deletable: true,
+    ...overrides,
+  });
+
+  /** 메모 API. 한 페이지에 2개씩 준다 */
+  function mockMemos(initial: ReturnType<typeof memo>[]) {
+    let current = initial;
+    const sent: unknown[] = [];
+    mockDetail();
+    server.use(
+      mock.get(MEMOS, ({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get('page'));
+        return HttpResponse.json(
+          ok({
+            ...pageOf(current.slice(page * 2, page * 2 + 2), page, current.length),
+            totalPages: Math.ceil(current.length / 2),
+          }),
+        );
+      }),
+      mock.post(MEMOS, async ({ request }) => {
+        const { body } = (await request.json()) as { body: { content: string } };
+        sent.push(body);
+        const saved = memo(99, body);
+        current = [saved, ...current];
+        return HttpResponse.json(ok(saved));
+      }),
+      mock.delete(`${MEMOS}/:id`, ({ params }) => {
+        sent.push(['delete', params.id]);
+        current = current.filter(({ memoId }) => String(memoId) !== params.id);
+        return HttpResponse.json(ok(null));
+      }),
+    );
+    return sent;
+  }
+
+  const inDialog = () => within(screen.getByRole('dialog'));
+
+  beforeEach(() => signInAs('ROLE_MANAGER'));
+
+  it('HTML 을 글자 그대로 보여 주고, 지울 수 있는 메모에만 삭제 버튼이 있다', async () => {
+    mockMemos([
+      memo(2, { content: '<b>첫 줄</b>\n둘째 줄' }),
+      memo(1, { writtenBy: null, deletable: false }),
+    ]);
+    renderAt('/members/uuid-1');
+    const items = within(await screen.findByRole('list', { name: '메모 목록' })).getAllByRole(
+      'listitem',
+    );
+    expect(items[0]).toHaveTextContent('<b>첫 줄</b> 둘째 줄manager01 · 2026-12-25 10:00');
+    expect(items[1]).toHaveTextContent('- · 2026-12-25 10:00');
+    expect(within(items[0]!).getByRole('button')).toBeInTheDocument();
+    expect(within(items[1]!).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('앞뒤 빈칸을 빼고 저장한 뒤, 첫 페이지와 빈 입력칸을 보여 준다', async () => {
+    const sent = mockMemos([memo(3), memo(2), memo(1)]);
+    const { user } = renderAt('/members/uuid-1');
+    await user.click(await screen.findByRole('button', { name: '2 페이지' }));
+    expect(await screen.findByText('메모 1')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '메모 저장' }));
+    expect(await screen.findByText('필수 입력 항목입니다.')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('새 메모*'), ' 사진 교체 안내함 ');
+    expect(screen.getByText('11/500')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '메모 저장' }));
+    expect(await screen.findByText('사진 교체 안내함')).toBeInTheDocument();
+    expect(screen.getByLabelText('새 메모*')).toHaveValue('');
+    expect(screen.getByText('0/500')).toBeInTheDocument();
+    expect(sent).toEqual([{ content: '사진 교체 안내함' }]);
+  });
+
+  it('100개가 넘으면 서버 문구를 알리고 입력한 글을 지킨다', async () => {
+    mockMemos([]);
+    server.use(
+      mock.post(MEMOS, () =>
+        HttpResponse.json(
+          fail({
+            code: 'AUTH-409-19',
+            message: '서버: 메모가 가득 찼습니다.',
+            displayType: 'TOAST',
+          }),
+          { status: 409 },
+        ),
+      ),
+    );
+    const { user } = renderAt('/members/uuid-1');
+    expect(await screen.findByText('메모가 없습니다.')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('새 메모*'), '새 글');
+    await user.click(screen.getByRole('button', { name: '메모 저장' }));
+    expect(await screen.findByText('서버: 메모가 가득 찼습니다.')).toBeInTheDocument();
+    expect(screen.getByLabelText('새 메모*')).toHaveValue('새 글');
+  });
+
+  it('확인한 뒤에만 지우고, 마지막 페이지가 비면 앞 페이지로 간다', async () => {
+    const sent = mockMemos([memo(3), memo(2), memo(1)]);
+    const { user } = renderAt('/members/uuid-1');
+    await user.click(await screen.findByRole('button', { name: '2 페이지' }));
+    await screen.findByText('메모 1');
+    const remove = () => user.click(screen.getByRole('button', { name: /메모 삭제$/ }));
+    await remove();
+    await user.click(inDialog().getByRole('button', { name: '취소' }));
+    expect(sent).toEqual([]);
+    await remove();
+    await user.click(inDialog().getByRole('button', { name: '삭제' }));
+    expect(await screen.findByText('메모 3')).toBeInTheDocument();
+    expect(sent).toEqual([['delete', '1']]);
+  });
+
+  it('이미 지운 메모면 알리고 목록을 다시 받는다', async () => {
+    mockMemos([memo(1)]);
+    const { user } = renderAt('/members/uuid-1');
+    const remove = await screen.findByRole('button', { name: /메모 삭제$/ });
+    server.use(
+      mock.get(MEMOS, () => HttpResponse.json(ok(pageOf([], 0, 0)))),
+      mock.delete(`${MEMOS}/:id`, () =>
+        HttpResponse.json(
+          fail({ code: 'AUTH-404-10', message: '서버: 없는 메모입니다.', displayType: 'TOAST' }),
+          { status: 404 },
+        ),
+      ),
+    );
+    await user.click(remove);
+    await user.click(inDialog().getByRole('button', { name: '삭제' }));
+    expect(await screen.findByText('서버: 없는 메모입니다.')).toBeInTheDocument();
+    expect(await screen.findByText('메모가 없습니다.')).toBeInTheDocument();
   });
 });

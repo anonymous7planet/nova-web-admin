@@ -1,5 +1,5 @@
 /**
- * 회원 관리 API (nova-api auth 서비스 `AdminMemberController`, `AdminSignupApprovalController`, `AdminSessionController`)
+ * 회원 관리 API (nova-api auth 서비스 `AdminMemberController`, `AdminSignupApprovalController`, `AdminSessionController`, `AdminMemberMemoController`)
  *
  * | 함수 | API |
  * |---|---|
@@ -13,11 +13,14 @@
  * | sessions | GET /api/auth/v1/admin/users/{userUuid}/sessions |
  * | logout | POST /api/auth/v1/admin/users/{userUuid}/sessions/logout (모든 기기) |
  * | logout | POST /api/auth/v1/admin/users/{userUuid}/sessions/{deviceId}/logout (한 기기) |
+ * | memos | GET /api/auth/v1/admin/members/{userUuid}/memos |
+ * | createMemo | POST /api/auth/v1/admin/members/{userUuid}/memos |
+ * | deleteMemo | DELETE /api/auth/v1/admin/members/{userUuid}/memos/{memoId} |
  */
 import { http } from '@/shared/api/http';
 import type { NovaPagingResponse } from '@/shared/api/types';
 import { toRequestParams, type MemberQuery } from '../model/memberQuery';
-import type { MemberDetail, MemberSession, MemberSummary } from '../model/types';
+import type { MemberDetail, MemberMemo, MemberSession, MemberSummary } from '../model/types';
 
 const MEMBERS = '/api/auth/v1/admin/members';
 const ofMember = (userUuid: string) => `${MEMBERS}/${encodeURIComponent(userUuid)}`;
@@ -51,6 +54,14 @@ export const memberApi = {
     const device = deviceId === undefined ? '' : `/${encodeURIComponent(deviceId)}`;
     return http.post<void>(`${sessionsOf(userUuid)}${device}/logout`, { reason });
   },
+  /** 최근에 쓴 것부터 */
+  memos: (userUuid: string, page: number) =>
+    http.get<NovaPagingResponse<MemberMemo>>(`${ofMember(userUuid)}/memos`, { params: { page } }),
+  /** 쓴 뒤에는 고칠 수 없다. 회원마다 100개까지 */
+  createMemo: ({ userUuid, content }: { userUuid: string; content: string }) =>
+    http.post<MemberMemo, { content: string }>(`${ofMember(userUuid)}/memos`, { content }),
+  deleteMemo: ({ userUuid, memoId }: { userUuid: string; memoId: number }) =>
+    http.delete<void>(`${ofMember(userUuid)}/memos/${memoId}`),
   /** 사진 파일. 토큰을 보내야 해서 `<img src>` 로 바로 부를 수 없다 */
   photo: async (url: string) => (await http.download(url)).blob,
 };
