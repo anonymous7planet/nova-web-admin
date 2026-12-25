@@ -44,6 +44,28 @@ export const routes: RouteObject[] = [
                 ],
               },
               {
+                element: <RequirePermission permission="report:view" />,
+                children: [
+                  {
+                    path: '/reports',
+                    lazy: () => import('@/pages/ReportListPage').then(toRoute),
+                  },
+                  {
+                    path: '/reports/:reportId',
+                    lazy: () => import('@/pages/ReportDetailPage').then(toRoute),
+                  },
+                ],
+              },
+              {
+                element: <RequirePermission permission="sanction:view" />,
+                children: [
+                  {
+                    path: '/sanctions',
+                    lazy: () => import('@/pages/SanctionListPage').then(toRoute),
+                  },
+                ],
+              },
+              {
                 element: <RequirePermission permission="adminAccount:manage" />,
                 children: [
                   {

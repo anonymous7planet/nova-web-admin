@@ -1,0 +1,53 @@
+{
+  "title": "제재 관리",
+  "description": "확정된 신고로 회원이 받은 경고와 정지입니다. 최근 1년 점수 합계로 정해집니다.",
+  "list": "제재 목록",
+  "total": "전체 {{value}}건",
+  "noResult": "조건에 맞는 제재가 없습니다.",
+  "all": "전체",
+  "none": "-",
+  "type": {
+    "WARNING": "경고",
+    "SUSPENSION": "기간 정지",
+    "PERMANENT_REVIEW": "영구 정지 검토",
+    "PERMANENT": "영구 정지"
+  },
+  "cancelled": "취소됨",
+  "field": {
+    "sanctionId": "번호",
+    "type": "제재",
+    "nickname": "회원",
+    "userUuid": "회원 UUID",
+    "violationCode": "위반 항목",
+    "points": "점수 (합계)",
+    "period": "제재 기간",
+    "reportId": "신고",
+    "cancel": "취소 내역",
+    "actions": "관리"
+  },
+  "pointsWithTotal": "{{points}}점 ({{total}}점)",
+  "reportLink": "{{id}}번",
+  "filter": {
+    "submit": "검색",
+    "reset": "조건 지우기"
+  },
+  "cancel": {
+    "action": "제재 취소",
+    "of": "{{id}}번 제재 취소",
+    "message": "{{nickname}}님의 점수 {{points}}점이 빠지고, 뒤에 받은 제재와 정지 기간도 다시 계산합니다. 취소하면 되돌릴 수 없습니다.",
+    "reason": "취소 사유",
+    "done": "제재를 취소했습니다."
+  },
+  "permanent": {
+    "action": "영구 정지 결정",
+    "of": "{{id}}번 영구 정지 결정",
+    "message": "{{nickname}}님은 최근 1년 점수가 {{total}}점입니다. 지금은 30일 정지 중입니다.",
+    "decision": "결정",
+    "yes": "영구 정지",
+    "no": "30일 정지로 끝내기",
+    "reason": "결정 이유",
+    "submit": "결정",
+    "done": "영구 정지했습니다.",
+    "kept": "30일 정지로 결정했습니다."
+  }
+}

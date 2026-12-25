@@ -24,6 +24,7 @@ export function memberDetail(overrides: Record<string, unknown> = {}) {
     summary: memberSummary(),
     suspendedReason: null,
     suspendedAt: null,
+    suspendedUntil: null,
     withdrawnAt: null,
     info: {
       account: {

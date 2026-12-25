@@ -14,10 +14,10 @@ import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Modal } from '@/shared/ui/Modal';
+import { ReasonForm } from '@/shared/ui/ReasonForm';
 import { SkeletonArea, SkeletonText } from '@/shared/ui/Skeleton';
 import { useForceLogout, useMemberSessions } from '../hooks/useMembers';
 import type { MemberSummary } from '../model/types';
-import { ReasonForm } from './ReasonForm';
 
 /** 로그아웃할 대상. deviceId 가 없으면 모든 기기 */
 interface Target {

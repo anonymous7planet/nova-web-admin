@@ -1,0 +1,39 @@
+/**
+ * 회원 신고와 제재가 함께 쓰는 코드와 타입 (nova-api auth 서비스 `ReportReasonCode`, `SanctionDto`)
+ */
+
+/** `ReportReasonCode`: 신고 사유이자 위반 항목 */
+export const VIOLATION_CODES = [
+  'SPAM',
+  'ABUSE',
+  'THREAT',
+  'SEXUAL_HARASSMENT',
+  'FAKE_PROFILE',
+  'OTHER',
+] as const;
+export type ViolationCode = (typeof VIOLATION_CODES)[number];
+
+/** `SanctionTypeCode`: 경고, 기간 정지, 영구 정지 검토(30일 정지 중), 영구 정지 */
+export const SANCTION_TYPES = ['WARNING', 'SUSPENSION', 'PERMANENT_REVIEW', 'PERMANENT'] as const;
+export type SanctionType = (typeof SANCTION_TYPES)[number];
+
+/** `SanctionDto.SanctionResponse`. 글자는 HTML 이 아니므로 글자로만 보여 준다 */
+export interface SanctionResponse {
+  sanctionId: number;
+  userUuid: string;
+  nickname: string;
+  /** 근거가 된 신고 번호 */
+  reportId: number;
+  violationCode: ViolationCode;
+  points: number;
+  /** 이 제재까지 더한 최근 1년 점수 */
+  totalPoints: number;
+  type: SanctionType;
+  startedAt: string;
+  /** 경고와 영구 정지는 null */
+  endsAt: string | null;
+  /** 취소하지 않았으면 null */
+  cancelledAt: string | null;
+  cancelReason: string | null;
+  cancelledByLoginId: string | null;
+}

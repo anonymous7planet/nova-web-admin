@@ -90,6 +90,8 @@ export interface MemberDetail {
   /** 정지 중일 때만 있다 */
   suspendedReason: string | null;
   suspendedAt: string | null;
+  /** 정지가 끝나는 일시. 기간이 없는 정지면 null */
+  suspendedUntil: string | null;
   /** 탈퇴한 회원만 있다 */
   withdrawnAt: string | null;
   info: MemberInfo;

@@ -49,6 +49,8 @@
     "suspension": "정지 정보",
     "suspendedReason": "정지 사유",
     "suspendedAt": "정지 일시",
+    "suspendedUntil": "정지 종료",
+    "noEndDate": "기간 없음 (직접 해제해야 합니다. 영구 정지는 최고관리자만 해제할 수 있습니다.)",
     "withdrawnAt": "탈퇴 일시",
     "account": "계정",
     "email": "이메일",
@@ -102,7 +104,6 @@
     "reason": "정지 사유",
     "done": "회원을 정지했습니다."
   },
-  "reasonHint": "관리자 화면에만 보이고 회원에게는 보이지 않습니다.",
   "session": {
     "title": "로그인 기기",
     "empty": "로그인한 기기가 없습니다.",
