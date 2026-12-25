@@ -57,3 +57,17 @@ export function useChangeNoticeVisibility() {
     onSettled: useRefreshNotices(),
   });
 }
+
+/** 삭제. 지운 글의 상세는 다시 받지 않고 캐시에서 지운다 */
+export function useDeleteNotice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: noticeApi.remove,
+    onSuccess: (_data, noticeId) => {
+      queryClient.removeQueries({ queryKey: [...NOTICES_KEY, 'detail', String(noticeId)] });
+      return queryClient.invalidateQueries({ queryKey: [...NOTICES_KEY, 'list'] });
+    },
+    // 다른 관리자가 먼저 지웠을 수 있다
+    onError: () => queryClient.invalidateQueries({ queryKey: NOTICES_KEY }),
+  });
+}

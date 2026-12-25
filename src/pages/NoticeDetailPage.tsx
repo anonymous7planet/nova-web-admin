@@ -1,9 +1,10 @@
 /**
- * 공지사항 상세 화면 (`/notices/:noticeId`, 매니저 이상). 수정과 숨김·공개는 관리자 이상만 할 수 있다.
+ * 공지사항 상세 화면 (`/notices/:noticeId`, 매니저 이상). 수정, 숨김·공개, 삭제는 관리자 이상만 할 수 있다.
  */
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import {
+  DeleteButton,
   NoticeDetailCards,
   NoticeStatusBadge,
   useNotice,
@@ -18,15 +19,18 @@ import { SkeletonArea, SkeletonText } from '@/shared/ui/Skeleton';
 export default function NoticeDetailPage() {
   const { t } = useTranslation('notice');
   const { noticeId = '' } = useParams();
+  const navigate = useNavigate();
   const canEdit = usePermission('notice:edit');
   const { data, error, refetch } = useNotice(noticeId);
   // 목록에서 넘어왔으면 그때의 검색 조건으로 돌아간다
   const state = (useLocation().state ?? {}) as { listSearch?: string };
 
+  const listPath = { pathname: '/notices', search: state.listSearch ?? '' };
+
   return (
     <div className="flex max-w-6xl flex-col gap-4">
       <Link
-        to={{ pathname: '/notices', search: state.listSearch ?? '' }}
+        to={listPath}
         className={buttonVariants({
           variant: 'outline',
           size: 'sm',
@@ -44,6 +48,10 @@ export default function NoticeDetailPage() {
             </div>
             {canEdit && (
               <div className="flex gap-2">
+                <DeleteButton
+                  notice={data}
+                  onDeleted={() => void navigate(listPath, { replace: true })}
+                />
                 <VisibilityButton notice={data} />
                 <Link
                   to={`/notices/${data.noticeId}/edit`}
