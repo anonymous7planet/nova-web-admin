@@ -30,6 +30,7 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', group: 'statistics', labelKey: 'nav.home', end: true },
   { to: '/matching-statistics', group: 'statistics', labelKey: 'nav.matchingStatistics' },
+  { to: '/survey-statistics', group: 'statistics', labelKey: 'nav.surveyStatistics' },
   { to: '/members', group: 'members', labelKey: 'nav.members', permission: 'member:view' },
   { to: '/reports', group: 'members', labelKey: 'nav.reports', permission: 'report:view' },
   { to: '/sanctions', group: 'members', labelKey: 'nav.sanctions', permission: 'sanction:view' },
@@ -38,6 +39,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     group: 'members',
     labelKey: 'nav.signupLimit',
     permission: 'signupLimit:view',
+  },
+  {
+    to: '/matching-weights',
+    group: 'members',
+    labelKey: 'nav.matchingWeight',
+    permission: 'matchingWeight:view',
   },
   { to: '/inquiries', group: 'support', labelKey: 'nav.inquiries', permission: 'inquiry:view' },
   {

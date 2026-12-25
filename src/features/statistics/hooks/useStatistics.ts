@@ -38,3 +38,12 @@ export function useDailyMatching(days: StatisticsDays) {
     meta: { skipGlobalErrorHandler: true },
   });
 }
+
+export function useMatchingWeightResults(days: StatisticsDays) {
+  return useQuery({
+    queryKey: ['statistics', 'matching-weights', days],
+    queryFn: () => statisticsApi.matchingWeights(days),
+    placeholderData: keepPreviousData,
+    meta: { skipGlobalErrorHandler: true },
+  });
+}

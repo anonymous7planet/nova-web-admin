@@ -52,13 +52,17 @@ describe('역할별 메뉴 권한', () => {
     ['ROLE_MANAGER', true],
     ['ROLE_ANALYST', false],
   ])(
-    '%s 의 회원 관리·가입 인원 제한·신고·제재·문의·비회원 문의·FAQ·공지사항·팝업·배너·맞선 설문·공통 코드 메뉴 표시: %s',
+    '%s 의 회원 관리·가입 인원 제한·신고·제재·문의·비회원 문의·FAQ·공지사항·팝업·배너·맞선 설문·소개 점수 비율·공통 코드 메뉴 표시: %s',
     async (role, visible) => {
       signedInAs(role);
       renderApp('/');
       expect(await screen.findByRole('link', { name: '설정' })).toBeInTheDocument();
       // 통계는 모든 관리자가 본다
       expect(screen.getByRole('link', { name: '매칭 통계' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: '설문 통계' })).toBeInTheDocument();
+      expect(screen.queryAllByRole('link', { name: '소개 점수 비율' })).toHaveLength(
+        visible ? 1 : 0,
+      );
       expect(screen.queryAllByRole('link', { name: '가입 인원 제한' })).toHaveLength(
         visible ? 1 : 0,
       );
@@ -214,6 +218,7 @@ describe('메뉴 묶음', () => {
       '신고 관리',
       '제재 관리',
       '가입 인원 제한',
+      '소개 점수 비율',
     ]);
     for (const name of ['통계', '고객센터', '콘텐츠', '시스템']) {
       expect(screen.getByRole('list', { name })).toBeInTheDocument();

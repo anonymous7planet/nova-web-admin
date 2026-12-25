@@ -9,6 +9,7 @@
  * | signups | GET /api/auth/v1/admin/statistics/signups |
  * | matching | GET /api/auth/v1/admin/statistics/matching |
  * | dailyMatching | GET /api/auth/v1/admin/statistics/matching/daily |
+ * | matchingWeights | GET /api/auth/v1/admin/statistics/matching/weights |
  */
 import { http } from '@/shared/api/http';
 import type { StatisticsDays } from '../model/chart';
@@ -16,6 +17,7 @@ import type {
   DailyMatchingResponse,
   DailySignupResponse,
   MatchingSummaryResponse,
+  MatchingWeightResult,
   MembersResponse,
 } from '../model/types';
 
@@ -31,4 +33,7 @@ export const statisticsApi = {
   /** 오래된 날부터 오늘까지. 기록이 없는 날은 0 */
   dailyMatching: (days: StatisticsDays) =>
     http.get<DailyMatchingResponse[]>(`${STATISTICS}/matching/daily`, { params: { days } }),
+  /** 최근 비율부터. 기간 안에 쓰지 않은 비율은 나오지 않는다 */
+  matchingWeights: (days: StatisticsDays) =>
+    http.get<MatchingWeightResult[]>(`${STATISTICS}/matching/weights`, { params: { days } }),
 };

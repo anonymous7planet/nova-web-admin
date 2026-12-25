@@ -57,3 +57,24 @@ export interface SurveyQuestion extends SaveRequest, MatchingRequest {
   /** 답변한 회원이 있는지. 있으면 수정할 수 없다 */
   answered: boolean;
 }
+
+/** `SurveyStatisticsDto.QuestionResponse`: 문항 하나의 답변 분포. 누가 골랐는지는 알 수 없다 */
+export interface SurveyQuestionStatistics {
+  questionId: number;
+  category: SurveyCategory;
+  categoryName: string;
+  question: string;
+  visible: boolean;
+  /** 답변한 회원 수 */
+  answers: number;
+  /** 답변한 회원이 5명보다 적어 보기별 수를 가렸는지. 가렸으면 count 와 rate 가 null */
+  hidden: boolean;
+  choices: {
+    /** 1부터 */
+    choiceNo: number;
+    text: string;
+    count: number | null;
+    /** 퍼센트 (40.0) */
+    rate: number | null;
+  }[];
+}
