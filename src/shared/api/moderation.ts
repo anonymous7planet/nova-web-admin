@@ -26,7 +26,7 @@ export interface SanctionResponse {
   reportId: number;
   violationCode: ViolationCode;
   points: number;
-  /** 이 제재까지 더한 최근 1년 점수 */
+  /** 이 제재까지 더한 최근 2년 점수 */
   totalPoints: number;
   type: SanctionType;
   startedAt: string;

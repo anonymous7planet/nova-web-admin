@@ -55,7 +55,7 @@
   },
   "count": "{{value}}회",
   "point": "{{value}}점",
-  "yearPoints": "최근 1년 {{value}}점",
+  "yearPoints": "최근 2년 {{value}}점",
   "reasonWithPoints": "{{reason}} ({{points}}점)",
   "countHint": "누적 신고에는 기각된 신고도 포함됩니다. 제재는 확정된 신고의 점수로만 정해집니다.",
   "memberDetail": "회원 상세",
