@@ -6,14 +6,14 @@
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/features/auth';
 import {
-  DEFAULT_SIGNUP_DAYS,
+  DEFAULT_STATISTICS_DAYS,
   MemberStatistics,
   SignupTrend,
-  toSignupDays,
+  toStatisticsDays,
 } from '@/features/statistics';
 import { useListParams } from '@/shared/hooks/useListParams';
 
-const QUERY_DEFAULTS: { days: number } = { days: DEFAULT_SIGNUP_DAYS };
+const QUERY_DEFAULTS: { days: number } = { days: DEFAULT_STATISTICS_DAYS };
 
 export default function HomePage() {
   const { t } = useTranslation();
@@ -24,7 +24,7 @@ export default function HomePage() {
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">{t('home.welcome', { name: user?.name ?? '' })}</h1>
       <MemberStatistics />
-      <SignupTrend days={toSignupDays(params.days)} onDaysChange={(days) => set({ days })} />
+      <SignupTrend days={toStatisticsDays(params.days)} onDaysChange={(days) => set({ days })} />
     </div>
   );
 }
