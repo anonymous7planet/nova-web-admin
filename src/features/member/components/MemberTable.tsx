@@ -51,7 +51,7 @@ function columnsOf(
     {
       key: 'status',
       header: t('field.status'),
-      cell: ({ status }) => <MemberStatusBadge status={status} />,
+      cell: ({ status, approval }) => <MemberStatusBadge status={status} approval={approval} />,
     },
     {
       key: 'serviceMode',

@@ -1,5 +1,5 @@
 /**
- * 사유를 꼭 적어야 하는 작업의 폼 (팝업 안에서 쓴다. 회원 정지, 강제 로그아웃, 제재 취소)
+ * 사유를 꼭 적어야 하는 작업의 폼 (팝업 안에서 쓴다. 회원 정지, 가입 반려, 강제 로그아웃, 제재 취소)
  *
  * `onSubmit` 이 실패하면 서버 문구를 보여 주고 입력값을 남긴다. 성공 처리는 `onSubmit` 이 한다.
  *
@@ -33,6 +33,8 @@ export interface ReasonFormProps {
   description: string;
   /** 사유 입력칸 이름 */
   label: string;
+  /** 입력칸 아래 안내. 없으면 "회원에게는 보이지 않는다"는 안내 */
+  hint?: string;
   submitText: string;
   onSubmit: (reason: string) => Promise<void>;
   onCancel: () => void;
@@ -41,6 +43,7 @@ export interface ReasonFormProps {
 export function ReasonForm({
   description,
   label,
+  hint,
   submitText,
   onSubmit,
   onCancel,
@@ -72,7 +75,7 @@ export function ReasonForm({
           invalid={!!errors.reason}
           {...register('reason')}
         />
-        <p className="text-sm text-muted-foreground">{tc('reasonHint')}</p>
+        <p className="text-sm text-muted-foreground">{hint ?? tc('reasonHint')}</p>
       </FormField>
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={onCancel}>

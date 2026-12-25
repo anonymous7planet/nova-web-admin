@@ -1,9 +1,10 @@
 /**
- * 회원 상세 화면 (`/members/:userUuid`, 매니저 이상). 강제 로그아웃은 매니저도, 정지·해제는 관리자 이상만 할 수 있다.
+ * 회원 상세 화면 (`/members/:userUuid`, 매니저 이상). 가입 승인·반려와 강제 로그아웃은 매니저도, 정지·해제는 관리자 이상만 할 수 있다.
  */
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router';
 import {
+  ApprovalActions,
   MemberDetailCards,
   MemberStatusBadge,
   SessionCard,
@@ -39,13 +40,14 @@ export default function MemberDetailPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold break-all">{data.summary.nickname}</h1>
-              <MemberStatusBadge status={data.summary.status} />
+              <MemberStatusBadge status={data.summary.status} approval={data.summary.approval} />
               {data.summary.serviceMode && (
                 <span className="text-sm text-muted-foreground">
                   {t(`serviceMode.${data.summary.serviceMode}`)}
                 </span>
               )}
             </div>
+            <ApprovalActions member={data.summary} />
             <SuspensionActions member={data.summary} />
           </div>
           <MemberDetailCards member={data} />

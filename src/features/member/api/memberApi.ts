@@ -1,5 +1,5 @@
 /**
- * 회원 관리 API (nova-api auth 서비스 `AdminMemberController`, `AdminSessionController`)
+ * 회원 관리 API (nova-api auth 서비스 `AdminMemberController`, `AdminSignupApprovalController`, `AdminSessionController`)
  *
  * | 함수 | API |
  * |---|---|
@@ -8,6 +8,8 @@
  * | get | GET /api/auth/v1/admin/members/{userUuid} |
  * | suspend | POST /api/auth/v1/admin/members/{userUuid}/suspend |
  * | resume | POST /api/auth/v1/admin/members/{userUuid}/resume |
+ * | approve | POST /api/auth/v1/admin/members/{userUuid}/approve |
+ * | reject | POST /api/auth/v1/admin/members/{userUuid}/reject |
  * | sessions | GET /api/auth/v1/admin/users/{userUuid}/sessions |
  * | logout | POST /api/auth/v1/admin/users/{userUuid}/sessions/logout (모든 기기) |
  * | logout | POST /api/auth/v1/admin/users/{userUuid}/sessions/{deviceId}/logout (한 기기) |
@@ -39,6 +41,11 @@ export const memberApi = {
   suspend: ({ userUuid, reason }: { userUuid: string; reason: string }) =>
     http.post<void>(`${ofMember(userUuid)}/suspend`, { reason }),
   resume: (userUuid: string) => http.post<void>(`${ofMember(userUuid)}/resume`),
+  /** 가입 승인. 반려한 회원도 승인할 수 있고, 승인하면 모든 기기에서 로그아웃된다 */
+  approve: (userUuid: string) => http.post<void>(`${ofMember(userUuid)}/approve`),
+  /** 가입 반려. 사유가 회원에게 그대로 보인다 */
+  reject: ({ userUuid, reason }: { userUuid: string; reason: string }) =>
+    http.post<void>(`${ofMember(userUuid)}/reject`, { reason }),
   sessions: (userUuid: string) => http.get<MemberSession[]>(sessionsOf(userUuid)),
   logout: ({ userUuid, deviceId, reason }: ForceLogoutRequest) => {
     const device = deviceId === undefined ? '' : `/${encodeURIComponent(deviceId)}`;

@@ -25,6 +25,7 @@ const SYSTEM_ONLY: readonly AdminRoleCode[] = [AdminRoleCode.SYSTEM_ADMIN];
 
 const PERMISSIONS = {
   'member:view': MANAGER_UP,
+  'member:approve': MANAGER_UP,
   'member:logout': MANAGER_UP,
   'member:suspend': ADMIN_UP,
   'report:view': MANAGER_UP,

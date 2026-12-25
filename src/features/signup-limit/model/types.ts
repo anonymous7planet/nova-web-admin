@@ -18,3 +18,9 @@ export interface LimitResponse extends UpdateRequest {
   /** 오늘(한국 시간 0시부터) 가입한 회원 수. 탈퇴한 사람도 포함 */
   todayCount: number;
 }
+
+/** 가입 승인제 설정 (`SignupApprovalDto.SettingResponse`, `SettingRequest`) */
+export interface SignupApprovalSetting {
+  /** false 면 가입하면 바로 정상 회원이 된다 */
+  required: boolean;
+}

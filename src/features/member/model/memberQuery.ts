@@ -5,7 +5,7 @@
  * 따로 찾는다 (`memberApi.search`).
  */
 import { DATE_FORMAT, isValidDate } from '@/shared/utils/date';
-import { GENDERS, MEMBER_STATUSES, SERVICE_MODES } from './types';
+import { GENDERS, MEMBER_STATUSES, SERVICE_MODES, SIGNUP_APPROVALS } from './types';
 
 /** 한 페이지의 회원 수 */
 export const MEMBER_PAGE_SIZE = 20;
@@ -17,6 +17,7 @@ export interface MemberQuery {
   status: string;
   gender: string;
   serviceMode: string;
+  approval: string;
   /** `YYYY-MM-DD`, 그날 포함 */
   joinedFrom: string;
   joinedTo: string;
@@ -30,6 +31,7 @@ export const MEMBER_QUERY_DEFAULTS: MemberQuery = {
   status: '',
   gender: '',
   serviceMode: '',
+  approval: '',
   joinedFrom: '',
   joinedTo: '',
   page: 0,
@@ -45,6 +47,7 @@ export function sanitizeMemberQuery(query: MemberQuery): MemberQuery {
     status: oneOf(MEMBER_STATUSES, query.status),
     gender: oneOf(GENDERS, query.gender),
     serviceMode: oneOf(SERVICE_MODES, query.serviceMode),
+    approval: oneOf(SIGNUP_APPROVALS, query.approval),
     joinedFrom: dateOnly(query.joinedFrom),
     joinedTo: dateOnly(query.joinedTo),
     page: query.page,

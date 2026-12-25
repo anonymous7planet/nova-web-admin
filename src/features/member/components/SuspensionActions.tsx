@@ -1,5 +1,5 @@
 /**
- * 회원 정지·정지 해제 버튼 (관리자 이상). 탈퇴한 회원에게는 보이지 않는다.
+ * 회원 정지·정지 해제 버튼 (관리자 이상). 탈퇴했거나 가입 승인 전인 회원에게는 보이지 않는다.
  *
  * @example <SuspensionActions member={data.summary} />
  */
@@ -22,7 +22,7 @@ export function SuspensionActions({ member }: { member: MemberSummary }) {
   const [open, setOpen] = useState(false);
   const { userUuid, nickname, status } = member;
 
-  if (!canSuspend || status === 'WITHDRAWN') return null;
+  if (!canSuspend || status === 'WITHDRAWN' || status === 'PENDING') return null;
 
   const handleResume = async () => {
     const confirmed = await dialog.confirm({

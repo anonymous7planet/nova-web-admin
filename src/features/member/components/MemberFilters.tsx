@@ -10,7 +10,7 @@ import { FormField } from '@/shared/ui/FormField';
 import { Input } from '@/shared/ui/Input';
 import { Select } from '@/shared/ui/Select';
 import { NICKNAME_MAX, type MemberQuery } from '../model/memberQuery';
-import { GENDERS, MEMBER_STATUSES, SERVICE_MODES } from '../model/types';
+import { GENDERS, MEMBER_STATUSES, SERVICE_MODES, SIGNUP_APPROVALS } from '../model/types';
 
 type Filters = Omit<MemberQuery, 'page'>;
 
@@ -35,6 +35,7 @@ export function MemberFilters({ query, onSubmit, onReset }: MemberFiltersProps) 
       status: value('status'),
       gender: value('gender'),
       serviceMode: value('serviceMode'),
+      approval: value('approval'),
       joinedFrom: value('joinedFrom'),
       joinedTo: value('joinedTo'),
     };
@@ -47,7 +48,7 @@ export function MemberFilters({ query, onSubmit, onReset }: MemberFiltersProps) 
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+      className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7"
     >
       <FormField label={t('field.nickname')} htmlFor="nickname">
         <Input
@@ -65,6 +66,15 @@ export function MemberFilters({ query, onSubmit, onReset }: MemberFiltersProps) 
           placeholder={t('all')}
           options={MEMBER_STATUSES.map((value) => ({ value, label: t(`status.${value}`) }))}
           defaultValue={query.status}
+        />
+      </FormField>
+      <FormField label={t('field.approval')} htmlFor="approval">
+        <Select
+          id="approval"
+          name="approval"
+          placeholder={t('all')}
+          options={SIGNUP_APPROVALS.map((value) => ({ value, label: t(`approval.${value}`) }))}
+          defaultValue={query.approval}
         />
       </FormField>
       <FormField label={t('field.serviceMode')} htmlFor="serviceMode">
@@ -109,7 +119,7 @@ export function MemberFilters({ query, onSubmit, onReset }: MemberFiltersProps) 
           defaultValue={query.joinedTo}
         />
       </FormField>
-      <div className="flex justify-end gap-2 sm:col-span-full">
+      <div className="flex justify-end gap-2 self-end lg:col-span-2 xl:col-span-1 2xl:col-span-full">
         <Button variant="outline" onClick={onReset}>
           {t('filter.reset')}
         </Button>

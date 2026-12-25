@@ -17,13 +17,15 @@
     "lastLoginAt": "마지막 로그인",
     "reportCount": "신고",
     "joinedFrom": "가입일 시작",
-    "joinedTo": "가입일 끝"
+    "joinedTo": "가입일 끝",
+    "approval": "가입 승인"
   },
   "status": {
     "PENDING": "가입 대기",
     "NORMAL": "정상",
     "SUSPENDED": "정지",
-    "WITHDRAWN": "탈퇴"
+    "WITHDRAWN": "탈퇴",
+    "REJECTED": "가입 반려"
   },
   "serviceMode": {
     "NONE": "미승인",
@@ -90,7 +92,10 @@
     "photoFailed": "사진을 불러오지 못했습니다.",
     "cm": "{{value}}cm",
     "perDay": "하루 {{value}}개비",
-    "bottle": "{{value}}병"
+    "bottle": "{{value}}병",
+    "rejection": "가입 반려 정보",
+    "rejectedAt": "반려 일시",
+    "rejectedReason": "반려 사유 (회원에게 보임)"
   },
   "loginProvider": {
     "LOCAL": "이메일",
@@ -121,5 +126,24 @@
     "title": "정지를 해제할까요?",
     "message": "{{nickname}}님이 쓰던 비밀번호로 다시 로그인할 수 있습니다. 적어 둔 정지 사유는 사라집니다.",
     "done": "정지를 해제했습니다."
+  },
+  "approval": {
+    "WAITING": "승인 대기",
+    "REJECTED": "반려",
+    "APPROVED": "승인"
+  },
+  "approve": {
+    "action": "가입 승인",
+    "title": "가입을 승인할까요?",
+    "message": "{{nickname}}님이 정상 회원이 됩니다. 모든 기기에서 로그아웃되고, 다시 로그인하면 이용할 수 있습니다.",
+    "done": "가입을 승인했습니다."
+  },
+  "reject": {
+    "action": "가입 반려",
+    "again": "반려 사유 변경",
+    "description": "{{nickname}}님은 정보를 고친 뒤 다시 신청할 수 있습니다.",
+    "reason": "반려 사유",
+    "hint": "회원에게 그대로 보입니다. 무엇을 고치면 되는지 적어 주세요.",
+    "done": "가입을 반려했습니다."
   }
 }

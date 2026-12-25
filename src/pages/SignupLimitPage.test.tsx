@@ -10,6 +10,7 @@ import { renderWithProviders } from '@/test/render';
 import SignupLimitPage from './SignupLimitPage';
 
 const URL = API('/api/auth/v1/admin/signup-limit');
+const APPROVAL_URL = API('/api/auth/v1/admin/signup-approval');
 const LIMIT = {
   maxMale: 50,
   maxFemale: 41,
@@ -25,6 +26,7 @@ const LIMIT = {
 function mockApi(put?: () => Response) {
   const sent: unknown[] = [];
   server.use(
+    mock.get(APPROVAL_URL, () => HttpResponse.json(ok({ required: false }))),
     mock.get(URL, () => HttpResponse.json(ok(LIMIT))),
     mock.put(URL, async ({ request }) => {
       const { body } = (await request.json()) as { body: object };
@@ -159,5 +161,79 @@ describe('SignupLimitPage', () => {
     mockApi();
     await user.click(screen.getByRole('button', { name: '다시 시도' }));
     expect(await input('남성 정원')).toHaveValue('50');
+  });
+});
+
+describe('가입 승인제', () => {
+  /** 설정 API. 저장 요청 본문은 sent 에 쌓인다 */
+  function mockApproval(required: boolean, put?: () => Response) {
+    mockApi();
+    const sent: unknown[] = [];
+    server.use(
+      mock.get(APPROVAL_URL, () => HttpResponse.json(ok({ required }))),
+      mock.put(APPROVAL_URL, async ({ request }) => {
+        const { body } = (await request.json()) as { body: object };
+        sent.push(body);
+        return put?.() ?? HttpResponse.json(ok(body));
+      }),
+    );
+    return sent;
+  }
+  const approvalSwitch = () => screen.findByRole('switch', { name: /가입 승인제 사용/ });
+
+  beforeEach(() => signInAs('ROLE_ADMIN'));
+
+  it('켤 때는 회원 화면을 확인하라고 알리고, 확인한 뒤에만 켠다', async () => {
+    const sent = mockApproval(false);
+    const { user } = renderPage();
+    await user.click(await approvalSwitch());
+    const modal = within(screen.getByRole('dialog'));
+    expect(modal.getByText(/회원 화면에 승인 대기 안내가 있는지/)).toBeInTheDocument();
+    await user.click(modal.getByRole('button', { name: '취소' }));
+    expect(sent).toHaveLength(0);
+    expect(await approvalSwitch()).not.toBeChecked();
+
+    await user.click(await approvalSwitch());
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '켜기' }));
+    expect(await screen.findByText('가입 승인제를 켰습니다.')).toBeInTheDocument();
+    expect(sent).toEqual([{ required: true }]);
+    expect(await approvalSwitch()).toBeChecked();
+  });
+
+  it('끌 때는 기다리는 회원이 남는다고 알린다', async () => {
+    const sent = mockApproval(true);
+    const { user } = renderPage();
+    await user.click(await approvalSwitch());
+    const modal = within(screen.getByRole('dialog'));
+    expect(modal.getByText(/자동으로 승인되지 않으니/)).toBeInTheDocument();
+    await user.click(modal.getByRole('button', { name: '끄기' }));
+    await waitFor(() => expect(sent).toEqual([{ required: false }]));
+    await waitFor(async () => expect(await approvalSwitch()).not.toBeChecked());
+  });
+
+  it('저장하지 못하면 스위치가 서버 값 그대로 남는다', async () => {
+    mockApproval(false, () =>
+      HttpResponse.json(
+        fail({ code: 'COMMON-403-01', message: '승인제: 권한이 없습니다.', displayType: 'TOAST' }),
+        { status: 403 },
+      ),
+    );
+    const { user } = renderPage();
+    await user.click(await approvalSwitch());
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '켜기' }));
+    expect(await screen.findByText('승인제: 권한이 없습니다.')).toBeInTheDocument();
+    expect(await approvalSwitch()).not.toBeChecked();
+  });
+
+  it('매니저에게는 상태와 승인 대기 회원 링크만 보인다', async () => {
+    signInAs('ROLE_MANAGER');
+    mockApproval(true);
+    renderPage();
+    expect(await screen.findByText('켜짐')).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '승인 대기 회원 보기' })).toHaveAttribute(
+      'href',
+      '/members?approval=WAITING',
+    );
   });
 });
