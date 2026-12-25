@@ -1,4 +1,6 @@
+import koActivityLog from '@/shared/i18n/locales/ko/activityLog.json';
 import {
+  ACTIVITY_ACTIONS,
   ACTIVITY_QUERY_DEFAULTS,
   sanitizeActivityQuery,
   toFilterParams,
@@ -39,4 +41,9 @@ describe('활동 기록 조건', () => {
       action: 'LOGOUT',
     });
   });
+});
+
+it('검색할 수 있는 작업과 화면에 보일 이름이 서로 빠짐없이 맞는다', () => {
+  expect(Object.keys(koActivityLog.action).toSorted()).toEqual([...ACTIVITY_ACTIONS].toSorted());
+  expect(ACTIVITY_ACTIONS).toContain('GUEST_INQUIRY_ANSWER');
 });

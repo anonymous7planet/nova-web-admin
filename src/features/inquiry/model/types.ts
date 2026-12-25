@@ -52,11 +52,11 @@ export interface InquiryDetail {
   answeredBy: string | null;
 }
 
-/** 비회원 문의 종류: 서비스 이용, 가입, 제휴·광고, 기타 */
+/** `GuestInquiryCategoryCode`: 서비스 이용, 가입, 제휴·광고, 기타 */
 export const GUEST_INQUIRY_CATEGORIES = ['SERVICE', 'SIGNUP', 'PARTNERSHIP', 'OTHER'] as const;
 export type GuestInquiryCategory = (typeof GUEST_INQUIRY_CATEGORIES)[number];
 
-/** 광고 사이트에서 로그인 없이 보낸 문의. 목록의 한 줄 */
+/** `GuestInquiryDto.AdminSummary`: 광고 사이트에서 로그인 없이 보낸 문의. 목록의 한 줄 */
 export interface GuestInquiryListItem {
   inquiryId: number;
   /** 문의한 사람이 답변을 확인할 때 쓰는 접수 번호 */
@@ -72,7 +72,7 @@ export interface GuestInquiryListItem {
   overdue: boolean;
 }
 
-/** 비회원 문의 상세 */
+/** `GuestInquiryDto.AdminDetail` */
 export interface GuestInquiryDetail extends GuestInquiryListItem {
   email: string;
   content: string;
