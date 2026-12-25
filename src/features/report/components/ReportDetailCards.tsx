@@ -140,7 +140,9 @@ function SanctionCard({ sanction }: { sanction: NonNullable<ReportDetail['sancti
 export function ReportDetailCards({ report }: { report: ReportDetail }) {
   const { t } = useTranslation('report');
   const f = useFormatter();
-  const { summary, description, files, currentPoints, sanction } = report;
+  const { summary, description, files, currentPoints, sanction, evidencePurgedAt } = report;
+  // 보관 기간이 지나 지운 신고: 내용·증거 파일·대화 자리에 안내를 보여 준다
+  const purged = evidencePurgedAt && t('purged', { time: f.dateTime(evidencePurgedAt) });
 
   return (
     <>
@@ -149,12 +151,20 @@ export function ReportDetailCards({ report }: { report: ReportDetail }) {
           items={[
             [t('field.reasonCode'), t(`reason.${summary.reasonCode}`)],
             [t('field.reportedAt'), f.dateTime(summary.reportedAt)],
-            [t('field.description'), description || t('noDescription')],
+            [t('field.description'), purged || description || t('noDescription')],
           ]}
         />
       </Card>
-      <AttachmentCard title={t('files')} files={files} />
-      <ReportChat key={summary.reportId} report={report} />
+      {purged ? (
+        <Card as="section" title={t('filesAndChat')}>
+          <p className="text-sm">{purged}</p>
+        </Card>
+      ) : (
+        <>
+          <AttachmentCard title={t('files')} files={files} />
+          <ReportChat key={summary.reportId} report={report} />
+        </>
+      )}
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <MemberCard
           title={t('field.reported')}
