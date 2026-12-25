@@ -1,0 +1,46 @@
+/**
+ * 맞선 설문 문항 관리 API (nova-api auth 서비스 `AdminSurveyQuestionController`)
+ *
+ * 조회는 매니저 이상, 나머지는 관리자 이상. 삭제는 없다 (쓰지 않을 문항은 숨긴다).
+ *
+ * | 함수 | API |
+ * |---|---|
+ * | list | GET /api/auth/v1/admin/survey-questions |
+ * | get | GET /api/auth/v1/admin/survey-questions/{questionId} |
+ * | create | POST /api/auth/v1/admin/survey-questions |
+ * | update | PUT /api/auth/v1/admin/survey-questions/{questionId} |
+ * | changeOrder | PUT /api/auth/v1/admin/survey-questions/{questionId}/order |
+ * | changeMatching | PUT /api/auth/v1/admin/survey-questions/{questionId}/matching |
+ * | changeVisibility | PUT /api/auth/v1/admin/survey-questions/{questionId}/visibility |
+ */
+import { http } from '@/shared/api/http';
+import type { NovaPagingResponse } from '@/shared/api/types';
+import { toRequestParams, type SurveyQuestionQuery } from '../model/surveyQuestionQuery';
+import type { MatchingRequest, SaveRequest, SurveyQuestion } from '../model/types';
+
+const QUESTIONS = '/api/auth/v1/admin/survey-questions';
+const ofQuestion = (questionId: number | string) =>
+  `${QUESTIONS}/${encodeURIComponent(String(questionId))}`;
+
+export const surveyQuestionApi = {
+  /** 회원에게 묻는 순서대로. 숨긴 것도 나온다 */
+  list: (query: SurveyQuestionQuery) =>
+    http.get<NovaPagingResponse<SurveyQuestion>>(QUESTIONS, { params: toRequestParams(query) }),
+  get: (questionId: string) => http.get<SurveyQuestion>(ofQuestion(questionId)),
+  /** 숨긴 상태로 맨 뒤에 등록된다 */
+  create: (request: SaveRequest) => http.post<SurveyQuestion, SaveRequest>(QUESTIONS, request),
+  /** 답변한 회원이 있으면 409 */
+  update: ({ questionId, request }: { questionId: number; request: SaveRequest }) =>
+    http.put<SurveyQuestion, SaveRequest>(ofQuestion(questionId), request),
+  changeOrder: ({ questionId, sortOrder }: { questionId: number; sortOrder: number }) =>
+    http.put<SurveyQuestion, { sortOrder: number }>(`${ofQuestion(questionId)}/order`, {
+      sortOrder,
+    }),
+  /** 다음 소개부터 반영된다 */
+  changeMatching: ({ questionId, request }: { questionId: number; request: MatchingRequest }) =>
+    http.put<SurveyQuestion, MatchingRequest>(`${ofQuestion(questionId)}/matching`, request),
+  changeVisibility: ({ questionId, visible }: { questionId: number; visible: boolean }) =>
+    http.put<SurveyQuestion, { visible: boolean }>(`${ofQuestion(questionId)}/visibility`, {
+      visible,
+    }),
+};

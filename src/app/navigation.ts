@@ -49,6 +49,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/faqs', group: 'support', labelKey: 'nav.faqs', permission: 'faq:view' },
   { to: '/notices', group: 'contents', labelKey: 'nav.notices', permission: 'notice:view' },
   { to: '/displays', group: 'contents', labelKey: 'nav.displays', permission: 'display:view' },
+  {
+    to: '/survey-questions',
+    group: 'contents',
+    labelKey: 'nav.surveyQuestions',
+    permission: 'survey:view',
+  },
   { to: '/codes', group: 'system', labelKey: 'nav.commonCodes', permission: 'commonCode:view' },
   {
     to: '/admin-accounts',

@@ -1,0 +1,59 @@
+/** 맞선 설문 문항 타입 (nova-api auth 서비스 `SurveyQuestionDto` 와 1:1) */
+
+/** 결혼관, 연애, 돈, 가족과 자녀, 갈등과 대화, 생활 습관, 여가와 취미, 일과 목표, 성격과 마음, 살고 싶은 삶 */
+export const SURVEY_CATEGORIES = [
+  'MARRIAGE',
+  'DATING',
+  'MONEY',
+  'FAMILY',
+  'CONFLICT',
+  'LIFESTYLE',
+  'LEISURE',
+  'WORK',
+  'PERSONALITY',
+  'LIFE',
+] as const;
+export type SurveyCategory = (typeof SURVEY_CATEGORIES)[number];
+
+/** `SurveyCompareCode`. SAME: 같은 보기를 골라야 맞음, CLOSE: 가까운 보기일수록 맞음 */
+export const COMPARES = ['SAME', 'CLOSE'] as const;
+export type SurveyCompare = (typeof COMPARES)[number];
+
+/** 소개 점수에 반영하는 중요도. 클수록 크게 반영한다 */
+export const IMPORTANCES = [1, 2, 3] as const;
+
+/** `SurveyQuestionDto.Choice`: 보기. 일본어·중국어가 없으면 한국어로 보인다 */
+export interface Choice {
+  text: string;
+  textEn: string;
+  textJa: string | null;
+  textZh: string | null;
+}
+
+/** `SurveyQuestionDto.SaveRequest`: 등록·수정. 수정은 순서, 공개 여부, 매칭 설정만 빼고 통째로 바뀐다 */
+export interface SaveRequest {
+  category: SurveyCategory;
+  question: string;
+  questionEn: string;
+  questionJa: string | null;
+  questionZh: string | null;
+  /** 2~4개. 회원에게 보여 줄 순서대로 */
+  choices: Choice[];
+}
+
+/** `SurveyQuestionDto.MatchingRequest` */
+export interface MatchingRequest {
+  importance: number;
+  compare: SurveyCompare;
+}
+
+/** `SurveyQuestionDto.QuestionResponse`: 목록의 한 줄과 상세. 글자는 HTML 이 아니므로 글자로만 보여 준다 */
+export interface SurveyQuestion extends SaveRequest, MatchingRequest {
+  questionId: number;
+  categoryName: string;
+  /** 작은 수를 먼저 묻는다 */
+  sortOrder: number;
+  visible: boolean;
+  /** 답변한 회원이 있는지. 있으면 수정할 수 없다 */
+  answered: boolean;
+}

@@ -31,6 +31,7 @@ import koReport from './locales/ko/report.json';
 import koSanction from './locales/ko/sanction.json';
 import koSignupLimit from './locales/ko/signupLimit.json';
 import koStatistics from './locales/ko/statistics.json';
+import koSurveyQuestion from './locales/ko/surveyQuestion.json';
 import koTodo from './locales/ko/todo.json';
 import { toSupportedLanguage, type Language } from './languages';
 
@@ -51,6 +52,7 @@ export const resources = {
     sanction: koSanction,
     signupLimit: koSignupLimit,
     statistics: koStatistics,
+    surveyQuestion: koSurveyQuestion,
     todo: koTodo,
   },
 } as const;
@@ -80,6 +82,7 @@ void i18n.use(initReactI18next).init({
     'sanction',
     'signupLimit',
     'statistics',
+    'surveyQuestion',
     'todo',
   ],
   defaultNS: 'common',

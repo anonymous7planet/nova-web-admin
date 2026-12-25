@@ -15,6 +15,7 @@
     "signupLimit": "가입 인원 제한",
     "notices": "공지사항",
     "displays": "팝업·배너",
+    "surveyQuestions": "맞선 설문",
     "commonCodes": "공통 코드",
     "adminAccounts": "관리자 계정",
     "adminAccountLimit": "관리자 인원 제한",
@@ -139,6 +140,9 @@
     "display": "팝업·배너 {{displayId}}번",
     "displayCreate": "팝업·배너 등록",
     "displayEdit": "팝업·배너 {{displayId}}번 수정",
+    "surveyQuestion": "설문 문항 {{questionId}}번",
+    "surveyQuestionCreate": "설문 문항 등록",
+    "surveyQuestionEdit": "설문 문항 {{questionId}}번 수정",
     "error": "오류",
     "notFound": "없는 페이지"
   },

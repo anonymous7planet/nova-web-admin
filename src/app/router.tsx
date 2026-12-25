@@ -194,6 +194,36 @@ export const routes: RouteObject[] = [
                     ],
                   },
                   {
+                    element: <RequirePermission permission="survey:view" />,
+                    children: [
+                      {
+                        path: '/survey-questions',
+                        handle: titled('nav.surveyQuestions'),
+                        lazy: () => import('@/pages/SurveyQuestionListPage').then(toRoute),
+                      },
+                      {
+                        path: '/survey-questions/:questionId',
+                        handle: titled('pageTitle.surveyQuestion'),
+                        lazy: () => import('@/pages/SurveyQuestionDetailPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="survey:edit" />,
+                    children: [
+                      {
+                        path: '/survey-questions/new',
+                        handle: titled('pageTitle.surveyQuestionCreate'),
+                        lazy: () => import('@/pages/SurveyQuestionCreatePage').then(toRoute),
+                      },
+                      {
+                        path: '/survey-questions/:questionId/edit',
+                        handle: titled('pageTitle.surveyQuestionEdit'),
+                        lazy: () => import('@/pages/SurveyQuestionEditPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
                     element: <RequirePermission permission="display:view" />,
                     children: [
                       {

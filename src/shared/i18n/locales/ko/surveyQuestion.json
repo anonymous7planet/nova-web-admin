@@ -1,0 +1,112 @@
+{
+  "title": "맞선 설문",
+  "description": "맞선 회원에게 매일 묻는 질문입니다. 순서가 작은 것부터 묻고, 공개한 문항만 나갑니다.",
+  "readOnly": "조회만 할 수 있습니다. 등록·수정·숨김·공개는 관리자 이상만 할 수 있습니다.",
+  "list": "설문 문항 목록",
+  "total": "전체 {{value}}건",
+  "noResult": "조건에 맞는 문항이 없습니다.",
+  "all": "전체",
+  "backToList": "목록으로",
+  "backToDetail": "상세로",
+  "field": {
+    "questionId": "번호",
+    "category": "분류",
+    "visible": "공개 여부",
+    "question": "질문",
+    "choice": "보기 {{no}}",
+    "sortOrder": "순서",
+    "importance": "중요도",
+    "compare": "비교 방법",
+    "answered": "답변한 회원",
+    "actions": "관리"
+  },
+  "category": {
+    "MARRIAGE": "결혼관",
+    "DATING": "연애",
+    "MONEY": "돈",
+    "FAMILY": "가족과 자녀",
+    "CONFLICT": "갈등과 대화",
+    "LIFESTYLE": "생활 습관",
+    "LEISURE": "여가와 취미",
+    "WORK": "일과 목표",
+    "PERSONALITY": "성격과 마음",
+    "LIFE": "살고 싶은 삶"
+  },
+  "visible": {
+    "true": "공개",
+    "false": "숨김"
+  },
+  "answered": {
+    "true": "있음",
+    "false": "없음"
+  },
+  "importance": {
+    "1": "1 (낮음)",
+    "2": "2 (보통)",
+    "3": "3 (높음)"
+  },
+  "compare": {
+    "SAME": "같은 보기",
+    "CLOSE": "가까운 보기"
+  },
+  "filter": {
+    "submit": "검색",
+    "reset": "조건 지우기"
+  },
+  "action": {
+    "create": "등록",
+    "edit": "수정",
+    "show": "공개",
+    "hide": "숨기기",
+    "order": "순서 변경",
+    "matching": "매칭 설정 변경",
+    "of": "{{name}} {{action}}"
+  },
+  "detail": {
+    "settings": "기본 설정",
+    "texts": "언어별 내용",
+    "locked": "답변한 회원이 있어 수정할 수 없습니다. 내용을 바꾸려면 이 문항을 숨기고 새로 등록해 주세요. 순서, 매칭 설정, 공개 여부는 바꿀 수 있습니다.",
+    "hidden": "숨긴 문항이라 회원에게 묻지 않습니다. 내용을 확인한 뒤 공개해 주세요."
+  },
+  "form": {
+    "createTitle": "설문 문항 등록",
+    "editTitle": "설문 문항 수정",
+    "createHint": "숨긴 상태로 맨 뒤에 등록됩니다. 내용을 확인한 뒤 공개해 주세요.",
+    "editHint": "답변한 회원이 생기면 더는 수정할 수 없습니다.",
+    "fallbackHint": "일본어·중국어를 비우면 한국어로 보입니다.",
+    "choices": "보기",
+    "choicesHint": "2~4개를 회원에게 보여 줄 순서대로 입력해 주세요. 일본어·중국어를 비우면 한국어로 보입니다.",
+    "addChoice": "보기 추가",
+    "removeChoice": "보기 {{no}} 삭제",
+    "duplicated": "같은 보기가 있습니다.",
+    "selectCategory": "분류 선택",
+    "create": "등록",
+    "created": "숨긴 상태로 등록했습니다. 확인한 뒤 공개해 주세요.",
+    "updated": "수정했습니다."
+  },
+  "order": {
+    "hint": "0~999999, 작은 수를 먼저 묻습니다. 10과 20 사이로 옮기려면 15를 입력해 주세요.",
+    "tooLarge": "999999 이하로 입력해 주세요.",
+    "done": "순서를 바꿨습니다."
+  },
+  "matching": {
+    "importanceHint": "클수록 소개 점수에 크게 반영합니다.",
+    "SAME": "같은 보기를 골라야 맞음",
+    "CLOSE": "가까운 보기일수록 맞음",
+    "compareHint": "\"가까운 보기\"는 \"매우 아낀다, 아끼는 편, 쓰는 편\"처럼 보기에 순서가 있는 문항에만 써 주세요.",
+    "applyHint": "다음 소개부터 반영되고, 이미 나온 소개의 점수는 바뀌지 않습니다.",
+    "done": "매칭 설정을 바꿨습니다."
+  },
+  "confirm": {
+    "show": {
+      "title": "문항을 공개할까요?",
+      "message": "\"{{name}}\"을(를) 맞선 회원에게 묻기 시작합니다. 답변한 회원이 생기면 내용을 수정할 수 없습니다."
+    },
+    "hide": {
+      "title": "문항을 숨길까요?",
+      "message": "\"{{name}}\"을(를) 회원에게 더는 묻지 않습니다. 이미 받은 답변은 소개 점수에 계속 반영됩니다."
+    }
+  },
+  "shown": "공개했습니다.",
+  "hidden": "숨겼습니다."
+}
