@@ -10,9 +10,9 @@ import { usePermission } from '@/shared/auth/usePermission';
 import { Button } from '@/shared/ui/Button';
 import { dialog } from '@/shared/ui/dialog/dialogStore';
 import { Modal } from '@/shared/ui/Modal';
+import { ReasonForm } from '@/shared/ui/ReasonForm';
 import { useResumeMember, useSuspendMember } from '../hooks/useMembers';
 import type { MemberSummary } from '../model/types';
-import { ReasonForm } from './ReasonForm';
 
 export function SuspensionActions({ member }: { member: MemberSummary }) {
   const { t } = useTranslation('member');

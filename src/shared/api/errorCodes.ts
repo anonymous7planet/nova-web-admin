@@ -23,6 +23,8 @@ export const ErrorCode = {
   PASSWORD_CHANGE_REQUIRED: 'AUTH-403-05',
   /** 이미 쓰는 관리자 아이디 */
   DUPLICATE_LOGIN_ID: 'AUTH-409-07',
+  /** 같은 사건으로 묶을 수 없는 신고 번호 */
+  INVALID_SAME_INCIDENT: 'AUTH-400-19',
   /** 이미 있는 공통 코드 ID */
   DUPLICATE_CODE_ID: 'SYSTEM-409-01',
   /** 공통 코드의 상위 코드가 없거나 다른 그룹 */

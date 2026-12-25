@@ -83,14 +83,26 @@ function mockDetail(detail = memberDetail()) {
   return sent;
 }
 
-const suspended = () =>
+const suspended = (suspendedUntil: string | null = null) =>
   memberDetail({
+    suspendedUntil,
     summary: memberSummary({ status: 'SUSPENDED' }),
     suspendedReason: '욕설 신고 3회',
     suspendedAt: '2026-12-24T11:00:00',
   });
 
 beforeEach(() => signInAs('ROLE_ADMIN'));
+
+describe('정지 종료일', () => {
+  it.each([
+    ['2027-01-09T10:00:00', '2027-01-09 10:00'],
+    [null, /^기간 없음/],
+  ])('%s', async (suspendedUntil, text) => {
+    mockDetail(suspended(suspendedUntil));
+    renderAt('/members/uuid-1');
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+});
 
 describe('회원 목록', () => {
   it('회원을 보여 주고, 조건이 없으면 페이지 값만 보낸다', async () => {

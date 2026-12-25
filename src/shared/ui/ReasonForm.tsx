@@ -1,5 +1,5 @@
 /**
- * 사유를 꼭 적어야 하는 작업의 폼 (팝업 안에서 쓴다. 회원 정지, 강제 로그아웃)
+ * 사유를 꼭 적어야 하는 작업의 폼 (팝업 안에서 쓴다. 회원 정지, 강제 로그아웃, 제재 취소)
  *
  * `onSubmit` 이 실패하면 서버 문구를 보여 주고 입력값을 남긴다. 성공 처리는 `onSubmit` 이 한다.
  *
@@ -18,9 +18,9 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { handleApiError } from '@/shared/api/errorHandler';
 import { applyServerViolations } from '@/shared/api/formErrors';
-import { Button } from '@/shared/ui/Button';
-import { FormField } from '@/shared/ui/FormField';
-import { Textarea } from '@/shared/ui/Textarea';
+import { Button } from './Button';
+import { FormField } from './FormField';
+import { Textarea } from './Textarea';
 
 /** 사유 최대 길이 (서버와 같음) */
 const REASON_MAX = 200;
@@ -45,7 +45,6 @@ export function ReasonForm({
   onSubmit,
   onCancel,
 }: ReasonFormProps) {
-  const { t } = useTranslation('member');
   const { t: tc } = useTranslation();
   const {
     register,
@@ -73,7 +72,7 @@ export function ReasonForm({
           invalid={!!errors.reason}
           {...register('reason')}
         />
-        <p className="text-sm text-muted-foreground">{t('reasonHint')}</p>
+        <p className="text-sm text-muted-foreground">{tc('reasonHint')}</p>
       </FormField>
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={onCancel}>

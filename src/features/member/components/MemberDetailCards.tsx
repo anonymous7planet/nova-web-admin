@@ -48,6 +48,9 @@ export function MemberDetailCards({ member }: { member: MemberDetail }) {
         <Card as="section" title={t('detail.suspension')} className="lg:col-span-full">
           <InfoList>
             <InfoItem label={t('detail.suspendedAt')}>{f.dateTime(member.suspendedAt)}</InfoItem>
+            <InfoItem label={t('detail.suspendedUntil')}>
+              {f.dateTime(member.suspendedUntil) || t('detail.noEndDate')}
+            </InfoItem>
             <InfoItem label={t('detail.suspendedReason')}>
               {member.suspendedReason && (
                 <span className="whitespace-pre-line">{member.suspendedReason}</span>

@@ -6,6 +6,8 @@
   "nav": {
     "home": "홈",
     "members": "회원 관리",
+    "reports": "신고 관리",
+    "sanctions": "제재 관리",
     "signupLimit": "가입 인원 제한",
     "notices": "공지사항",
     "displays": "팝업·배너",
@@ -106,5 +108,6 @@
     "ja": "일본어",
     "zh": "중국어",
     "fallback": "한국어로 보임"
-  }
+  },
+  "reasonHint": "관리자 화면에만 보이고 회원에게는 보이지 않습니다."
 }

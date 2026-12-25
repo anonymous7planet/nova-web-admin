@@ -18,6 +18,8 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', labelKey: 'nav.home', end: true },
   { to: '/members', labelKey: 'nav.members', permission: 'member:view' },
+  { to: '/reports', labelKey: 'nav.reports', permission: 'report:view' },
+  { to: '/sanctions', labelKey: 'nav.sanctions', permission: 'sanction:view' },
   { to: '/signup-limit', labelKey: 'nav.signupLimit', permission: 'signupLimit:view' },
   { to: '/notices', labelKey: 'nav.notices', permission: 'notice:view' },
   { to: '/displays', labelKey: 'nav.displays', permission: 'display:view' },
