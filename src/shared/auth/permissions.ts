@@ -45,6 +45,8 @@ const PERMISSIONS = {
   'commonCode:edit': ADMIN_UP,
   'notice:view': MANAGER_UP,
   'notice:edit': ADMIN_UP,
+  'faq:view': MANAGER_UP,
+  'faq:edit': ADMIN_UP,
   'display:view': MANAGER_UP,
   'display:edit': ADMIN_UP,
 } satisfies Record<string, readonly AdminRoleCode[]>;

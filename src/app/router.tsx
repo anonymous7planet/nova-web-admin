@@ -154,6 +154,36 @@ export const routes: RouteObject[] = [
                     ],
                   },
                   {
+                    element: <RequirePermission permission="faq:view" />,
+                    children: [
+                      {
+                        path: '/faqs',
+                        handle: titled('nav.faqs'),
+                        lazy: () => import('@/pages/FaqListPage').then(toRoute),
+                      },
+                      {
+                        path: '/faqs/:faqId',
+                        handle: titled('pageTitle.faq'),
+                        lazy: () => import('@/pages/FaqDetailPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="faq:edit" />,
+                    children: [
+                      {
+                        path: '/faqs/new',
+                        handle: titled('pageTitle.faqCreate'),
+                        lazy: () => import('@/pages/FaqCreatePage').then(toRoute),
+                      },
+                      {
+                        path: '/faqs/:faqId/edit',
+                        handle: titled('pageTitle.faqEdit'),
+                        lazy: () => import('@/pages/FaqEditPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
                     element: <RequirePermission permission="display:view" />,
                     children: [
                       {

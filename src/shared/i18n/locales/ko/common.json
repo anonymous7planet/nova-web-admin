@@ -10,6 +10,7 @@
     "reports": "신고 관리",
     "sanctions": "제재 관리",
     "inquiries": "문의 관리",
+    "faqs": "FAQ",
     "signupLimit": "가입 인원 제한",
     "notices": "공지사항",
     "displays": "팝업·배너",
@@ -25,6 +26,7 @@
     "group": {
       "statistics": "통계",
       "members": "회원",
+      "support": "고객센터",
       "contents": "콘텐츠",
       "system": "시스템"
     }
@@ -127,6 +129,9 @@
     "notice": "공지사항 {{noticeId}}번",
     "noticeCreate": "공지사항 등록",
     "noticeEdit": "공지사항 {{noticeId}}번 수정",
+    "faq": "FAQ {{faqId}}번",
+    "faqCreate": "FAQ 등록",
+    "faqEdit": "FAQ {{faqId}}번 수정",
     "display": "팝업·배너 {{displayId}}번",
     "displayCreate": "팝업·배너 등록",
     "displayEdit": "팝업·배너 {{displayId}}번 수정",
