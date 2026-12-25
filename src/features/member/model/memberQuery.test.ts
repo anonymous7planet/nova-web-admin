@@ -10,6 +10,13 @@ describe('회원 목록 조건', () => {
       approval: 'WAITING',
       joinedFrom: '2026-12-01',
       joinedTo: '2026-12-31',
+      minAge: '0',
+      maxAge: '120',
+      city: '서울특별시',
+      reported: 'false',
+      lastLoginFrom: '2026-12-01',
+      lastLoginTo: '2026-12-31',
+      sort: 'LAST_LOGIN',
       page: 2,
     };
     expect(sanitizeMemberQuery(query)).toEqual(query);
@@ -25,6 +32,13 @@ describe('회원 목록 조건', () => {
         approval: 'PENDING',
         joinedFrom: '2026-02-30',
         joinedTo: 'abc',
+        minAge: '-1',
+        maxAge: '121',
+        city: '서울',
+        reported: 'yes',
+        lastLoginFrom: 'abc',
+        lastLoginTo: '2026-13-01',
+        sort: 'JOINED_DESC',
         page: 1,
       }),
     ).toEqual({ ...MEMBER_QUERY_DEFAULTS, nickname: '가'.repeat(20), page: 1 });

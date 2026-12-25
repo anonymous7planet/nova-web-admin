@@ -142,6 +142,48 @@ describe('회원 목록', () => {
     expect(screen.getByLabelText('닉네임')).toHaveValue('');
   });
 
+  it('나이·시/도·신고·마지막 로그인 조건과 정렬을 요청에 담는다', async () => {
+    const requests = mockList();
+    const { user } = renderAt('/members');
+    await screen.findByText('전체 1명');
+    await user.type(screen.getByLabelText('나이 시작'), '9');
+    await user.type(screen.getByLabelText('나이 끝'), '30');
+    await user.selectOptions(screen.getByLabelText('사는 시/도'), '서울특별시');
+    await user.selectOptions(screen.getByLabelText('신고받은 적'), '없음');
+    await user.type(screen.getByLabelText('마지막 로그인 시작'), '2026-12-01');
+    await user.type(screen.getByLabelText('마지막 로그인 끝'), '2026-12-31');
+    await user.selectOptions(screen.getByLabelText('정렬'), '신고 많은 순');
+    await user.click(screen.getByRole('button', { name: '검색' }));
+    await waitFor(() =>
+      expect(requests.at(-1)).toEqual({
+        minAge: '9',
+        maxAge: '30',
+        city: '서울특별시',
+        reported: 'false',
+        lastLoginFrom: '2026-12-01',
+        lastLoginTo: '2026-12-31',
+        sort: 'REPORT_COUNT',
+        page: '0',
+        size: '20',
+      }),
+    );
+  });
+
+  it.each([
+    ['121', '', '0~120 사이 숫자로 입력해 주세요.'],
+    ['', '1a', '0~120 사이 숫자로 입력해 주세요.'],
+    ['100', '30', '시작 나이가 끝 나이보다 많습니다.'],
+  ])('나이가 잘못되면 조회하지 않고 알린다 (%s~%s)', async (min, max, message) => {
+    const requests = mockList();
+    const { user } = renderAt('/members');
+    await screen.findByText('전체 1명');
+    if (min) await user.type(screen.getByLabelText('나이 시작'), min);
+    if (max) await user.type(screen.getByLabelText('나이 끝'), max);
+    await user.click(screen.getByRole('button', { name: '검색' }));
+    expect(screen.getByText(message)).toBeInTheDocument();
+    expect(requests).toHaveLength(1);
+  });
+
   it('가입일 시작이 끝보다 늦으면 조회하지 않고 알린다', async () => {
     const requests = mockList();
     const { user } = renderAt('/members?joinedFrom=2026-12-10&joinedTo=2026-12-20');

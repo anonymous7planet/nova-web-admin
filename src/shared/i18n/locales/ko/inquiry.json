@@ -1,0 +1,55 @@
+{
+  "title": "문의 관리",
+  "description": "답변하지 않은 문의가 오래 기다린 순서로 먼저 나옵니다.",
+  "list": "문의 목록",
+  "total": "전체 {{value}}건",
+  "noResult": "조건에 맞는 문의가 없습니다.",
+  "all": "전체",
+  "none": "-",
+  "backToList": "목록으로",
+  "detailTitle": "문의 {{id}}번",
+  "content": "문의 내용",
+  "files": "첨부 파일",
+  "memberDetail": "회원 상세",
+  "overdue": "24시간 초과",
+  "field": {
+    "inquiryId": "번호",
+    "status": "상태",
+    "category": "종류",
+    "title": "제목",
+    "content": "내용",
+    "member": "문의한 회원",
+    "nickname": "닉네임",
+    "memberStatus": "회원 상태",
+    "inquiredAt": "문의 일시",
+    "answeredAt": "답변 일시",
+    "answeredBy": "답변한 관리자",
+    "answer": "답변 내용",
+    "from": "문의일 시작",
+    "to": "문의일 끝"
+  },
+  "status": {
+    "RECEIVED": "답변 전",
+    "ANSWERED": "답변 완료"
+  },
+  "category": {
+    "ACCOUNT": "계정",
+    "MATCHING": "매칭·채팅",
+    "REPORT": "신고·제재",
+    "ERROR": "오류",
+    "OTHER": "기타"
+  },
+  "filter": {
+    "submit": "검색",
+    "reset": "조건 지우기",
+    "dateOrder": "시작일이 종료일보다 늦습니다."
+  },
+  "answer": {
+    "title": "답변",
+    "guide": "회원에게 그대로 보이고, 보내면 회원의 알림함으로 알립니다. 한 번만 보낼 수 있고 고칠 수 없습니다.",
+    "submit": "답변 보내기",
+    "confirmTitle": "답변을 보낼까요?",
+    "confirmMessage": "보낸 답변은 고치거나 지울 수 없습니다.",
+    "done": "답변을 보냈습니다."
+  }
+}

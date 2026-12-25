@@ -84,6 +84,21 @@ export const routes: RouteObject[] = [
                     ],
                   },
                   {
+                    element: <RequirePermission permission="inquiry:view" />,
+                    children: [
+                      {
+                        path: '/inquiries',
+                        handle: titled('nav.inquiries'),
+                        lazy: () => import('@/pages/InquiryListPage').then(toRoute),
+                      },
+                      {
+                        path: '/inquiries/:inquiryId',
+                        handle: titled('pageTitle.inquiry'),
+                        lazy: () => import('@/pages/InquiryDetailPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
                     element: <RequirePermission permission="adminAccount:manage" />,
                     children: [
                       {

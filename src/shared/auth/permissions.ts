@@ -35,6 +35,8 @@ const PERMISSIONS = {
   'sanction:view': MANAGER_UP,
   'sanction:cancel': ADMIN_UP,
   'sanction:permanent': SYSTEM_ONLY,
+  'inquiry:view': MANAGER_UP,
+  'inquiry:answer': MANAGER_UP,
   'activityLog:view': SYSTEM_ONLY,
   'adminAccount:manage': SYSTEM_ONLY,
   'signupLimit:view': MANAGER_UP,

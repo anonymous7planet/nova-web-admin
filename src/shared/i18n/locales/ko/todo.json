@@ -2,8 +2,24 @@
   "title": "할 일",
   "empty": "처리할 일이 없습니다.",
   "count": "{{value}}건",
-  "receivedReports": { "label": "신고 1차 검토", "hint": "매니저 이상" },
-  "reviewedReports": { "label": "신고 2차 확인", "hint": "관리자 이상" },
-  "waitingApprovals": { "label": "가입 승인", "hint": "매니저 이상" },
-  "permanentReviews": { "label": "영구 정지 결정", "hint": "최고관리자, 취소한 제재 제외" }
+  "receivedReports": {
+    "label": "신고 1차 검토",
+    "hint": "매니저 이상"
+  },
+  "reviewedReports": {
+    "label": "신고 2차 확인",
+    "hint": "관리자 이상"
+  },
+  "waitingApprovals": {
+    "label": "가입 승인",
+    "hint": "매니저 이상"
+  },
+  "permanentReviews": {
+    "label": "영구 정지 결정",
+    "hint": "최고관리자, 취소한 제재 제외"
+  },
+  "unansweredInquiries": {
+    "label": "미답변 문의",
+    "hint": "매니저 이상"
+  }
 }

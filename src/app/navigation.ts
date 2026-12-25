@@ -26,6 +26,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/members', group: 'members', labelKey: 'nav.members', permission: 'member:view' },
   { to: '/reports', group: 'members', labelKey: 'nav.reports', permission: 'report:view' },
   { to: '/sanctions', group: 'members', labelKey: 'nav.sanctions', permission: 'sanction:view' },
+  { to: '/inquiries', group: 'members', labelKey: 'nav.inquiries', permission: 'inquiry:view' },
   {
     to: '/signup-limit',
     group: 'members',

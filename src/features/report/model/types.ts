@@ -1,5 +1,6 @@
 /** 회원 신고 타입 (nova-api auth 서비스 `ReportDto` 와 1:1) */
 import type { SanctionResponse, ViolationCode } from '@/shared/api/moderation';
+import type { Attachment } from '@/shared/hooks/useAttachment';
 
 /** `ReportStatusCode`: 접수, 확정 대기(1차 검토 끝), 확정, 기각 */
 export const REPORT_STATUSES = ['RECEIVED', 'REVIEWED', 'ACCEPTED', 'REJECTED'] as const;
@@ -30,18 +31,6 @@ export interface ReportSummary {
   handledAt: string | null;
 }
 
-/** `ReportDto.FileResponse`: 증거 파일 */
-export interface ReportFile {
-  fileId: number;
-  fileName: string;
-  /** 화면에 이미지로 보여 줄 수 있는지. false 면 내려받기만 한다 */
-  image: boolean;
-  /** 바이트 */
-  size: number;
-  /** 로그인 토큰을 보내야 받을 수 있다 */
-  url: string;
-}
-
 /** `ReportDto.ChatMessage`: 신고할 때 함께 저장한 대화. 글과 사진 중 하나만 있다 */
 export interface ReportChatMessage {
   messageId: number;
@@ -57,7 +46,7 @@ export interface ReportChatMessage {
 export interface ReportDetail {
   summary: ReportSummary;
   description: string | null;
-  files: ReportFile[];
+  files: Attachment[];
   /** 함께 저장한 최근 대화 수 (최대 50). 대화한 적이 없으면 0 */
   chatMessageCount: number;
   /** 1차 검토 (검토 전이면 null) */

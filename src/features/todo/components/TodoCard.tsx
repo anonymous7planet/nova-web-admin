@@ -19,6 +19,7 @@ const TODOS = [
   { key: 'reviewedReports', to: '/reports?status=REVIEWED' },
   { key: 'waitingApprovals', to: '/members?approval=WAITING' },
   { key: 'permanentReviews', to: '/sanctions?type=PERMANENT_REVIEW' },
+  { key: 'unansweredInquiries', to: '/inquiries?status=RECEIVED' },
 ] as const;
 
 export function TodoCard() {
@@ -46,7 +47,7 @@ function TodoCounts() {
       {TODOS.every(({ key }) => data[key] === 0) ? (
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           {TODOS.map(({ key, to }) => (
             <li key={key}>
               <Link

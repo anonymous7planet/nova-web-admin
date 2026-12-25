@@ -62,14 +62,6 @@
   "sameMember": "이 회원이 받은 신고 모두 보기",
   "noDescription": "적은 내용이 없습니다.",
   "content": "신고 내용",
-  "file": {
-    "title": "증거 파일",
-    "none": "첨부한 파일이 없습니다.",
-    "download": "다운로드",
-    "downloadOf": "{{name}} 다운로드",
-    "enlarge": "{{name}} 크게 보기",
-    "failed": "이미지를 불러오지 못했습니다."
-  },
   "review": {
     "title": "1차 검토",
     "guide": "신고 내용과 증거를 확인한 뒤 판단해 주세요. 위반으로 보면 다른 관리자의 2차 확인을 기다립니다.",
@@ -117,5 +109,6 @@
     "showImage": "사진 보기",
     "showImageOf": "{{time}} 사진 보기",
     "imageName": "{{time}} 사진"
-  }
+  },
+  "files": "증거 파일"
 }

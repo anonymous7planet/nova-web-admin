@@ -1,15 +1,7 @@
 /** 신고 조회·검토 훅 (TanStack Query) */
-import {
-  keepPreviousData,
-  queryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
-import { downloadBlob } from '@/shared/utils/file';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { reportApi } from '../api/reportApi';
 import type { ReportQuery } from '../model/reportQuery';
-import type { ReportFile } from '../model/types';
 
 const REPORTS_KEY = ['reports'];
 
@@ -35,21 +27,7 @@ export function useReport(reportId: string) {
   });
 }
 
-/** 받을 때마다 활동 기록이 남으므로 화면에 있는 동안 한 번만 받고, 떠나면 바로 지운다 */
-const fileOptions = (url: string) =>
-  queryOptions({
-    queryKey: ['reportFile', url],
-    queryFn: () => reportApi.file(url),
-    staleTime: Infinity,
-    gcTime: 0,
-    meta: SHOW_ERROR_ON_PAGE,
-  });
-
-export function useReportImage(url: string) {
-  return useQuery(fileOptions(url));
-}
-
-/** 신고된 대화. 파일처럼 화면에 있는 동안 한 번만 받고, 떠나면 바로 지운다 */
+/** 신고된 대화. 받을 때마다 활동 기록이 남으므로 화면에 있는 동안 한 번만 받고, 떠나면 바로 지운다 */
 export function useReportMessages(reportId: number) {
   return useQuery({
     queryKey: ['reportMessages', reportId],
@@ -57,15 +35,6 @@ export function useReportMessages(reportId: number) {
     staleTime: Infinity,
     gcTime: 0,
     meta: SHOW_ERROR_ON_PAGE,
-  });
-}
-
-/** 증거 파일 내려받기. 화면에 보이는 이미지는 다시 받지 않는다. 실패하면 공통 오류 처리기가 알린다 */
-export function useDownloadReportFile() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ url, fileName }: ReportFile) =>
-      downloadBlob(await queryClient.fetchQuery(fileOptions(url)), fileName),
   });
 }
 
