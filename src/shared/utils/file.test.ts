@@ -1,4 +1,4 @@
-import { getFileExtension, getFileNameFromDisposition, isAllowedExtension } from './file';
+import { getFileExtension, getFileNameFromDisposition, isAllowedExtension, toCsv } from './file';
 
 describe('file 유틸', () => {
   it('getFileExtension', () => {
@@ -19,5 +19,17 @@ describe('file 유틸', () => {
     ).toBe('보고서.xlsx');
     expect(getFileNameFromDisposition('attachment; filename="report.csv"')).toBe('report.csv');
     expect(getFileNameFromDisposition(null)).toBeNull();
+  });
+});
+
+describe('toCsv', () => {
+  it('BOM 을 붙이고, 쉼표·따옴표·줄바꿈이 든 칸은 따옴표로 감싼다', () => {
+    expect(
+      toCsv([
+        ['날짜', '수'],
+        ['a,b', 1],
+        ['"c"\nd', 0],
+      ]),
+    ).toBe('\uFEFF날짜,수\r\n"a,b",1\r\n"""c""\nd",0\r\n');
   });
 });

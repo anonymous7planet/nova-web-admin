@@ -57,4 +57,9 @@ export const dialog = {
       .then(() => {}),
   /** 확인·취소 창. 확인이면 true */
   confirm: (options: DialogOptions) => useDialogStore.getState().open('confirm', options),
+  /** 열려 있는 창을 모두 취소로 닫는다 */
+  closeAll: () => {
+    const { queue, close } = useDialogStore.getState();
+    queue.forEach(({ id }) => close(id, false));
+  },
 };

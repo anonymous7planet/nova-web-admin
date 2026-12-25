@@ -109,7 +109,7 @@ describe('회원 목록', () => {
     const requests = mockList();
     renderAt('/members');
     const row = within((await screen.findByRole('link', { name: '별빛여행자' })).closest('tr')!);
-    for (const text of ['홍*동', '정상', '친구', '남성', '2회', '2026-12-24']) {
+    for (const text of ['홍*동', '정상', '소개팅', '남성', '2회', '2026-12-24']) {
       expect(row.getByText(text)).toBeInTheDocument();
     }
     expect(screen.getByText('전체 1명')).toBeInTheDocument();
@@ -534,5 +534,29 @@ describe('가입 승인·반려', () => {
     await user.selectOptions(screen.getByLabelText('가입 승인'), '반려');
     await user.click(screen.getByRole('button', { name: '검색' }));
     await waitFor(() => expect(requests).toEqual(['WAITING', 'REJECTED']));
+  });
+});
+
+describe('회원 기록 바로가기', () => {
+  it.each([
+    ['ROLE_SYSTEM', 1],
+    ['ROLE_ADMIN', 0],
+  ])('%s 의 활동 기록 링크 개수: %s', async (role, count) => {
+    signInAs(role);
+    mockDetail();
+    renderAt('/members/uuid-1');
+    const links = within(await screen.findByRole('navigation', { name: '이 회원의 기록' }));
+    expect(links.getByRole('link', { name: '받은 신고' })).toHaveAttribute(
+      'href',
+      '/reports?reportedUserUuid=uuid-1',
+    );
+    expect(links.getByRole('link', { name: '제재 이력' })).toHaveAttribute(
+      'href',
+      '/sanctions?userUuid=uuid-1',
+    );
+    const logs = links.queryAllByRole('link', { name: '관리자 활동 기록' });
+    expect(logs.map((link) => link.getAttribute('href'))).toEqual(
+      Array.from({ length: count }, () => '/activity-logs?target=uuid-1'),
+    );
   });
 });

@@ -41,11 +41,24 @@ export interface ReportFile {
   url: string;
 }
 
+/** `ReportDto.ChatMessage`: 신고할 때 함께 저장한 대화. 글과 사진 중 하나만 있다 */
+export interface ReportChatMessage {
+  messageId: number;
+  /** 신고당한 회원이 보냈는지. false 면 신고한 회원 */
+  fromReported: boolean;
+  content: string | null;
+  /** 로그인 토큰을 보내야 받을 수 있다 */
+  imageUrl: string | null;
+  sentAt: string;
+}
+
 /** `ReportDto.ReportDetail`. 글자는 HTML 이 아니므로 글자로만 보여 준다 */
 export interface ReportDetail {
   summary: ReportSummary;
   description: string | null;
   files: ReportFile[];
+  /** 함께 저장한 최근 대화 수 (최대 50). 대화한 적이 없으면 0 */
+  chatMessageCount: number;
   /** 1차 검토 (검토 전이면 null) */
   handledMemo: string | null;
   handledByLoginId: string | null;

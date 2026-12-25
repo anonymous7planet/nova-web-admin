@@ -109,5 +109,13 @@
     "link": "이 회원의 제재 보기",
     "cancelled": "{{type}} (취소됨)"
   },
-  "memoHint": "관리자 화면에만 보이고 활동 기록에 남습니다."
+  "memoHint": "관리자 화면에만 보이고 활동 기록에 남습니다.",
+  "chat": {
+    "title": "신고된 대화",
+    "description": "신고할 때 함께 저장한 두 회원의 최근 대화입니다. 대화와 사진은 볼 때마다 활동 기록에 남습니다.",
+    "show": "대화 보기 ({{value}}개)",
+    "showImage": "사진 보기",
+    "showImageOf": "{{time}} 사진 보기",
+    "imageName": "{{time}} 사진"
+  }
 }

@@ -16,11 +16,10 @@ import { handleApiError } from '@/shared/api/errorHandler';
 import { applyServerViolations } from '@/shared/api/formErrors';
 import { isNovaApiError } from '@/shared/api/NovaApiError';
 import { Button } from '@/shared/ui/Button';
-import { FormField } from '@/shared/ui/FormField';
-import { PasswordInput } from '@/shared/ui/PasswordInput';
 import { rules } from '@/shared/utils/validation';
 import { useChangePasswordAndLogin } from '../hooks/useAuth';
 import type { AdminLoginRequest } from '../model/types';
+import { NewPasswordFields } from './NewPasswordFields';
 
 const schemaOf = (currentPassword: string) =>
   z
@@ -95,36 +94,12 @@ export function NewPasswordForm({ credentials, onSuccess, onBack }: NewPasswordF
       <p className="text-sm text-muted-foreground">{t('newPassword.description')}</p>
       {/* 비밀번호 관리자가 어느 아이디의 비밀번호인지 알 수 있게 한다 */}
       <input type="text" autoComplete="username" value={credentials.loginId} readOnly hidden />
-      <FormField
-        label={t('newPassword.password')}
-        htmlFor="newPassword"
-        error={errors.newPassword?.message}
-        required
-      >
-        <PasswordInput
-          id="newPassword"
-          autoComplete="new-password"
-          aria-describedby="newPassword-hint"
-          invalid={!!errors.newPassword}
-          {...register('newPassword')}
-        />
-        <p id="newPassword-hint" className="text-sm text-muted-foreground">
-          {t('newPassword.hint')}
-        </p>
-      </FormField>
-      <FormField
-        label={t('newPassword.confirm')}
-        htmlFor="newPasswordConfirm"
-        error={errors.newPasswordConfirm?.message}
-        required
-      >
-        <PasswordInput
-          id="newPasswordConfirm"
-          autoComplete="new-password"
-          invalid={!!errors.newPasswordConfirm}
-          {...register('newPasswordConfirm')}
-        />
-      </FormField>
+      <NewPasswordFields
+        password={register('newPassword')}
+        confirm={register('newPasswordConfirm')}
+        passwordError={errors.newPassword?.message}
+        confirmError={errors.newPasswordConfirm?.message}
+      />
       {failure && (
         <p role="alert" className="rounded-md bg-danger/10 p-3 text-sm text-danger">
           {failure}

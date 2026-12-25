@@ -7,14 +7,15 @@
  * - 역할에 따라 막을 화면은 `RequirePermission` 으로 감싼다 (기준: docs/admin-permissions.md).
  * - 화면 코드는 `lazy` 로 나눠 받는다 (처음 접속이 빨라진다).
  *
- * 새 화면 추가: `src/pages/XxxPage.tsx` 만들기 → 아래 목록에 한 줄 → 메뉴에 보이려면 navigation.ts 에 한 줄
+ * 새 화면 추가: `src/pages/XxxPage.tsx` 만들기 → 아래 목록에 한 줄 (`handle` 은 브라우저 탭 제목) → 메뉴에 보이려면 navigation.ts 에 한 줄
  */
 import { createBrowserRouter, type RouteObject } from 'react-router';
-import { RequireAuth, RequirePermission } from '@/features/auth';
+import { IdleTimeout, RequireAuth, RequirePermission } from '@/features/auth';
 import { PageLoading } from '@/shared/ui/PageLoading';
 import { AdminLayout } from './AdminLayout';
 import { PlainLayout } from './PlainLayout';
 import { RootLayout } from './RootLayout';
+import type { PageHandle } from './usePageTitle';
 
 export const routes: RouteObject[] = [
   {
@@ -27,138 +28,173 @@ export const routes: RouteObject[] = [
         element: <RequireAuth />,
         children: [
           {
-            element: <AdminLayout />,
+            element: <IdleTimeout />,
             children: [
-              { index: true, lazy: () => import('@/pages/HomePage').then(toRoute) },
               {
-                path: '/matching-statistics',
-                lazy: () => import('@/pages/MatchingStatisticsPage').then(toRoute),
-              },
-              {
-                element: <RequirePermission permission="member:view" />,
+                element: <AdminLayout />,
                 children: [
                   {
-                    path: '/members',
-                    lazy: () => import('@/pages/MemberListPage').then(toRoute),
+                    index: true,
+                    handle: titled('nav.home'),
+                    lazy: () => import('@/pages/HomePage').then(toRoute),
                   },
                   {
-                    path: '/members/:userUuid',
-                    lazy: () => import('@/pages/MemberDetailPage').then(toRoute),
+                    path: '/matching-statistics',
+                    handle: titled('nav.matchingStatistics'),
+                    lazy: () => import('@/pages/MatchingStatisticsPage').then(toRoute),
+                  },
+                  {
+                    element: <RequirePermission permission="member:view" />,
+                    children: [
+                      {
+                        path: '/members',
+                        handle: titled('nav.members'),
+                        lazy: () => import('@/pages/MemberListPage').then(toRoute),
+                      },
+                      {
+                        path: '/members/:userUuid',
+                        handle: titled('pageTitle.member'),
+                        lazy: () => import('@/pages/MemberDetailPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="report:view" />,
+                    children: [
+                      {
+                        path: '/reports',
+                        handle: titled('nav.reports'),
+                        lazy: () => import('@/pages/ReportListPage').then(toRoute),
+                      },
+                      {
+                        path: '/reports/:reportId',
+                        handle: titled('pageTitle.report'),
+                        lazy: () => import('@/pages/ReportDetailPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="sanction:view" />,
+                    children: [
+                      {
+                        path: '/sanctions',
+                        handle: titled('nav.sanctions'),
+                        lazy: () => import('@/pages/SanctionListPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="adminAccount:manage" />,
+                    children: [
+                      {
+                        path: '/admin-accounts',
+                        handle: titled('nav.adminAccounts'),
+                        lazy: () => import('@/pages/AdminAccountPage').then(toRoute),
+                      },
+                      {
+                        path: '/admin-account-limit',
+                        handle: titled('nav.adminAccountLimit'),
+                        lazy: () => import('@/pages/AdminAccountLimitPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="activityLog:view" />,
+                    children: [
+                      {
+                        path: '/activity-logs',
+                        handle: titled('nav.activityLogs'),
+                        lazy: () => import('@/pages/ActivityLogPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="notice:view" />,
+                    children: [
+                      {
+                        path: '/notices',
+                        handle: titled('nav.notices'),
+                        lazy: () => import('@/pages/NoticeListPage').then(toRoute),
+                      },
+                      {
+                        path: '/notices/:noticeId',
+                        handle: titled('pageTitle.notice'),
+                        lazy: () => import('@/pages/NoticeDetailPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="notice:edit" />,
+                    children: [
+                      {
+                        path: '/notices/new',
+                        handle: titled('pageTitle.noticeCreate'),
+                        lazy: () => import('@/pages/NoticeCreatePage').then(toRoute),
+                      },
+                      {
+                        path: '/notices/:noticeId/edit',
+                        handle: titled('pageTitle.noticeEdit'),
+                        lazy: () => import('@/pages/NoticeEditPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="display:view" />,
+                    children: [
+                      {
+                        path: '/displays',
+                        handle: titled('nav.displays'),
+                        lazy: () => import('@/pages/DisplayListPage').then(toRoute),
+                      },
+                      {
+                        path: '/displays/:displayId',
+                        handle: titled('pageTitle.display'),
+                        lazy: () => import('@/pages/DisplayDetailPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="display:edit" />,
+                    children: [
+                      {
+                        path: '/displays/new',
+                        handle: titled('pageTitle.displayCreate'),
+                        lazy: () => import('@/pages/DisplayCreatePage').then(toRoute),
+                      },
+                      {
+                        path: '/displays/:displayId/edit',
+                        handle: titled('pageTitle.displayEdit'),
+                        lazy: () => import('@/pages/DisplayEditPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="commonCode:view" />,
+                    children: [
+                      {
+                        path: '/codes',
+                        handle: titled('nav.commonCodes'),
+                        lazy: () => import('@/pages/CommonCodePage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="signupLimit:view" />,
+                    children: [
+                      {
+                        path: '/signup-limit',
+                        handle: titled('nav.signupLimit'),
+                        lazy: () => import('@/pages/SignupLimitPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    path: '/settings',
+                    handle: titled('nav.settings'),
+                    lazy: () => import('@/pages/SettingsPage').then(toRoute),
                   },
                 ],
               },
-              {
-                element: <RequirePermission permission="report:view" />,
-                children: [
-                  {
-                    path: '/reports',
-                    lazy: () => import('@/pages/ReportListPage').then(toRoute),
-                  },
-                  {
-                    path: '/reports/:reportId',
-                    lazy: () => import('@/pages/ReportDetailPage').then(toRoute),
-                  },
-                ],
-              },
-              {
-                element: <RequirePermission permission="sanction:view" />,
-                children: [
-                  {
-                    path: '/sanctions',
-                    lazy: () => import('@/pages/SanctionListPage').then(toRoute),
-                  },
-                ],
-              },
-              {
-                element: <RequirePermission permission="adminAccount:manage" />,
-                children: [
-                  {
-                    path: '/admin-accounts',
-                    lazy: () => import('@/pages/AdminAccountPage').then(toRoute),
-                  },
-                  {
-                    path: '/admin-account-limit',
-                    lazy: () => import('@/pages/AdminAccountLimitPage').then(toRoute),
-                  },
-                ],
-              },
-              {
-                element: <RequirePermission permission="activityLog:view" />,
-                children: [
-                  {
-                    path: '/activity-logs',
-                    lazy: () => import('@/pages/ActivityLogPage').then(toRoute),
-                  },
-                ],
-              },
-              {
-                element: <RequirePermission permission="notice:view" />,
-                children: [
-                  {
-                    path: '/notices',
-                    lazy: () => import('@/pages/NoticeListPage').then(toRoute),
-                  },
-                  {
-                    path: '/notices/:noticeId',
-                    lazy: () => import('@/pages/NoticeDetailPage').then(toRoute),
-                  },
-                ],
-              },
-              {
-                element: <RequirePermission permission="notice:edit" />,
-                children: [
-                  {
-                    path: '/notices/new',
-                    lazy: () => import('@/pages/NoticeCreatePage').then(toRoute),
-                  },
-                  {
-                    path: '/notices/:noticeId/edit',
-                    lazy: () => import('@/pages/NoticeEditPage').then(toRoute),
-                  },
-                ],
-              },
-              {
-                element: <RequirePermission permission="display:view" />,
-                children: [
-                  {
-                    path: '/displays',
-                    lazy: () => import('@/pages/DisplayListPage').then(toRoute),
-                  },
-                  {
-                    path: '/displays/:displayId',
-                    lazy: () => import('@/pages/DisplayDetailPage').then(toRoute),
-                  },
-                ],
-              },
-              {
-                element: <RequirePermission permission="display:edit" />,
-                children: [
-                  {
-                    path: '/displays/new',
-                    lazy: () => import('@/pages/DisplayCreatePage').then(toRoute),
-                  },
-                  {
-                    path: '/displays/:displayId/edit',
-                    lazy: () => import('@/pages/DisplayEditPage').then(toRoute),
-                  },
-                ],
-              },
-              {
-                element: <RequirePermission permission="commonCode:view" />,
-                children: [
-                  { path: '/codes', lazy: () => import('@/pages/CommonCodePage').then(toRoute) },
-                ],
-              },
-              {
-                element: <RequirePermission permission="signupLimit:view" />,
-                children: [
-                  {
-                    path: '/signup-limit',
-                    lazy: () => import('@/pages/SignupLimitPage').then(toRoute),
-                  },
-                ],
-              },
-              { path: '/settings', lazy: () => import('@/pages/SettingsPage').then(toRoute) },
             ],
           },
         ],
@@ -167,14 +203,31 @@ export const routes: RouteObject[] = [
       {
         element: <PlainLayout />,
         children: [
-          { path: '/login', lazy: () => import('@/pages/LoginPage').then(toRoute) },
-          { path: '/error', lazy: () => import('@/pages/ErrorPage').then(toRoute) },
-          { path: '*', lazy: () => import('@/pages/NotFoundPage').then(toRoute) },
+          {
+            path: '/login',
+            handle: titled('pageTitle.login'),
+            lazy: () => import('@/pages/LoginPage').then(toRoute),
+          },
+          {
+            path: '/error',
+            handle: titled('pageTitle.error'),
+            lazy: () => import('@/pages/ErrorPage').then(toRoute),
+          },
+          {
+            path: '*',
+            handle: titled('pageTitle.notFound'),
+            lazy: () => import('@/pages/NotFoundPage').then(toRoute),
+          },
         ],
       },
     ],
   },
 ];
+
+/** 브라우저 탭 제목 (common.json 의 번역 키) */
+function titled(title: string): PageHandle {
+  return { title };
+}
 
 /** 페이지 파일의 default export 를 라우트의 Component 로 쓴다 */
 function toRoute(module: { default: React.ComponentType }) {

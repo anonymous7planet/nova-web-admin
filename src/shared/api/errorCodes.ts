@@ -18,6 +18,7 @@ export const ErrorCode = {
   /** 로그인 실패 (이메일 또는 비밀번호가 틀림). 가입 여부는 알려 주지 않는다 */
   LOGIN_FAILED: 'AUTH-400-03',
   /** 새 비밀번호가 지금 비밀번호와 같음 */
+  CURRENT_PASSWORD_MISMATCH: 'AUTH-400-06',
   SAME_AS_OLD_PASSWORD: 'AUTH-400-07',
   /** 초기 비밀번호를 쓰는 관리자의 로그인 → 새 비밀번호 설정으로 */
   PASSWORD_CHANGE_REQUIRED: 'AUTH-403-05',

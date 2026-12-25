@@ -6,9 +6,12 @@
  */
 import { tokenStore } from '@/shared/auth/tokenStore';
 import { useAuthStore } from './authStore';
+import { markActive } from './idle';
 import type { AdminLoginResponse } from './types';
 
 export function signInWithResponse({ tokenInfo, ...user }: AdminLoginResponse): void {
+  // 지난번에 쓴 시각이 남아 있으면 로그인하자마자 자동 로그아웃된다
+  markActive();
   tokenStore.setTokens(tokenInfo);
   useAuthStore.getState().signIn(user);
 }

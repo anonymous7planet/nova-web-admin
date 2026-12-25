@@ -10,7 +10,9 @@
  * login.isPending // 요청 중이면 true
  */
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 import { tokenStore } from '@/shared/auth/tokenStore';
+import { dialog } from '@/shared/ui/dialog/dialogStore';
 import { authApi } from '../api/authApi';
 import { useAuthStore } from '../model/authStore';
 import { signInWithResponse } from '../model/signInWithResponse';
@@ -52,4 +54,29 @@ export function useLogout() {
     },
     meta: { skipGlobalErrorHandler: true },
   });
+}
+
+/** 내 비밀번호 변경. 응답의 새 토큰으로 바꿔 로그인을 이어 간다 */
+export function useChangeMyPassword() {
+  return useMutation({
+    mutationFn: authApi.changeMyPassword,
+    onSuccess: ({ tokenInfo }) => tokenStore.setTokens(tokenInfo),
+    gcTime: 0, // 비밀번호가 든 요청을 캐시에 남기지 않는다
+    meta: { skipGlobalErrorHandler: true },
+  });
+}
+
+/** 오래 쓰지 않았을 때의 로그아웃. 서버 응답을 기다리지 않고 화면부터 잠근다 */
+export function useIdleLogout() {
+  const queryClient = useQueryClient();
+
+  return useCallback(() => {
+    const refreshToken = tokenStore.getRefreshToken();
+    tokenStore.clear();
+    dialog.closeAll(); // 열려 있던 확인창이 로그인 화면에 남지 않게 한다
+    useAuthStore.getState().signOut('idle');
+    queryClient.clear();
+    // 다른 탭이 먼저 로그아웃했으면 토큰이 없다. 실패해도 이 브라우저에서는 이미 로그아웃됐다
+    if (refreshToken) authApi.logout(refreshToken).catch(() => {});
+  }, [queryClient]);
 }

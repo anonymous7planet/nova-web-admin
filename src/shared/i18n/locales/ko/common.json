@@ -20,7 +20,13 @@
     "logout": "로그아웃",
     "menu": "메뉴",
     "openMenu": "메뉴 열기",
-    "closeMenu": "메뉴 닫기"
+    "closeMenu": "메뉴 닫기",
+    "group": {
+      "statistics": "통계",
+      "members": "회원",
+      "contents": "콘텐츠",
+      "system": "시스템"
+    }
   },
   "button": {
     "confirm": "확인",
@@ -110,5 +116,24 @@
     "zh": "중국어",
     "fallback": "한국어로 보임"
   },
-  "reasonHint": "관리자 화면에만 보이고 회원에게는 보이지 않습니다."
+  "reasonHint": "관리자 화면에만 보이고 회원에게는 보이지 않습니다.",
+  "pageTitle": {
+    "login": "로그인",
+    "member": "회원 상세",
+    "report": "신고 {{reportId}}번",
+    "notice": "공지사항 {{noticeId}}번",
+    "noticeCreate": "공지사항 등록",
+    "noticeEdit": "공지사항 {{noticeId}}번 수정",
+    "display": "팝업·배너 {{displayId}}번",
+    "displayCreate": "팝업·배너 등록",
+    "displayEdit": "팝업·배너 {{displayId}}번 수정",
+    "error": "오류",
+    "notFound": "없는 페이지"
+  },
+  "unsaved": {
+    "title": "화면을 나갈까요?",
+    "message": "저장하지 않은 내용이 사라집니다.",
+    "leave": "나가기",
+    "stay": "계속 작성"
+  }
 }

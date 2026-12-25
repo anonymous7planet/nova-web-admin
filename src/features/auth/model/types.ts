@@ -21,6 +21,13 @@ export interface AdminPasswordChangeRequest {
   newPasswordConfirm: string;
 }
 
+/** 내 비밀번호 변경 (`AccountDto.PasswordChangeRequest`) */
+export interface MyPasswordChangeRequest {
+  currentPassword: string;
+  newPassword: string;
+  newPasswordConfirm: string;
+}
+
 export interface AdminLoginResponse {
   loginId: string;
   name: string;

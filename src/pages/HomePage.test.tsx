@@ -3,6 +3,7 @@ import { http as mock, HttpResponse } from 'msw';
 import { fail, ok } from '@/test/msw/fixtures';
 import { API } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
+import { readText } from '@/test/readText';
 import { renderWithProviders } from '@/test/render';
 import HomePage from './HomePage';
 
@@ -147,5 +148,45 @@ describe('일별 가입 추이', () => {
     const { user } = renderWithProviders(<HomePage />);
     await user.click(await screen.findByRole('button', { name: '다시 시도' }));
     expect(await screen.findByText('30일 동안 36명 가입')).toBeInTheDocument();
+  });
+});
+
+describe('CSV 다운로드', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('화면에 받은 가입자 수를 오래된 날부터 저장한다', async () => {
+    const calls = mockApi();
+    const saved: { name: string; blob: Blob }[] = [];
+    let blob: Blob | null = null;
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((value) => {
+      blob = value as Blob;
+      return 'blob:csv';
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      saved.push({ name: this.download, blob: blob! });
+    });
+    const { user } = renderWithProviders(<HomePage />);
+    const button = await screen.findByRole('button', { name: 'CSV 다운로드' });
+    expect(button).toBeDisabled(); // 아직 받는 중
+    await waitFor(() => expect(button).toBeEnabled());
+    await user.click(button);
+    expect(saved[0]?.name).toBe('signups-30days-2026-12-24.csv');
+    const text = await readText(saved[0]!.blob);
+    const lines = text.trimEnd().split('\r\n');
+    expect(lines).toHaveLength(31);
+    expect(lines[0]).toBe('날짜,가입자 수');
+    expect(lines.at(-1)).toBe('2026-12-24,7');
+    // 새로 요청하지 않는다
+    expect(calls).toHaveLength(1);
+  });
+
+  it('받지 못했으면 누를 수 없다', async () => {
+    mockApi();
+    server.use(mock.get(SIGNUPS, forbidden));
+    renderWithProviders(<HomePage />);
+    expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'CSV 다운로드' })).toBeDisabled();
   });
 });

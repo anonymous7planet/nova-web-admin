@@ -1,11 +1,13 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http as mock, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { useAuthStore } from '@/features/auth';
 import { tokenStore } from '@/shared/auth/tokenStore';
 import { eventBus } from '@/shared/lib/eventBus';
+import { DialogHost } from '@/shared/ui/dialog/DialogHost';
+import { localStore } from '@/shared/utils/storage';
 import { accessTokenOf, fail, ok, tokenInfo } from '@/test/msw/fixtures';
 import { API } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
@@ -17,6 +19,7 @@ function renderApp(path: string) {
   render(
     <QueryClientProvider client={createQueryClient()}>
       <RouterProvider router={router} />
+      <DialogHost />
     </QueryClientProvider>,
   );
   return { router, user: userEvent.setup() };
@@ -186,5 +189,223 @@ describe('관리자 화면 흐름', () => {
   it('없는 주소면 안내 화면을 보여 준다', async () => {
     renderApp('/nope');
     expect(await screen.findByText('페이지를 찾을 수 없습니다.')).toBeInTheDocument();
+  });
+});
+
+describe('메뉴 묶음', () => {
+  it('묶음마다 제목과 함께 보여 준다', async () => {
+    signedInAs('ROLE_SYSTEM');
+    renderApp('/');
+    const members = within(await screen.findByRole('list', { name: '회원' }));
+    expect(members.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      '회원 관리',
+      '신고 관리',
+      '제재 관리',
+      '가입 인원 제한',
+    ]);
+    for (const name of ['통계', '콘텐츠', '시스템']) {
+      expect(screen.getByRole('list', { name })).toBeInTheDocument();
+    }
+  });
+
+  it('볼 메뉴가 없는 묶음은 제목도 숨긴다', async () => {
+    signedInAs('ROLE_ANALYST');
+    renderApp('/');
+    expect(await screen.findByRole('heading', { name: '통계' })).toBeInTheDocument();
+    for (const name of ['회원', '콘텐츠', '시스템']) {
+      expect(screen.queryByRole('heading', { name })).not.toBeInTheDocument();
+    }
+  });
+});
+
+describe('브라우저 탭 제목', () => {
+  it('화면을 옮기면 바로 바뀌고, 회원 상세에는 uuid 를 넣지 않는다', async () => {
+    server.use(
+      mock.get(API('/api/*'), () => HttpResponse.json(fail({ code: 'X' }), { status: 404 })),
+    );
+    signedInAs('ROLE_SYSTEM');
+    const { router } = renderApp('/');
+    await waitFor(() => expect(document.title).toBe('홈 - Nova Admin'));
+    for (const [path, title] of [
+      ['/members', '회원 관리'],
+      ['/members/uuid-1', '회원 상세'],
+      ['/reports/12', '신고 12번'],
+      ['/notices/7/edit', '공지사항 7번 수정'],
+      ['/nope', '없는 페이지'],
+    ] as const) {
+      await act(() => router.navigate(path));
+      await waitFor(() => expect(document.title).toBe(`${title} - Nova Admin`));
+    }
+  });
+});
+
+describe('저장하지 않은 입력', () => {
+  const QUESTION = '저장하지 않은 내용이 사라집니다.';
+  const titleInput = () => screen.findByLabelText(/^한국어 제목/);
+  const reload = () => {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+
+  it('바꾼 내용이 없으면 묻지 않고, 있으면 확인을 받아야 나간다', async () => {
+    signedInAs('ROLE_ADMIN');
+    const { router, user } = renderApp('/notices/new');
+    await titleInput();
+    expect(reload()).toBe(false);
+    await user.click(screen.getByRole('link', { name: '설정' }));
+    expect(await screen.findByRole('heading', { name: '설정' })).toBeInTheDocument();
+
+    await act(() => router.navigate('/notices/new'));
+    await user.type(await titleInput(), '새 소식');
+    expect(reload()).toBe(true);
+    await user.click(screen.getByRole('link', { name: '설정' }));
+    expect(await screen.findByText(QUESTION)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '계속 작성' }));
+    expect(await titleInput()).toHaveValue('새 소식');
+    expect(router.state.location.pathname).toBe('/notices/new');
+
+    await user.click(screen.getByRole('link', { name: '설정' }));
+    await user.click(await screen.findByRole('button', { name: '나가기' }));
+    expect(await screen.findByRole('heading', { name: '설정' })).toBeInTheDocument();
+    expect(reload()).toBe(false);
+  });
+
+  it('저장에 성공해 상세로 갈 때는 묻지 않는다', async () => {
+    const NOTICE = {
+      noticeId: 7,
+      site: 'NOVA_APP',
+      siteName: 'Nova앱',
+      status: 'HIDDEN',
+      visible: false,
+      title: '새 소식',
+      content: '내용',
+      pinned: false,
+      publishAt: '2026-12-24 10:00:00',
+    };
+    const NOTICES = API('/api/system/v1/admin/notices');
+    server.use(
+      mock.get(`${NOTICES}/7`, () => HttpResponse.json(ok(NOTICE))),
+      mock.put(`${NOTICES}/7`, () => HttpResponse.json(ok(NOTICE))),
+    );
+    signedInAs('ROLE_ADMIN');
+    const { router, user } = renderApp('/notices/7/edit');
+    await user.type(await titleInput(), '!');
+    // 영어 등 다른 필수 칸
+    for (const field of screen.queryAllByRole('textbox')) {
+      if (!(field as HTMLInputElement).value) fireEvent.change(field, { target: { value: 'a' } });
+    }
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/notices/7'));
+    expect(screen.queryByText(QUESTION)).not.toBeInTheDocument();
+  });
+
+  it('로그아웃 버튼도 확인을 받고, 세션 만료는 막지 않는다', async () => {
+    signedInAs('ROLE_ADMIN');
+    const { router, user } = renderApp('/notices/new');
+    await user.type(await titleInput(), '새 소식');
+    await user.click(screen.getByRole('button', { name: '로그아웃' }));
+    await user.click(await screen.findByRole('button', { name: '계속 작성' }));
+    expect(router.state.location.pathname).toBe('/notices/new');
+
+    act(() => eventBus.emit('auth:sessionExpired', {}));
+    expect(await screen.findByRole('heading', { name: '관리자 로그인' })).toBeInTheDocument();
+    expect(screen.queryByText(QUESTION)).not.toBeInTheDocument();
+  });
+});
+
+describe('자동 로그아웃', () => {
+  const KEY = 'auth.lastActiveAt';
+  /** 마지막으로 쓴 시각을 min 분 전으로 바꾼다. 다른 탭에서 바꾼 것과 같다 */
+  const usedBefore = (min: number) => localStore.set(KEY, Date.now() - min * 60_000);
+  const WARNING = '곧 로그아웃됩니다';
+  const NOTICE = '오래 쓰지 않아 로그아웃되었습니다.';
+  const findWarning = () => screen.findByText(WARNING, undefined, { timeout: 2500 });
+
+  beforeEach(() => {
+    useAuthStore.setState({ signOutReason: null });
+    signedInAs('ROLE_ADMIN');
+  });
+
+  it('1분 전에 알리고, 마우스 움직임이 아니라 "계속 사용" 을 눌러야 이어 쓴다', async () => {
+    const { user } = renderApp('/settings');
+    await screen.findByRole('heading', { name: '설정' });
+    usedBefore(29.5);
+    expect(await findWarning()).toBeInTheDocument();
+    expect(screen.getByText(/(29|30)초 뒤에 로그아웃됩니다/)).toBeInTheDocument();
+    fireEvent.pointerMove(document.body);
+    expect(screen.getByText(WARNING)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '계속 사용' }));
+    expect(screen.queryByText(WARNING)).not.toBeInTheDocument();
+    expect(Date.now() - localStore.get<number>(KEY)!).toBeLessThan(5000);
+  });
+
+  it('다른 탭에서 쓰기 시작하면 알림을 닫는다', async () => {
+    renderApp('/settings');
+    await screen.findByRole('heading', { name: '설정' });
+    usedBefore(29.5);
+    await findWarning();
+    usedBefore(0);
+    await waitFor(() => expect(screen.queryByText(WARNING)).not.toBeInTheDocument(), {
+      timeout: 2500,
+    });
+  });
+
+  it('글을 쓰면 사용으로 센다', async () => {
+    renderApp('/settings');
+    await screen.findByRole('heading', { name: '설정' });
+    usedBefore(20);
+    fireEvent.keyDown(screen.getByLabelText(/지금 비밀번호/), { key: 'a' });
+    expect(Date.now() - localStore.get<number>(KEY)!).toBeLessThan(5000);
+  });
+
+  it('30분이 지났으면 절전에서 깨우는 움직임으로 이어지지 않고, 안내와 함께 로그아웃한다', async () => {
+    const loggedOut = vi.fn();
+    server.use(
+      mock.post(API('/api/auth/v1/logout'), () => {
+        loggedOut();
+        return HttpResponse.json(ok(null));
+      }),
+    );
+    const { user, router } = renderApp('/settings');
+    await screen.findByRole('heading', { name: '설정' });
+    usedBefore(31);
+    fireEvent.pointerMove(document.body);
+    expect(await screen.findByText(NOTICE)).toBeInTheDocument();
+    expect(tokenStore.getRefreshToken()).toBeNull();
+    await waitFor(() => expect(loggedOut).toHaveBeenCalledTimes(1));
+
+    // 다시 로그인하면 바로 로그아웃되지 않고, 보던 화면으로 돌아온다
+    await user.type(screen.getByRole('textbox', { name: /아이디/ }), 'planet01');
+    await user.type(screen.getByLabelText(/비밀번호/, { selector: 'input' }), 'password1!');
+    await user.click(screen.getByRole('button', { name: '로그인' }));
+    expect(await screen.findByRole('heading', { name: '설정' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/settings');
+    expect(useAuthStore.getState().signOutReason).toBeNull();
+  });
+
+  it('30분이 지난 뒤 브라우저를 다시 열면 화면을 보여 주지 않고 로그아웃한다', async () => {
+    const called = vi.fn();
+    server.use(
+      mock.get(API('/api/auth/v1/admin/statistics/members'), () => {
+        called();
+        return HttpResponse.json(ok(null));
+      }),
+    );
+    usedBefore(31);
+    renderApp('/');
+    expect(await screen.findByText(NOTICE)).toBeInTheDocument();
+    expect(called).not.toHaveBeenCalled();
+  });
+
+  it('쓰던 글이 있어도 로그아웃하고, 확인창을 남기지 않는다', async () => {
+    const { user } = renderApp('/notices/new');
+    await user.type(await screen.findByLabelText(/^한국어 제목/), '새 소식');
+    await user.click(screen.getByRole('link', { name: '설정' }));
+    await screen.findByText('저장하지 않은 내용이 사라집니다.');
+    usedBefore(31);
+    expect(await screen.findByText(NOTICE, undefined, { timeout: 2500 })).toBeInTheDocument();
+    expect(screen.queryByText('저장하지 않은 내용이 사라집니다.')).not.toBeInTheDocument();
   });
 });

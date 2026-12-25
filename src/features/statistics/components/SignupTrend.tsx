@@ -13,8 +13,10 @@ import { ErrorState } from '@/shared/ui/ErrorState';
 import { Select } from '@/shared/ui/Select';
 import { Skeleton, SkeletonArea } from '@/shared/ui/Skeleton';
 import { cn } from '@/shared/utils/cn';
+import { downloadCsv } from '@/shared/utils/file';
 import { useDailySignups } from '../hooks/useStatistics';
 import { STATISTICS_DAYS, toStatisticsDays, type StatisticsDays } from '../model/chart';
+import { CsvButton } from './CsvButton';
 import { DailyBarChart } from './DailyBarChart';
 
 export interface SignupTrendProps {
@@ -25,9 +27,18 @@ export interface SignupTrendProps {
 export function SignupTrend({ days, onDaysChange }: SignupTrendProps) {
   const { t } = useTranslation('statistics');
   const f = useFormatter();
-  const { data, error, refetch, isPlaceholderData } = useDailySignups(days);
+  const { data, error, refetch, isFetching, isPlaceholderData } = useDailySignups(days);
 
   const people = (count: number) => t('people', { value: f.number(count) });
+
+  /** 화면에 받은 값을 그대로 저장한다 (오래된 날부터) */
+  const saveCsv = () => {
+    if (!data?.length) return;
+    downloadCsv(
+      [[t('trend.date'), t('trend.count')], ...data.map(({ date, count }) => [date, count])],
+      `signups-${data.length}days-${data.at(-1)!.date}.csv`,
+    );
+  };
 
   const content = () => {
     if (error && !data) {
@@ -92,6 +103,7 @@ export function SignupTrend({ days, onDaysChange }: SignupTrendProps) {
       }
     >
       {content()}
+      <CsvButton disabled={isFetching || !!error || !data?.length} onClick={saveCsv} />
     </Card>
   );
 }

@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { handleApiError } from '@/shared/api/errorHandler';
 import { applyServerViolations } from '@/shared/api/formErrors';
+import { useUnsavedChanges } from '@/shared/hooks/useUnsavedChanges';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
 import { Checkbox } from '@/shared/ui/Checkbox';
@@ -51,6 +52,7 @@ export function NoticeForm({ notice, onDone, onCancel }: NoticeFormProps) {
     setError,
     formState: { errors, isDirty },
   } = useForm<NoticeFormValues>({ resolver: zodResolver(noticeSchema), defaultValues });
+  const allowLeave = useUnsavedChanges(isDirty);
 
   const sites: { value: string; label: string }[] = SITES.map((value) => ({
     value,
@@ -68,6 +70,7 @@ export function NoticeForm({ notice, onDone, onCancel }: NoticeFormProps) {
         ? await update.mutateAsync({ noticeId: notice.noticeId, request })
         : await create.mutateAsync(request);
       toast.success(t(notice ? 'form.updated' : 'form.created'));
+      allowLeave();
       onDone(saved);
     } catch (error) {
       if (!applyServerViolations(error, setError)) handleApiError(error);

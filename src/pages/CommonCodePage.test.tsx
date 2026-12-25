@@ -244,3 +244,24 @@ describe('공통 코드 수정·숨김', () => {
     expect(sent).toEqual([['visibility', 'REGION_JAPAN', { visible: true }]]);
   });
 });
+
+describe('쓰던 내용 지키기', () => {
+  it('바꾼 내용이 있으면 확인을 받고 닫고, 없으면 바로 닫는다', async () => {
+    mockApi();
+    const { user } = renderPage();
+    await user.click(await button('코드 추가'));
+    await user.click(inDialog().getByRole('button', { name: '취소' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(await button('코드 추가'));
+    await user.type(screen.getByLabelText(/^코드 ID/), 'NEW');
+    await user.click(screen.getByRole('button', { name: '취소' }));
+    expect(await screen.findByText('저장하지 않은 내용이 사라집니다.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '계속 작성' }));
+    expect(screen.getByLabelText(/^코드 ID/)).toHaveValue('NEW');
+
+    await user.click(screen.getByRole('button', { name: '닫기' }));
+    await user.click(await screen.findByRole('button', { name: '나가기' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+});

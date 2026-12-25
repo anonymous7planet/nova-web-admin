@@ -51,6 +51,8 @@
     "REPORT_LIST": "신고 목록 조회",
     "REPORT_VIEW": "신고 상세 조회",
     "REPORT_FILE_VIEW": "신고 증거 파일 보기",
+    "REPORT_CHAT_VIEW": "신고된 대화 보기",
+    "REPORT_CHAT_IMAGE_VIEW": "신고된 대화의 사진 보기",
     "REPORT_HANDLE": "신고 1차 검토",
     "REPORT_CONFIRM": "신고 2차 확인",
     "SANCTION_LIST": "제재 목록 조회",

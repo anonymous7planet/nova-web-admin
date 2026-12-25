@@ -3,53 +3,20 @@
  *
  * @example <ReportFiles files={report.files} />
  */
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BlobImage } from '@/shared/ui/BlobImage';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
-import { Modal } from '@/shared/ui/Modal';
-import { Skeleton } from '@/shared/ui/Skeleton';
 import { formatBytes } from '@/shared/utils/number';
-import { useDownloadReportFile, useReportImage } from '../hooks/useReports';
+import { useDownloadReportFile } from '../hooks/useReports';
 import type { ReportFile } from '../model/types';
-
-function ImagePreview({ file }: { file: ReportFile }) {
-  const { t } = useTranslation('report');
-  const { data, isError } = useReportImage(file.url);
-  const [open, setOpen] = useState(false);
-
-  if (isError) {
-    return (
-      <p className="grid h-48 place-items-center rounded-md bg-muted p-2 text-sm text-muted-foreground">
-        {t('file.failed')}
-      </p>
-    );
-  }
-  if (!data) return <Skeleton className="h-48 w-full" />;
-  return (
-    <>
-      <button
-        type="button"
-        aria-label={t('file.enlarge', { name: file.fileName })}
-        className="block h-48 w-full cursor-zoom-in overflow-hidden rounded-md bg-muted"
-        onClick={() => setOpen(true)}
-      >
-        <BlobImage blob={data} alt="" className="h-full w-full object-contain" />
-      </button>
-      <Modal open={open} onClose={() => setOpen(false)} title={file.fileName} size="lg">
-        <BlobImage blob={data} alt={file.fileName} className="mx-auto max-w-full" />
-      </Modal>
-    </>
-  );
-}
+import { ReportImage } from './ReportImage';
 
 function FileItem({ file }: { file: ReportFile }) {
   const { t } = useTranslation('report');
   const download = useDownloadReportFile();
   return (
     <li className="flex flex-col gap-2 rounded-md border border-border p-3">
-      {file.image && <ImagePreview file={file} />}
+      {file.image && <ReportImage url={file.url} name={file.fileName} />}
       <div className="flex items-center justify-between gap-3 text-sm">
         <div className="min-w-0">
           <p className="break-all">{file.fileName}</p>
