@@ -57,7 +57,7 @@ export interface ReportDetail {
   confirmedMemo: string | null;
   confirmedByLoginId: string | null;
   confirmedAt: string | null;
-  /** 신고당한 회원의 최근 1년 위반 점수 */
+  /** 신고당한 회원의 최근 2년 위반 점수 */
   currentPoints: number;
   /** 확정 전이거나 같은 사건으로 묶었으면 null */
   sanction: SanctionResponse | null;

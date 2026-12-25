@@ -126,7 +126,7 @@ describe('신고 상세', () => {
       'href',
       '/members/uuid-bad',
     );
-    expect(screen.getByText('최근 1년 2점')).toBeInTheDocument();
+    expect(screen.getByText('최근 2년 2점')).toBeInTheDocument();
     expect(screen.getByText('첨부한 파일이 없습니다.')).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: '이 회원이 받은 신고 모두 보기' }));
     await waitFor(() => expect(queries).toEqual([{ page: '0', reportedUserUuid: 'uuid-bad' }]));
