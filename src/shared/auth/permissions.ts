@@ -49,6 +49,8 @@ const PERMISSIONS = {
   'faq:edit': ADMIN_UP,
   'display:view': MANAGER_UP,
   'display:edit': ADMIN_UP,
+  'survey:view': MANAGER_UP,
+  'survey:edit': ADMIN_UP,
 } satisfies Record<string, readonly AdminRoleCode[]>;
 export type Permission = keyof typeof PERMISSIONS;
 

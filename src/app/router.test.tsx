@@ -52,7 +52,7 @@ describe('역할별 메뉴 권한', () => {
     ['ROLE_MANAGER', true],
     ['ROLE_ANALYST', false],
   ])(
-    '%s 의 회원 관리·가입 인원 제한·신고·제재·문의·비회원 문의·FAQ·공지사항·팝업·배너·공통 코드 메뉴 표시: %s',
+    '%s 의 회원 관리·가입 인원 제한·신고·제재·문의·비회원 문의·FAQ·공지사항·팝업·배너·맞선 설문·공통 코드 메뉴 표시: %s',
     async (role, visible) => {
       signedInAs(role);
       renderApp('/');
@@ -71,6 +71,7 @@ describe('역할별 메뉴 권한', () => {
       expect(screen.queryAllByRole('link', { name: '문의 관리' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: '비회원 문의' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: 'FAQ' })).toHaveLength(visible ? 1 : 0);
+      expect(screen.queryAllByRole('link', { name: '맞선 설문' })).toHaveLength(visible ? 1 : 0);
     },
   );
 
@@ -87,7 +88,7 @@ describe('역할별 메뉴 권한', () => {
     expect(screen.queryAllByRole('link', { name: '관리자 인원 제한' })).toHaveLength(count);
   });
 
-  it('매니저는 공지사항·FAQ·팝업·배너 등록·수정 화면을 주소로도 열 수 없다', async () => {
+  it('매니저는 공지사항·FAQ·팝업·배너·맞선 설문 등록·수정 화면을 주소로도 열 수 없다', async () => {
     signedInAs('ROLE_MANAGER');
     const { router } = renderApp('/displays/new');
     expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
@@ -97,6 +98,8 @@ describe('역할별 메뉴 권한', () => {
       '/notices/7/edit',
       '/faqs/new',
       '/faqs/7/edit',
+      '/survey-questions/new',
+      '/survey-questions/7/edit',
     ]) {
       await act(() => router.navigate('/settings'));
       expect(await screen.findByRole('heading', { name: '설정' })).toBeInTheDocument();
@@ -241,6 +244,7 @@ describe('브라우저 탭 제목', () => {
       ['/reports/12', '신고 12번'],
       ['/notices/7/edit', '공지사항 7번 수정'],
       ['/faqs/7/edit', 'FAQ 7번 수정'],
+      ['/survey-questions/7/edit', '설문 문항 7번 수정'],
       ['/nope', '없는 페이지'],
     ] as const) {
       await act(() => router.navigate(path));
