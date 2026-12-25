@@ -52,7 +52,7 @@ describe('역할별 메뉴 권한', () => {
     ['ROLE_MANAGER', true],
     ['ROLE_ANALYST', false],
   ])(
-    '%s 의 회원 관리·가입 인원 제한·신고·제재·문의·FAQ·공지사항·팝업·배너·공통 코드 메뉴 표시: %s',
+    '%s 의 회원 관리·가입 인원 제한·신고·제재·문의·비회원 문의·FAQ·공지사항·팝업·배너·공통 코드 메뉴 표시: %s',
     async (role, visible) => {
       signedInAs(role);
       renderApp('/');
@@ -69,6 +69,7 @@ describe('역할별 메뉴 권한', () => {
       expect(screen.queryAllByRole('link', { name: '신고 관리' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: '제재 관리' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: '문의 관리' })).toHaveLength(visible ? 1 : 0);
+      expect(screen.queryAllByRole('link', { name: '비회원 문의' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: 'FAQ' })).toHaveLength(visible ? 1 : 0);
     },
   );

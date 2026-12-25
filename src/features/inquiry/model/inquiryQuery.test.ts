@@ -1,3 +1,4 @@
+import { GUEST_INQUIRY_CATEGORIES } from './types';
 import { INQUIRY_QUERY_DEFAULTS, sanitizeInquiryQuery, toRequestParams } from './inquiryQuery';
 
 describe('문의 목록 조건', () => {
@@ -19,6 +20,13 @@ describe('문의 목록 조건', () => {
         page: 1,
       }),
     ).toEqual({ ...INQUIRY_QUERY_DEFAULTS, page: 1 });
+  });
+
+  it('비회원 문의는 종류가 다르다', () => {
+    const categoryOf = (category: string) =>
+      sanitizeInquiryQuery({ ...INQUIRY_QUERY_DEFAULTS, category }, GUEST_INQUIRY_CATEGORIES)
+        .category;
+    expect([categoryOf('SIGNUP'), categoryOf('ERROR')]).toEqual(['SIGNUP', '']);
   });
 
   it('빈 조건은 서버로 보내지 않는다', () => {

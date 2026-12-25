@@ -1,4 +1,4 @@
-/** 문의 목록 조건 (주소에 담긴다) */
+/** 회원 문의와 비회원 문의의 목록 조건 (주소에 담긴다) */
 import { DATE_FORMAT, isValidDate } from '@/shared/utils/date';
 import { INQUIRY_CATEGORIES, INQUIRY_STATUSES } from './types';
 
@@ -27,10 +27,16 @@ export const INQUIRY_QUERY_DEFAULTS: InquiryQuery = {
 const oneOf = (values: readonly string[], value: string) => (values.includes(value) ? value : '');
 const dateOnly = (value: string) => (isValidDate(value, DATE_FORMAT.DATE) ? value : '');
 
-/** 주소에 잘못된 값이 있으면 그 조건을 뺀다 (예: `?status=WRONG`) */
-export const sanitizeInquiryQuery = (query: InquiryQuery): InquiryQuery => ({
+/**
+ * 주소에 잘못된 값이 있으면 그 조건을 뺀다 (예: `?status=WRONG`).
+ * 종류는 회원 문의와 비회원 문의가 달라 `categories` 로 받는다.
+ */
+export const sanitizeInquiryQuery = (
+  query: InquiryQuery,
+  categories: readonly string[] = INQUIRY_CATEGORIES,
+): InquiryQuery => ({
   status: oneOf(INQUIRY_STATUSES, query.status),
-  category: oneOf(INQUIRY_CATEGORIES, query.category),
+  category: oneOf(categories, query.category),
   from: dateOnly(query.from),
   to: dateOnly(query.to),
   page: query.page,

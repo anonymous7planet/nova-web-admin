@@ -21,5 +21,9 @@
   "unansweredInquiries": {
     "label": "미답변 문의",
     "hint": "매니저 이상"
+  },
+  "unansweredGuestInquiries": {
+    "label": "미답변 비회원 문의",
+    "hint": "매니저 이상"
   }
 }

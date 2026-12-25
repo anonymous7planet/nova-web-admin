@@ -14,6 +14,9 @@
   "overdue": "24시간 초과",
   "field": {
     "inquiryId": "번호",
+    "inquiryNo": "접수 번호",
+    "name": "이름",
+    "email": "이메일",
     "status": "상태",
     "category": "종류",
     "title": "제목",
@@ -51,5 +54,19 @@
     "confirmTitle": "답변을 보낼까요?",
     "confirmMessage": "보낸 답변은 고치거나 지울 수 없습니다.",
     "done": "답변을 보냈습니다."
+  },
+  "guest": {
+    "title": "비회원 문의",
+    "description": "광고 사이트에서 로그인 없이 보낸 문의입니다. 답변하지 않은 문의가 오래 기다린 순서로 먼저 나옵니다.",
+    "list": "비회원 문의 목록",
+    "detailTitle": "비회원 문의 {{no}}",
+    "writer": "문의한 사람",
+    "answerGuide": "메일로 보내지 않습니다. 문의한 사람이 광고 사이트에서 접수 번호로 확인합니다. 한 번만 보낼 수 있고 고칠 수 없습니다.",
+    "category": {
+      "SERVICE": "서비스 이용",
+      "SIGNUP": "가입",
+      "PARTNERSHIP": "제휴·광고",
+      "OTHER": "기타"
+    }
   }
 }
