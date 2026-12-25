@@ -50,7 +50,6 @@ function mockApi(current = HIDDEN) {
         }),
       );
     }),
-    mock.get(`${NOTICES}/:id`, () => HttpResponse.json(ok(current))),
     mock.post(NOTICES, async ({ request }) => {
       sent.push(['create', await bodyOf(request)]);
       return HttpResponse.json(ok(current));
@@ -67,7 +66,18 @@ function mockApi(current = HIDDEN) {
       );
     }),
   );
-  return { queries, sent };
+  let detailCount = 0;
+  server.use(
+    mock.get(`${NOTICES}/:id`, () => {
+      detailCount += 1;
+      return HttpResponse.json(ok(current));
+    }),
+    mock.delete(`${NOTICES}/:id`, ({ params }) => {
+      sent.push(['delete', params.id]);
+      return HttpResponse.json(ok(null));
+    }),
+  );
+  return { queries, sent, detailCount: () => detailCount };
 }
 
 const signInAs = (role: string) =>
@@ -123,6 +133,7 @@ describe('공지사항 목록', () => {
     expect(screen.queryByRole('button', { name: /공개$/ })).not.toBeInTheDocument();
     await user.click(link);
     expect(await screen.findByText('게시 설정')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /삭제$/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: '수정' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /공개$/ })).not.toBeInTheDocument();
   });
@@ -167,6 +178,55 @@ describe('공지사항 상세', () => {
     );
     renderPage('/notices/999');
     expect(await screen.findByText('존재하지 않는 공지사항입니다.')).toBeInTheDocument();
+  });
+});
+
+describe('공지사항 삭제', () => {
+  it('확인한 뒤에만 지우고, 보던 목록으로 돌아간다', async () => {
+    const { queries, sent, detailCount } = mockApi();
+    const { user } = renderPage('/notices?status=HIDDEN');
+    await user.click(await screen.findByRole('link', { name: '점검 <b>안내</b>' }));
+    const remove = await screen.findByRole('button', { name: /삭제$/ });
+    await user.click(remove);
+    expect(inDialog().getByText(/되돌릴 수 없습니다/)).toBeInTheDocument();
+    await user.click(inDialog().getByRole('button', { name: '취소' }));
+    expect(sent).toHaveLength(0);
+
+    await user.click(remove);
+    await user.click(inDialog().getByRole('button', { name: '삭제' }));
+    expect(await screen.findByText('삭제했습니다.')).toBeInTheDocument();
+    expect(await screen.findByRole('table', { name: '공지사항 목록' })).toBeInTheDocument();
+    expect(sent).toEqual([['delete', '7']]);
+    // 목록은 같은 조건으로 다시 받고, 지운 글의 상세는 다시 받지 않는다
+    await waitFor(() =>
+      expect(queries).toEqual([
+        { page: '0', status: 'HIDDEN' },
+        { page: '0', status: 'HIDDEN' },
+      ]),
+    );
+    expect(detailCount()).toBe(1);
+  });
+
+  it('다른 관리자가 먼저 지웠으면 서버 문구를 알린다', async () => {
+    mockApi();
+    server.use(
+      mock.delete(`${NOTICES}/:id`, () =>
+        HttpResponse.json(
+          fail({
+            code: 'SYSTEM-404-04',
+            message: '존재하지 않는 공지사항입니다.',
+            displayType: 'TOAST',
+          }),
+          { status: 404 },
+        ),
+      ),
+    );
+    const { user } = renderPage('/notices/7');
+    await user.click(await screen.findByRole('button', { name: /삭제$/ }));
+    await user.click(inDialog().getByRole('button', { name: '삭제' }));
+    expect(await screen.findByText('존재하지 않는 공지사항입니다.')).toBeInTheDocument();
+    // 목록으로 넘어가지 않는다
+    expect(screen.getByText('게시 설정')).toBeInTheDocument();
   });
 });
 

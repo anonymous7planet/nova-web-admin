@@ -1,7 +1,7 @@
 /**
  * 공지사항 관리 API (nova-api system 서비스 `AdminNoticeController`)
  *
- * 조회는 매니저 이상, 나머지는 관리자 이상. 삭제 API 는 없다 (숨김으로 대신한다).
+ * 조회는 매니저 이상, 나머지는 관리자 이상.
  *
  * | 함수 | API |
  * |---|---|
@@ -10,6 +10,7 @@
  * | create | POST /api/system/v1/admin/notices |
  * | update | PUT /api/system/v1/admin/notices/{noticeId} |
  * | changeVisibility | PUT /api/system/v1/admin/notices/{noticeId}/visibility |
+ * | remove | DELETE /api/system/v1/admin/notices/{noticeId} |
  */
 import { http } from '@/shared/api/http';
 import type { NovaPagingResponse } from '@/shared/api/types';
@@ -31,4 +32,6 @@ export const noticeApi = {
     http.put<NoticeResponse, SaveRequest>(ofNotice(noticeId), request),
   changeVisibility: ({ noticeId, visible }: { noticeId: number; visible: boolean }) =>
     http.put<NoticeResponse, { visible: boolean }>(`${ofNotice(noticeId)}/visibility`, { visible }),
+  /** 공개 중이어도 바로 지워지고 되돌릴 수 없다 */
+  remove: (noticeId: number) => http.delete<void>(ofNotice(noticeId)),
 };
