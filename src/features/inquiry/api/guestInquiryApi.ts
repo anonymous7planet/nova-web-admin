@@ -1,8 +1,6 @@
 /**
  * 비회원 문의 API (nova-api auth 서비스 `AdminGuestInquiryController`)
  *
- * 서버가 아직 만드는 중이라 이슈에 적힌 모양을 따른다.
- *
  * | 함수 | API |
  * |---|---|
  * | list | GET /api/auth/v1/admin/guest-inquiries |
