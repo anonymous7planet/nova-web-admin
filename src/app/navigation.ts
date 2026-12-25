@@ -6,7 +6,14 @@
 import type { Permission } from '@/shared/auth/permissions';
 
 /** 메뉴 묶음. 이 순서로 보인다. 제목은 common.json 의 `nav.group`, `settings` 는 메뉴가 하나라 제목이 없다 */
-export const NAV_GROUPS = ['statistics', 'members', 'contents', 'system', 'settings'] as const;
+export const NAV_GROUPS = [
+  'statistics',
+  'members',
+  'support',
+  'contents',
+  'system',
+  'settings',
+] as const;
 export type NavGroup = (typeof NAV_GROUPS)[number];
 
 export interface NavItem {
@@ -26,13 +33,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/members', group: 'members', labelKey: 'nav.members', permission: 'member:view' },
   { to: '/reports', group: 'members', labelKey: 'nav.reports', permission: 'report:view' },
   { to: '/sanctions', group: 'members', labelKey: 'nav.sanctions', permission: 'sanction:view' },
-  { to: '/inquiries', group: 'members', labelKey: 'nav.inquiries', permission: 'inquiry:view' },
   {
     to: '/signup-limit',
     group: 'members',
     labelKey: 'nav.signupLimit',
     permission: 'signupLimit:view',
   },
+  { to: '/inquiries', group: 'support', labelKey: 'nav.inquiries', permission: 'inquiry:view' },
+  { to: '/faqs', group: 'support', labelKey: 'nav.faqs', permission: 'faq:view' },
   { to: '/notices', group: 'contents', labelKey: 'nav.notices', permission: 'notice:view' },
   { to: '/displays', group: 'contents', labelKey: 'nav.displays', permission: 'display:view' },
   { to: '/codes', group: 'system', labelKey: 'nav.commonCodes', permission: 'commonCode:view' },

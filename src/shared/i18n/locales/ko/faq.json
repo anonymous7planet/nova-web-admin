@@ -1,0 +1,77 @@
+{
+  "title": "FAQ",
+  "description": "사이트의 자주 묻는 질문입니다. 순서가 작은 것부터 보입니다.",
+  "readOnly": "조회만 할 수 있습니다. 등록·수정·숨김·공개·삭제는 관리자 이상만 할 수 있습니다.",
+  "list": "FAQ 목록",
+  "total": "전체 {{value}}건",
+  "noResult": "조건에 맞는 FAQ가 없습니다.",
+  "all": "전체",
+  "backToList": "목록으로",
+  "field": {
+    "faqId": "번호",
+    "site": "사이트",
+    "category": "분류",
+    "visible": "공개 여부",
+    "question": "질문",
+    "answer": "답변",
+    "sortOrder": "순서",
+    "actions": "관리"
+  },
+  "category": {
+    "SERVICE": "서비스 소개",
+    "ACCOUNT": "가입·계정",
+    "MATCHING": "매칭",
+    "SAFETY": "안전·신고",
+    "OTHER": "기타"
+  },
+  "visible": {
+    "true": "공개",
+    "false": "숨김"
+  },
+  "filter": {
+    "submit": "검색",
+    "reset": "조건 지우기"
+  },
+  "action": {
+    "create": "등록",
+    "edit": "수정",
+    "show": "공개",
+    "hide": "숨기기",
+    "delete": "삭제",
+    "of": "{{name}} {{action}}"
+  },
+  "detail": {
+    "settings": "기본 설정",
+    "texts": "언어별 내용"
+  },
+  "form": {
+    "createTitle": "FAQ 등록",
+    "editTitle": "FAQ 수정",
+    "createHint": "숨긴 상태로 등록됩니다. 내용을 확인한 뒤 공개해 주세요.",
+    "editHint": "공개 중이면 저장하는 즉시 화면에 반영됩니다.",
+    "fallbackHint": "한국어와 영어는 필수, 일본어와 중국어는 선택입니다.",
+    "answersHint": "줄바꿈만 되고 HTML은 글자 그대로 보입니다.",
+    "selectCategory": "분류 선택",
+    "sortHint": "작은 수가 먼저 보입니다.",
+    "create": "등록",
+    "created": "숨긴 상태로 등록했습니다. 확인한 뒤 공개해 주세요.",
+    "updated": "수정했습니다."
+  },
+  "confirm": {
+    "show": {
+      "title": "FAQ를 공개할까요?",
+      "message": "\"{{name}}\"이(가) 화면에 바로 보입니다."
+    },
+    "hide": {
+      "title": "FAQ를 숨길까요?",
+      "message": "\"{{name}}\"이(가) 화면에서 바로 빠집니다."
+    },
+    "delete": {
+      "title": "FAQ를 삭제할까요?",
+      "message": "\"{{name}}\"이(가) 화면에서 바로 사라지고 되돌릴 수 없습니다. 잠시 내리려면 숨기기를 이용해 주세요."
+    }
+  },
+  "deleted": "삭제했습니다.",
+  "shown": "공개했습니다.",
+  "hidden": "숨겼습니다."
+}

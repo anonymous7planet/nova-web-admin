@@ -52,7 +52,7 @@ describe('역할별 메뉴 권한', () => {
     ['ROLE_MANAGER', true],
     ['ROLE_ANALYST', false],
   ])(
-    '%s 의 회원 관리·가입 인원 제한·신고·제재·문의·공지사항·팝업·배너·공통 코드 메뉴 표시: %s',
+    '%s 의 회원 관리·가입 인원 제한·신고·제재·문의·FAQ·공지사항·팝업·배너·공통 코드 메뉴 표시: %s',
     async (role, visible) => {
       signedInAs(role);
       renderApp('/');
@@ -69,6 +69,7 @@ describe('역할별 메뉴 권한', () => {
       expect(screen.queryAllByRole('link', { name: '신고 관리' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: '제재 관리' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: '문의 관리' })).toHaveLength(visible ? 1 : 0);
+      expect(screen.queryAllByRole('link', { name: 'FAQ' })).toHaveLength(visible ? 1 : 0);
     },
   );
 
@@ -85,11 +86,17 @@ describe('역할별 메뉴 권한', () => {
     expect(screen.queryAllByRole('link', { name: '관리자 인원 제한' })).toHaveLength(count);
   });
 
-  it('매니저는 공지사항·팝업·배너 등록·수정 화면을 주소로도 열 수 없다', async () => {
+  it('매니저는 공지사항·FAQ·팝업·배너 등록·수정 화면을 주소로도 열 수 없다', async () => {
     signedInAs('ROLE_MANAGER');
     const { router } = renderApp('/displays/new');
     expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
-    for (const path of ['/displays/7/edit', '/notices/new', '/notices/7/edit']) {
+    for (const path of [
+      '/displays/7/edit',
+      '/notices/new',
+      '/notices/7/edit',
+      '/faqs/new',
+      '/faqs/7/edit',
+    ]) {
       await act(() => router.navigate('/settings'));
       expect(await screen.findByRole('heading', { name: '설정' })).toBeInTheDocument();
       await act(() => router.navigate(path));
@@ -202,10 +209,9 @@ describe('메뉴 묶음', () => {
       '회원 관리',
       '신고 관리',
       '제재 관리',
-      '문의 관리',
       '가입 인원 제한',
     ]);
-    for (const name of ['통계', '콘텐츠', '시스템']) {
+    for (const name of ['통계', '고객센터', '콘텐츠', '시스템']) {
       expect(screen.getByRole('list', { name })).toBeInTheDocument();
     }
   });
@@ -214,7 +220,7 @@ describe('메뉴 묶음', () => {
     signedInAs('ROLE_ANALYST');
     renderApp('/');
     expect(await screen.findByRole('heading', { name: '통계' })).toBeInTheDocument();
-    for (const name of ['회원', '콘텐츠', '시스템']) {
+    for (const name of ['회원', '고객센터', '콘텐츠', '시스템']) {
       expect(screen.queryByRole('heading', { name })).not.toBeInTheDocument();
     }
   });
@@ -233,6 +239,7 @@ describe('브라우저 탭 제목', () => {
       ['/members/uuid-1', '회원 상세'],
       ['/reports/12', '신고 12번'],
       ['/notices/7/edit', '공지사항 7번 수정'],
+      ['/faqs/7/edit', 'FAQ 7번 수정'],
       ['/nope', '없는 페이지'],
     ] as const) {
       await act(() => router.navigate(path));
