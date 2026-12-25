@@ -7,6 +7,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { useFormatter } from '@/shared/hooks/useFormatter';
+import { useNickname } from '@/shared/hooks/useNickname';
 import { DataTable, type DataTableColumn } from '@/shared/ui/DataTable';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import type { ReportSummary } from '../model/types';
@@ -22,6 +23,7 @@ export interface ReportTableProps {
 function columnsOf(
   t: TFunction<'report'>,
   f: ReturnType<typeof useFormatter>,
+  nicknameOf: ReturnType<typeof useNickname>,
   listSearch: string,
 ): DataTableColumn<ReportSummary>[] {
   const nowrap = 'whitespace-nowrap';
@@ -56,7 +58,7 @@ function columnsOf(
       key: 'reported',
       header: t('field.reported'),
       className: 'min-w-32',
-      cell: ({ reported }) => reported.nickname,
+      cell: ({ reported }) => nicknameOf(reported.nickname),
     },
     {
       key: 'reportCount',
@@ -69,7 +71,7 @@ function columnsOf(
       key: 'reporter',
       header: t('field.reporter'),
       className: 'min-w-32',
-      cell: ({ reporter }) => reporter.nickname,
+      cell: ({ reporter }) => nicknameOf(reporter.nickname),
     },
     {
       key: 'reportedAt',
@@ -89,12 +91,13 @@ function columnsOf(
 export function ReportTable({ rows, className }: ReportTableProps) {
   const { t } = useTranslation('report');
   const f = useFormatter();
+  const nicknameOf = useNickname();
   const { search } = useLocation();
   return (
     <DataTable
       caption={t('list')}
       hideCaption
-      columns={columnsOf(t, f, search)}
+      columns={columnsOf(t, f, nicknameOf, search)}
       rows={rows}
       rowKey={({ reportId }) => reportId}
       empty={<EmptyState message={t('noResult')} />}

@@ -54,6 +54,8 @@
     "suspendedUntil": "정지 종료",
     "noEndDate": "기간 없음 (직접 해제해야 합니다. 영구 정지는 최고관리자만 해제할 수 있습니다.)",
     "withdrawnAt": "탈퇴 일시",
+    "purged": "개인정보가 삭제된 탈퇴 회원입니다",
+    "purgedAt": "삭제 일시",
     "account": "계정",
     "email": "이메일",
     "phoneNumber": "휴대폰",

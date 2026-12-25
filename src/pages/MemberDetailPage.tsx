@@ -12,6 +12,7 @@ import {
   SuspensionActions,
   useMember,
 } from '@/features/member';
+import { useNickname } from '@/shared/hooks/useNickname';
 import { buttonVariants } from '@/shared/ui/buttonVariants';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
@@ -19,6 +20,7 @@ import { SkeletonArea, SkeletonText } from '@/shared/ui/Skeleton';
 
 export default function MemberDetailPage() {
   const { t } = useTranslation('member');
+  const nicknameOf = useNickname();
   const { userUuid = '' } = useParams();
   const { data, error, refetch } = useMember(userUuid);
   // 목록에서 넘어왔으면 그때의 검색 조건으로 돌아간다
@@ -40,7 +42,7 @@ export default function MemberDetailPage() {
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold break-all">{data.summary.nickname}</h1>
+              <h1 className="text-2xl font-bold break-all">{nicknameOf(data.summary.nickname)}</h1>
               <MemberStatusBadge status={data.summary.status} approval={data.summary.approval} />
               {data.summary.serviceMode && (
                 <span className="text-sm text-muted-foreground">

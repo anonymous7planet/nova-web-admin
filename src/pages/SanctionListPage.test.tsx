@@ -1,9 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { http as mock, HttpResponse } from 'msw';
 import { Toaster } from 'sonner';
 import type { SanctionResponse } from '@/shared/api/moderation';
 import { tokenStore } from '@/shared/auth/tokenStore';
 import { DialogHost } from '@/shared/ui/dialog/DialogHost';
+import { dialog } from '@/shared/ui/dialog/dialogStore';
 import { accessTokenOf, fail, ok, tokenInfo } from '@/test/msw/fixtures';
 import { API } from '@/test/msw/handlers';
 import { sanction } from '@/test/msw/reports';
@@ -73,6 +74,9 @@ const renderPage = (role: string, route = '/sanctions') => {
   );
 };
 const inDialog = () => within(screen.getByRole('dialog'));
+
+// 알림창은 전역 상태라 다음 테스트에 남지 않게 닫는다
+afterEach(() => act(() => dialog.closeAll()));
 
 it('제재와 취소 내역을 보여 주고, 조건을 요청에 담는다', async () => {
   const { queries } = mockApi();
@@ -162,4 +166,14 @@ it('다른 관리자가 먼저 바꿨으면 서버 문구를 알린다', async (
   await user.type(inDialog().getByLabelText(/^취소 사유/), '취소');
   await user.click(inDialog().getByRole('button', { name: '제재 취소' }));
   expect(await screen.findByText('이미 취소했거나 결정할 수 없는 제재입니다.')).toBeInTheDocument();
+});
+
+describe('개인정보가 삭제된 탈퇴 회원의 제재', () => {
+  it('닉네임 대신 "(삭제된 회원)" 을 보여 주고, 취소할 때도 그렇게 부른다', async () => {
+    mockApi([sanction({ nickname: null })]);
+    const { user } = renderPage('ROLE_ADMIN');
+    expect(await screen.findByRole('link', { name: '(삭제된 회원)' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /번 제재 취소$/ }));
+    expect(inDialog().getByText(/\(삭제된 회원\)/)).toBeInTheDocument();
+  });
 });

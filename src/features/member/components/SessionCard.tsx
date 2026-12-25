@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { usePermission } from '@/shared/auth/usePermission';
 import { useFormatter } from '@/shared/hooks/useFormatter';
+import { useNickname } from '@/shared/hooks/useNickname';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
@@ -27,6 +28,7 @@ interface Target {
 export function SessionCard({ member }: { member: MemberSummary }) {
   const { t } = useTranslation('member');
   const f = useFormatter();
+  const nickname = useNickname()(member.nickname);
   const canLogout = usePermission('member:logout');
   const { data: sessions, error, refetch } = useMemberSessions(member.userUuid);
   const forceLogout = useForceLogout();
@@ -87,8 +89,8 @@ export function SessionCard({ member }: { member: MemberSummary }) {
         <ReasonForm
           description={
             target?.deviceId
-              ? t('session.confirmOne', { nickname: member.nickname, deviceId: target.deviceId })
-              : t('session.confirmAll', { nickname: member.nickname })
+              ? t('session.confirmOne', { nickname, deviceId: target.deviceId })
+              : t('session.confirmAll', { nickname })
           }
           label={t('session.reason')}
           submitText={t('session.logout')}

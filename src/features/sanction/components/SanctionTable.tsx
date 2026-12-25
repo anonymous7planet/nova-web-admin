@@ -9,6 +9,7 @@ import { Link } from 'react-router';
 import type { SanctionResponse, SanctionType } from '@/shared/api/moderation';
 import { usePermission } from '@/shared/auth/usePermission';
 import { useFormatter } from '@/shared/hooks/useFormatter';
+import { useNickname } from '@/shared/hooks/useNickname';
 import { Badge } from '@/shared/ui/Badge';
 import { DataTable, type DataTableColumn } from '@/shared/ui/DataTable';
 import { EmptyState } from '@/shared/ui/EmptyState';
@@ -34,6 +35,7 @@ function columnsOf(
   t: TFunction<'sanction'>,
   tr: TFunction<'report'>,
   f: ReturnType<typeof useFormatter>,
+  nicknameOf: ReturnType<typeof useNickname>,
   canEdit: boolean,
 ): DataTableColumn<SanctionResponse>[] {
   const nowrap = 'whitespace-nowrap';
@@ -61,7 +63,7 @@ function columnsOf(
       className: 'min-w-28',
       cell: ({ userUuid, nickname }) => (
         <Link to={`/members/${userUuid}`} className={LINK_CLASS}>
-          {nickname}
+          {nicknameOf(nickname)}
         </Link>
       ),
     },
@@ -132,12 +134,13 @@ export function SanctionTable({ rows, className }: SanctionTableProps) {
   const { t } = useTranslation('sanction');
   const { t: tr } = useTranslation('report');
   const f = useFormatter();
+  const nicknameOf = useNickname();
   const canEdit = usePermission('sanction:cancel');
   return (
     <DataTable
       caption={t('list')}
       hideCaption
-      columns={columnsOf(t, tr, f, canEdit)}
+      columns={columnsOf(t, tr, f, nicknameOf, canEdit)}
       rows={rows}
       rowKey={({ sanctionId }) => sanctionId}
       empty={<EmptyState message={t('noResult')} />}

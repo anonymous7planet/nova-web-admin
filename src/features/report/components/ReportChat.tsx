@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormatter } from '@/shared/hooks/useFormatter';
+import { useNickname } from '@/shared/hooks/useNickname';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
@@ -57,6 +58,7 @@ function Message({ message, nickname }: { message: ReportChatMessage; nickname: 
 
 function Messages({ report }: { report: ReportDetail }) {
   const { reportId, reported, reporter } = report.summary;
+  const nicknameOf = useNickname();
   const { data, error, refetch } = useReportMessages(reportId);
 
   if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
@@ -73,7 +75,7 @@ function Messages({ report }: { report: ReportDetail }) {
         <Message
           key={message.messageId}
           message={message}
-          nickname={(message.fromReported ? reported : reporter).nickname}
+          nickname={nicknameOf((message.fromReported ? reported : reporter).nickname)}
         />
       ))}
     </ol>

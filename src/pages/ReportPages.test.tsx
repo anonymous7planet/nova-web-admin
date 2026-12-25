@@ -421,3 +421,23 @@ describe('신고된 대화', () => {
     expect(screen.queryByText('신고된 대화')).not.toBeInTheDocument();
   });
 });
+
+describe('개인정보가 삭제된 탈퇴 회원의 신고', () => {
+  const purged = {
+    userUuid: 'uuid-bad',
+    nickname: null,
+    status: 'WITHDRAWN' as const,
+    reportCount: 3,
+  };
+
+  it('목록과 상세에 닉네임 대신 "(삭제된 회원)" 을 보여 준다', async () => {
+    mockApi(report({}, { reported: purged }));
+    const { unmount } = renderPage('/reports');
+    expect(await screen.findByRole('cell', { name: '(삭제된 회원)' })).toBeInTheDocument();
+    unmount();
+
+    renderPage('/reports/7');
+    const member = await screen.findByRole('region', { name: '신고당한 회원' });
+    expect(member).toHaveTextContent('닉네임(삭제된 회원)');
+  });
+});

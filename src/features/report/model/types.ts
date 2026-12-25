@@ -8,7 +8,8 @@ export type ReportStatus = (typeof REPORT_STATUSES)[number];
 /** `ReportDto.Member`: 신고에 나오는 회원 */
 export interface ReportMember {
   userUuid: string;
-  nickname: string;
+  /** 개인정보가 지워진 탈퇴 회원은 null */
+  nickname: string | null;
   /** `UserStatusCode` */
   status: 'PENDING' | 'NORMAL' | 'SUSPENDED' | 'WITHDRAWN';
   /** 누적 신고 횟수 (기각된 것도 센다) */
