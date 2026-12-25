@@ -9,12 +9,12 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { useNickname } from '@/shared/hooks/useNickname';
+import { AttachmentCard } from '@/shared/ui/AttachmentCard';
 import { buttonVariants } from '@/shared/ui/buttonVariants';
 import { Card } from '@/shared/ui/Card';
+import { Rows, type Row } from '@/shared/ui/Rows';
 import type { ReportDetail, ReportMember } from '../model/types';
 import { ReportChat } from './ReportChat';
-import { ReportFiles } from './ReportFiles';
-import { Rows, type Row } from './Rows';
 
 const LINK_CLASS =
   'inline-block font-medium text-primary underline-offset-2 hover:underline max-md:py-2';
@@ -153,7 +153,7 @@ export function ReportDetailCards({ report }: { report: ReportDetail }) {
           ]}
         />
       </Card>
-      <ReportFiles files={files} />
+      <AttachmentCard title={t('files')} files={files} />
       <ReportChat key={summary.reportId} report={report} />
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <MemberCard

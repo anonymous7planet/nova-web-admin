@@ -203,12 +203,24 @@ describe('할 일', () => {
   function mockTodos(counts: number[]) {
     mockApi();
     const called = vi.fn();
-    const [receivedReports, reviewedReports, waitingApprovals, permanentReviews] = counts;
+    const [
+      receivedReports,
+      reviewedReports,
+      waitingApprovals,
+      permanentReviews,
+      unansweredInquiries,
+    ] = counts;
     server.use(
       mock.get(TODOS, () => {
         called();
         return HttpResponse.json(
-          ok({ receivedReports, reviewedReports, waitingApprovals, permanentReviews }),
+          ok({
+            receivedReports,
+            reviewedReports,
+            waitingApprovals,
+            permanentReviews,
+            unansweredInquiries,
+          }),
         );
       }),
     );
@@ -217,7 +229,7 @@ describe('할 일', () => {
 
   it('개수를 보여 주고, 누르면 조건이 걸린 목록으로 간다', async () => {
     signInAs('ROLE_MANAGER');
-    mockTodos([1234, 1, 5, 0]);
+    mockTodos([1234, 1, 5, 0, 2]);
     renderWithProviders(<HomePage />);
     const card = within(await screen.findByRole('region', { name: '할 일' }));
     const links = card.getAllByRole('link');
@@ -226,21 +238,23 @@ describe('할 일', () => {
       '/reports?status=REVIEWED',
       '/members?approval=WAITING',
       '/sanctions?type=PERMANENT_REVIEW',
+      '/inquiries?status=RECEIVED',
     ]);
     expect(links[0]).toHaveTextContent('신고 1차 검토1,234건');
     expect(links[3]).toHaveTextContent('영구 정지 결정0건');
+    expect(links[4]).toHaveTextContent('미답변 문의2건');
   });
 
   it('모두 0이면 처리할 일이 없다고 안내한다', async () => {
     signInAs('ROLE_ADMIN');
-    mockTodos([0, 0, 0, 0]);
+    mockTodos([0, 0, 0, 0, 0]);
     renderWithProviders(<HomePage />);
     expect(await screen.findByText('처리할 일이 없습니다.')).toBeInTheDocument();
   });
 
   it('분석가에게는 보이지 않고 API 도 부르지 않는다', async () => {
     signInAs('ROLE_ANALYST');
-    const called = mockTodos([1, 1, 1, 1]);
+    const called = mockTodos([1, 1, 1, 1, 1]);
     renderWithProviders(<HomePage />);
     expect(await screen.findByText('30일 동안 36명 가입')).toBeInTheDocument();
     expect(screen.queryByText('할 일')).not.toBeInTheDocument();
@@ -249,7 +263,7 @@ describe('할 일', () => {
 
   it('창으로 돌아와도 다시 부르지 않고, 홈을 다시 열면 새로 받는다', async () => {
     signInAs('ROLE_MANAGER');
-    const called = mockTodos([1, 0, 0, 0]);
+    const called = mockTodos([1, 0, 0, 0, 0]);
     const { queryClient, unmount } = renderWithProviders(<HomePage />);
     await screen.findByRole('region', { name: '할 일' });
     act(() => {

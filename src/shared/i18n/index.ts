@@ -23,6 +23,7 @@ import koAuth from './locales/ko/auth.json';
 import koCommon from './locales/ko/common.json';
 import koCommonCode from './locales/ko/commonCode.json';
 import koDisplay from './locales/ko/display.json';
+import koInquiry from './locales/ko/inquiry.json';
 import koMember from './locales/ko/member.json';
 import koNotice from './locales/ko/notice.json';
 import koReport from './locales/ko/report.json';
@@ -41,6 +42,7 @@ export const resources = {
     auth: koAuth,
     commonCode: koCommonCode,
     display: koDisplay,
+    inquiry: koInquiry,
     member: koMember,
     notice: koNotice,
     report: koReport,
@@ -68,6 +70,7 @@ void i18n.use(initReactI18next).init({
     'auth',
     'commonCode',
     'display',
+    'inquiry',
     'member',
     'notice',
     'report',

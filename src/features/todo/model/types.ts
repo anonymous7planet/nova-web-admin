@@ -8,4 +8,6 @@ export interface TodoResponse {
   waitingApprovals: number;
   /** 영구 정지 결정을 기다리는 제재 (취소한 것 제외) */
   permanentReviews: number;
+  /** 답변하지 않은 고객센터 문의 */
+  unansweredInquiries: number;
 }

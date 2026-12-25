@@ -18,7 +18,14 @@
     "reportCount": "신고",
     "joinedFrom": "가입일 시작",
     "joinedTo": "가입일 끝",
-    "approval": "가입 승인"
+    "approval": "가입 승인",
+    "minAge": "나이 시작",
+    "maxAge": "나이 끝",
+    "city": "사는 시/도",
+    "reported": "신고받은 적",
+    "lastLoginFrom": "마지막 로그인 시작",
+    "lastLoginTo": "마지막 로그인 끝",
+    "sort": "정렬"
   },
   "status": {
     "PENDING": "가입 대기",
@@ -38,7 +45,9 @@
   "filter": {
     "submit": "검색",
     "reset": "조건 지우기",
-    "dateOrder": "시작일이 종료일보다 늦습니다."
+    "dateOrder": "시작일이 종료일보다 늦습니다.",
+    "ageRange": "0~120 사이 숫자로 입력해 주세요.",
+    "ageOrder": "시작 나이가 끝 나이보다 많습니다."
   },
   "contact": {
     "label": "이메일·휴대폰으로 찾기",
@@ -153,5 +162,14 @@
     "reports": "받은 신고",
     "sanctions": "제재 이력",
     "activityLogs": "관리자 활동 기록"
+  },
+  "reported": {
+    "true": "있음",
+    "false": "없음"
+  },
+  "sort": {
+    "JOINED": "최근 가입 순",
+    "LAST_LOGIN": "최근 로그인 순",
+    "REPORT_COUNT": "신고 많은 순"
   }
 }

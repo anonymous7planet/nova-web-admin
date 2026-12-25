@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { useNickname } from '@/shared/hooks/useNickname';
+import { AttachmentImage } from '@/shared/ui/AttachmentImage';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
@@ -16,7 +17,6 @@ import { SkeletonArea, SkeletonText } from '@/shared/ui/Skeleton';
 import { cn } from '@/shared/utils/cn';
 import { useReportMessages } from '../hooks/useReports';
 import type { ReportChatMessage, ReportDetail } from '../model/types';
-import { ReportImage } from './ReportImage';
 
 function Message({ message, nickname }: { message: ReportChatMessage; nickname: string }) {
   const { t } = useTranslation('report');
@@ -39,7 +39,7 @@ function Message({ message, nickname }: { message: ReportChatMessage; nickname: 
       {imageUrl &&
         (showImage ? (
           <div className="mt-1 w-56 max-w-full">
-            <ReportImage url={imageUrl} name={t('chat.imageName', { time: sentTime })} />
+            <AttachmentImage url={imageUrl} name={t('chat.imageName', { time: sentTime })} />
           </div>
         ) : (
           <Button
