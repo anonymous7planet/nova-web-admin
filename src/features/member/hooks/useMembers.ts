@@ -105,3 +105,36 @@ export function useRejectMember() {
     meta: SHOW_ERROR_ON_PAGE,
   });
 }
+
+export function useMemberMemos(userUuid: string, page: number) {
+  return useQuery({
+    queryKey: [...MEMBERS_KEY, 'memos', userUuid, page],
+    queryFn: () => memberApi.memos(userUuid, page),
+    placeholderData: keepPreviousData,
+    // 다른 관리자가 썼을 수 있어 열 때마다 새로 받는다
+    staleTime: 0,
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+}
+
+/** 메모 쓰기. 끝나면 그 회원의 메모를 다시 받는다 */
+export function useCreateMemo() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: memberApi.createMemo,
+    onSettled: (_data, _error, { userUuid }) =>
+      queryClient.invalidateQueries({ queryKey: [...MEMBERS_KEY, 'memos', userUuid] }),
+    // 입력 오류(violations)는 폼에서 입력칸에 연결한다
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+}
+
+/** 메모 삭제. 실패해도 다시 받는다 (다른 관리자가 먼저 지웠을 수 있다) */
+export function useDeleteMemo() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: memberApi.deleteMemo,
+    onSettled: (_data, _error, { userUuid }) =>
+      queryClient.invalidateQueries({ queryKey: [...MEMBERS_KEY, 'memos', userUuid] }),
+  });
+}

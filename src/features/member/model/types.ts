@@ -108,3 +108,14 @@ export interface MemberDetail {
   info: MemberInfo;
   images: ImageResponse[];
 }
+
+/** `MemberMemoDto.MemoResponse`: 관리자끼리만 보는 응대 기록. 글자는 HTML 이 아니므로 글자로만 보여 준다 */
+export interface MemberMemo {
+  memoId: number;
+  content: string;
+  /** 쓴 관리자의 아이디. 비어 있을 수 있다 */
+  writtenBy: string | null;
+  writtenAt: string;
+  /** 지금 로그인한 관리자가 지울 수 있는지 (쓴 사람이거나 최고관리자) */
+  deletable: boolean;
+}
