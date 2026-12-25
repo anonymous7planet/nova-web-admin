@@ -29,6 +29,7 @@ import koReport from './locales/ko/report.json';
 import koSanction from './locales/ko/sanction.json';
 import koSignupLimit from './locales/ko/signupLimit.json';
 import koStatistics from './locales/ko/statistics.json';
+import koTodo from './locales/ko/todo.json';
 import { toSupportedLanguage, type Language } from './languages';
 
 /** 번역 리소스: 언어 → 네임스페이스 → 문구 */
@@ -46,6 +47,7 @@ export const resources = {
     sanction: koSanction,
     signupLimit: koSignupLimit,
     statistics: koStatistics,
+    todo: koTodo,
   },
 } as const;
 
@@ -72,6 +74,7 @@ void i18n.use(initReactI18next).init({
     'sanction',
     'signupLimit',
     'statistics',
+    'todo',
   ],
   defaultNS: 'common',
   interpolation: { escapeValue: false }, // React 가 이미 XSS 를 막아 준다

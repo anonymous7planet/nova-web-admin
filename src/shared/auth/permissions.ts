@@ -24,6 +24,7 @@ const MANAGER_UP: readonly AdminRoleCode[] = [...ADMIN_UP, AdminRoleCode.MANAGER
 const SYSTEM_ONLY: readonly AdminRoleCode[] = [AdminRoleCode.SYSTEM_ADMIN];
 
 const PERMISSIONS = {
+  'todo:view': MANAGER_UP,
   'member:view': MANAGER_UP,
   'member:approve': MANAGER_UP,
   'member:logout': MANAGER_UP,
