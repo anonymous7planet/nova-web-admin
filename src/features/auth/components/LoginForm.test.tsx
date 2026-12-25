@@ -112,7 +112,7 @@ describe('LoginForm (관리자)', () => {
         HttpResponse.json(
           fail({
             code: 'COMMON-400-01',
-            violations: [{ field: 'loginId', message: '아이디를 확인하세요.' }],
+            violations: [{ field: 'body.loginId', message: '아이디를 확인하세요.' }],
           }),
           { status: 400 },
         ),

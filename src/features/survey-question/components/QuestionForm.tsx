@@ -69,11 +69,7 @@ export function QuestionForm({ question, onDone, onCancel }: QuestionFormProps) 
       allowLeave();
       onDone(saved);
     } catch (error) {
-      const connected = applyServerViolations(error, setError, {
-        // 서버는 요청을 감싼 `{ body }` 부터 센 이름을 보낸다 (예: `body.choices[1].text`)
-        mapField: (field) => field.replace(/^body\./, ''),
-      });
-      if (!connected) handleApiError(error);
+      if (!applyServerViolations(error, setError)) handleApiError(error);
     }
   });
 

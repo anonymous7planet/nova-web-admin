@@ -46,6 +46,26 @@ describe('applyServerViolations', () => {
     );
   });
 
+  it('요청을 감싼 body 부터 센 이름에서 앞의 body 를 떼고, mapField 에도 뗀 이름을 준다', () => {
+    const setError = vi.fn();
+    applyServerViolations(
+      apiError([
+        { field: 'body.email', message: 'a' },
+        { field: 'body.choices[1].text', message: 'b' },
+        { field: 'body.passwordMatch', message: 'c' },
+        { field: 'bodyType', message: 'd' },
+      ]),
+      setError,
+      { mapField: (field) => (field === 'passwordMatch' ? 'passwordConfirm' : field) },
+    );
+    expect(setError.mock.calls.map(([field]) => field as string)).toEqual([
+      'email',
+      'choices[1].text',
+      'passwordConfirm',
+      'bodyType',
+    ]);
+  });
+
   it('violations 가 없거나 다른 오류면 false', () => {
     const setError = vi.fn();
     expect(applyServerViolations(apiError([]), setError)).toBe(false);

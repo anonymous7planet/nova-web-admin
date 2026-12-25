@@ -135,7 +135,7 @@ describe('SignupLimitPage', () => {
       HttpResponse.json(
         fail({
           code: 'COMMON-400-01',
-          violations: [{ field: 'maxMale', message: '가입 인원은 0 이상으로 입력해주세요.' }],
+          violations: [{ field: 'body.maxMale', message: '가입 인원은 0 이상으로 입력해주세요.' }],
         }),
         { status: 400 },
       ),
