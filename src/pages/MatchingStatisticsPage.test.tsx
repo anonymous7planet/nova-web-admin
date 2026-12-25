@@ -1,0 +1,152 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { http as mock, HttpResponse } from 'msw';
+import { fail, ok } from '@/test/msw/fixtures';
+import { API } from '@/test/msw/handlers';
+import { server } from '@/test/msw/server';
+import { renderWithProviders } from '@/test/render';
+import MatchingStatisticsPage from './MatchingStatisticsPage';
+
+const SUMMARY = API('/api/auth/v1/admin/statistics/matching');
+const DAILY = API('/api/auth/v1/admin/statistics/matching/daily');
+
+const summary = {
+  recommendations: { total: 1300, viewed: 180, requested: 60, viewRate: 60, requestRate: 20.5 },
+  friendRequests: {
+    total: 50,
+    accepted: 20,
+    rejected: 10,
+    pending: 10,
+    expired: 5,
+    cancelled: 3,
+    separated: 2,
+    acceptanceRate: 50,
+  },
+  scores: [
+    { from: 0, to: 9, recommendations: 0, requests: 0, friends: 0 },
+    { from: 90, to: 100, recommendations: 40, requests: 12, friends: 6 },
+  ],
+};
+
+/** 12월 24일까지 days 일. 마지막 날만 소개 9, 요청 4, 친구 2 이고 나머지는 1·0·0 */
+const daily = (days: number) =>
+  Array.from({ length: days }, (_, index) => {
+    const last = index === days - 1;
+    return {
+      date: new Date(Date.UTC(2026, 11, 24 - (days - 1 - index))).toISOString().slice(0, 10),
+      recommendations: last ? 9 : 1,
+      requests: last ? 4 : 0,
+      friends: last ? 2 : 0,
+    };
+  });
+
+/** 매칭 통계 API. 요청한 기간이 쌓인다 */
+function mockApi(response: object = summary) {
+  const calls: string[] = [];
+  const daysOf = (request: Request) => new URL(request.url).searchParams.get('days');
+  server.use(
+    mock.get(SUMMARY, ({ request }) => {
+      calls.push(`summary ${daysOf(request)}`);
+      return HttpResponse.json(ok(response));
+    }),
+    mock.get(DAILY, ({ request }) => {
+      calls.push(`daily ${daysOf(request)}`);
+      return HttpResponse.json(ok(daily(Number(daysOf(request)))));
+    }),
+  );
+  return calls;
+}
+
+const forbidden = () =>
+  HttpResponse.json(fail({ code: 'COMMON-403-01', message: '접근 권한이 없습니다.' }), {
+    status: 403,
+  });
+
+const tiles = async () => within(await screen.findByLabelText('매칭 현황'));
+
+describe('매칭 현황', () => {
+  it('소개 수와 비율을 보여 준다', async () => {
+    mockApi();
+    renderWithProviders(<MatchingStatisticsPage />);
+    const list = await tiles();
+    expect(list.getByText('소개').parentElement).toHaveTextContent('1,300건');
+    expect(list.getByText('프로필 열람률').parentElement).toHaveTextContent('60.0%소개 중 180건');
+    expect(list.getByText('요청률').parentElement).toHaveTextContent('20.5%소개 중 60건');
+    expect(list.getByText('수락률').parentElement).toHaveTextContent('50.0%');
+  });
+
+  it('계산할 기록이 없는 비율은 0%가 아니라 기록 없음으로, 진짜 0은 0.0%로 보여 준다', async () => {
+    mockApi({
+      ...summary,
+      recommendations: { total: 0, viewed: 0, requested: 0, viewRate: null, requestRate: null },
+      friendRequests: { ...summary.friendRequests, acceptanceRate: 0 },
+    });
+    renderWithProviders(<MatchingStatisticsPage />);
+    const list = await tiles();
+    expect(list.getByText('프로필 열람률').parentElement).toHaveTextContent('기록 없음');
+    expect(list.getByText('요청률').parentElement).toHaveTextContent('기록 없음');
+    expect(list.getByText('수락률').parentElement).toHaveTextContent('0.0%');
+  });
+
+  it('친구 요청 결과 6가지와 점수 구간을 높은 점수부터 보여 준다', async () => {
+    mockApi();
+    renderWithProviders(<MatchingStatisticsPage />);
+    const results = within(await screen.findByRole('table', { name: '친구 요청 결과' }));
+    expect(results.getAllByRole('row')).toHaveLength(7); // 제목 + 6개
+    expect(results.getByRole('rowheader', { name: '수락' }).closest('tr')).toHaveTextContent(
+      '20건40%',
+    );
+    const rows = within(screen.getByRole('table', { name: '점수 구간별 결과' })).getAllByRole(
+      'row',
+    );
+    expect(rows[1]).toHaveTextContent('90~100점40건12건 (30%)6건 (15%)');
+    // 소개가 없는 구간은 비율을 붙이지 않는다
+    expect(rows[2]).toHaveTextContent(/^0~9점0건0건0건$/);
+  });
+
+  it('실패해도 일별 추이는 보이고, 다시 시도할 수 있다', async () => {
+    mockApi();
+    server.use(mock.get(SUMMARY, forbidden, { once: true }));
+    const { user } = renderWithProviders(<MatchingStatisticsPage />);
+    expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
+    expect(await screen.findByTestId('matching-friends')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '다시 시도' }));
+    expect(await screen.findByLabelText('매칭 현황')).toBeInTheDocument();
+  });
+});
+
+describe('일별 매칭 추이', () => {
+  it('기간을 바꾸면 현황과 추이를 함께 다시 조회한다', async () => {
+    const calls = mockApi();
+    const { user } = renderWithProviders(<MatchingStatisticsPage />, { route: '/?days=15' });
+    await screen.findByTestId('matching-requests');
+    expect(calls.toSorted()).toEqual(['daily 30', 'summary 30']);
+    await user.selectOptions(screen.getByLabelText('기간'), '7');
+    await waitFor(() =>
+      expect(calls.toSorted()).toEqual(['daily 30', 'daily 7', 'summary 30', 'summary 7']),
+    );
+  });
+
+  it('소개·요청·친구를 따로 그리고, 막대에 올리면 값을 보여 준다', async () => {
+    mockApi();
+    renderWithProviders(<MatchingStatisticsPage />, { route: '/?days=7' });
+    const chart = await screen.findByTestId('matching-recommendations');
+    const bars = chart.querySelectorAll('[data-date]');
+    expect(bars).toHaveLength(7);
+    fireEvent.pointerEnter(bars[6]!);
+    expect(within(chart).getByText('9건')).toBeInTheDocument();
+    expect(within(chart).getByText('2026-12-24 (오늘)')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '소개' }).parentElement).toHaveTextContent('15건');
+    expect(screen.getByRole('heading', { name: '친구가 됨' }).parentElement).toHaveTextContent(
+      '2건',
+    );
+  });
+
+  it('표에는 최근 날짜부터 나온다', async () => {
+    mockApi();
+    const { user } = renderWithProviders(<MatchingStatisticsPage />, { route: '/?days=7' });
+    await user.click(await screen.findByText('표로 보기'));
+    const rows = within(screen.getByRole('table', { name: '일별 매칭 추이' })).getAllByRole('row');
+    expect(rows).toHaveLength(8);
+    expect(rows[1]).toHaveTextContent('2026-12-249건4건2건');
+  });
+});

@@ -54,6 +54,8 @@ describe('역할별 메뉴 권한', () => {
       signedInAs(role);
       renderApp('/');
       expect(await screen.findByRole('link', { name: '설정' })).toBeInTheDocument();
+      // 통계는 모든 관리자가 본다
+      expect(screen.getByRole('link', { name: '매칭 통계' })).toBeInTheDocument();
       expect(screen.queryAllByRole('link', { name: '가입 인원 제한' })).toHaveLength(
         visible ? 1 : 0,
       );

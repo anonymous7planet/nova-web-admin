@@ -1,4 +1,4 @@
-import { axisTicks, labelIndexes, toSignupDays } from './chart';
+import { axisTicks, labelIndexes, toStatisticsDays } from './chart';
 
 it.each([
   [0, [0, 1]],
@@ -26,5 +26,5 @@ it.each([
   [15, 30],
   [0, 30],
 ])('주소의 기간 %d 은(는) %d일로 읽는다', (value, days) => {
-  expect(toSignupDays(value)).toBe(days);
+  expect(toStatisticsDays(value)).toBe(days);
 });

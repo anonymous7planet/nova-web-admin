@@ -17,6 +17,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', labelKey: 'nav.home', end: true },
+  { to: '/matching-statistics', labelKey: 'nav.matchingStatistics' },
   { to: '/members', labelKey: 'nav.members', permission: 'member:view' },
   { to: '/reports', labelKey: 'nav.reports', permission: 'report:view' },
   { to: '/sanctions', labelKey: 'nav.sanctions', permission: 'sanction:view' },

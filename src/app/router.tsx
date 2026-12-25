@@ -31,6 +31,10 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, lazy: () => import('@/pages/HomePage').then(toRoute) },
               {
+                path: '/matching-statistics',
+                lazy: () => import('@/pages/MatchingStatisticsPage').then(toRoute),
+              },
+              {
                 element: <RequirePermission permission="member:view" />,
                 children: [
                   {

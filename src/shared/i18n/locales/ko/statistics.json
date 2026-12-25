@@ -38,5 +38,45 @@
     "40S": "40대",
     "50S": "50대",
     "OVER_60": "60세 이상"
+  },
+  "matching": {
+    "title": "매칭 통계",
+    "description": "오늘을 포함한 기간의 소개와 친구 요청입니다. 하루는 한국 시간 0시부터이고, 탈퇴한 회원의 기록도 셉니다.",
+    "cases": "{{value}}건",
+    "noRate": "기록 없음",
+    "recommendations": "소개",
+    "requests": "친구 요청",
+    "friends": "친구가 됨",
+    "tiles": {
+      "label": "매칭 현황",
+      "recommendations": "소개",
+      "recommendationsHint": "기간 안에 소개한 수",
+      "viewRate": "프로필 열람률",
+      "viewRateHint": "소개 중 {{value}}건 열람",
+      "requestRate": "요청률",
+      "requestRateHint": "소개 중 {{value}}건 요청",
+      "acceptanceRate": "수락률",
+      "acceptanceRateHint": "답을 기다리는 요청 제외"
+    },
+    "results": {
+      "title": "친구 요청 결과",
+      "description": "기간 안에 보낸 요청 {{value}}건의 지금 상태입니다. 보낸 날이 기준이라 요청률의 건수와 다를 수 있습니다.",
+      "accepted": "수락",
+      "rejected": "거절",
+      "pending": "대기 중",
+      "expired": "기한 지남",
+      "cancelled": "요청 취소",
+      "separated": "차단·신고"
+    },
+    "scores": {
+      "title": "점수 구간별 결과",
+      "description": "괄호는 그 구간에서 소개한 수 대비 비율입니다.",
+      "score": "소개 점수",
+      "range": "{{from}}~{{to}}점"
+    },
+    "trend": {
+      "title": "일별 매칭 추이",
+      "description": "친구가 된 수는 요청한 날이 아니라 수락한 날로 셉니다."
+    }
   }
 }

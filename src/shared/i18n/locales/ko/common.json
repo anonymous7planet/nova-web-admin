@@ -5,6 +5,7 @@
   },
   "nav": {
     "home": "홈",
+    "matchingStatistics": "매칭 통계",
     "members": "회원 관리",
     "reports": "신고 관리",
     "sanctions": "제재 관리",

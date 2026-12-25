@@ -1,4 +1,4 @@
-/** 회원 통계 타입 (nova-api auth 서비스 `MemberStatisticsDto` 와 1:1) */
+/** 통계 타입 (nova-api auth 서비스 `MemberStatisticsDto`, `MatchingStatisticsDto` 와 1:1) */
 
 /** `CountResponse`: 항목별 회원 수. 값을 정하지 않은 회원이 있을 때만 끝에 `UNKNOWN` 이 붙는다 */
 export interface CountResponse {
@@ -26,4 +26,53 @@ export interface DailySignupResponse {
   /** `YYYY-MM-DD` (한국 시간) */
   date: string;
   count: number;
+}
+
+/** `SummaryResponse`: 매칭 현황. 탈퇴한 회원의 기록도 센다. 비율은 퍼센트(60.0)이고 계산할 기록이 없으면 null */
+export interface MatchingSummaryResponse {
+  /** 기간 안에 소개한 것 */
+  recommendations: {
+    total: number;
+    viewed: number;
+    requested: number;
+    viewRate: number | null;
+    requestRate: number | null;
+  };
+  /** 기간 안에 보낸 친구 요청의 지금 결과 */
+  friendRequests: {
+    total: number;
+    /** 답을 기다리는 요청은 빼고 계산한다 */
+    acceptanceRate: number | null;
+  } & Record<FriendRequestResult, number>;
+  /** 낮은 구간부터 10개 */
+  scores: MatchingScoreResponse[];
+}
+
+/** 친구 요청의 결과. 모두 더하면 전체 요청 수다 */
+export const FRIEND_REQUEST_RESULTS = [
+  'accepted',
+  'rejected',
+  'pending',
+  'expired',
+  'cancelled',
+  'separated',
+] as const;
+export type FriendRequestResult = (typeof FRIEND_REQUEST_RESULTS)[number];
+
+/** `ScoreResponse`: 점수 구간별 소개 결과 */
+export interface MatchingScoreResponse {
+  from: number;
+  to: number;
+  recommendations: number;
+  requests: number;
+  friends: number;
+}
+
+/** `DailyResponse`: 하루 매칭 수. friends 는 수락한 날로 센다 */
+export interface DailyMatchingResponse {
+  /** `YYYY-MM-DD` (한국 시간) */
+  date: string;
+  recommendations: number;
+  requests: number;
+  friends: number;
 }
