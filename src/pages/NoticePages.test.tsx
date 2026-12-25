@@ -102,6 +102,7 @@ const inDialog = () => within(screen.getByRole('dialog'));
 const fill = (label: string | RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const fillRequired = () => {
+  fill('사이트*', 'NOVA_WEB');
   fill('한국어 제목*', '새 소식');
   fill('영어 제목*', 'News');
   fill('한국어 본문*', '첫 줄\n둘째 줄');
@@ -249,7 +250,7 @@ describe('공지사항 등록·수정', () => {
       [
         'create',
         {
-          site: 'NOVA_APP',
+          site: 'NOVA_WEB',
           title: '새 소식',
           titleEn: 'News',
           titleJa: null,

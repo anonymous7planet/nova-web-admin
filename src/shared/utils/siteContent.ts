@@ -1,9 +1,9 @@
 /**
- * 관리자가 사이트에 올리는 글(팝업·배너, 공지사항)이 함께 쓰는 값과 변환
+ * 관리자가 사이트에 올리는 글(팝업·배너, 공지사항, FAQ)이 함께 쓰는 값과 변환
  */
 
 /** 글을 올릴 사이트. 서버에 사이트가 늘면 번역(`common.json` 의 `site`)과 함께 추가한다 */
-export const SITES = ['NOVA_APP'] as const;
+export const SITES = ['NOVA_APP', 'NOVA_WEB'] as const;
 
 /** 언어별 입력칸 이름의 끝 글자 (예: `title` + `En`). 한국어·영어만 필수다 */
 export const LANGUAGES = [

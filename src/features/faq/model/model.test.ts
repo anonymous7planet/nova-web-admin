@@ -3,6 +3,7 @@ import { sanitizeFaqQuery, toRequestParams } from './faqQuery';
 
 const VALID: FaqFormValues = {
   ...EMPTY_FORM,
+  site: 'NOVA_WEB',
   category: 'ACCOUNT',
   question: '탈퇴는 어떻게 하나요?',
   questionEn: 'How do I leave?',
@@ -13,6 +14,7 @@ const VALID: FaqFormValues = {
 
 it.each<[string, Partial<FaqFormValues>, string[][]]>([
   ['모두 맞음', {}, []],
+  ['사이트를 고르지 않음', { site: '' }, [['site', 'validation.select']]],
   ['분류를 고르지 않음', { category: '' }, [['category', 'validation.select']]],
   ['한국어 질문 없음', { question: ' ' }, [['question', 'validation.required']]],
   ['질문 200자', { questionEn: 'a'.repeat(200) }, []],
@@ -22,7 +24,8 @@ it.each<[string, Partial<FaqFormValues>, string[][]]>([
   ['답변 2,001자', { answerZh: '가'.repeat(2001) }, [['answerZh', 'validation.tooLong']]],
   ['순서 없음', { sortOrder: '' }, [['sortOrder', 'validation.required']]],
   ['순서가 숫자가 아님', { sortOrder: '-1' }, [['sortOrder', 'validation.wholeNumber']]],
-  ['순서가 너무 큼', { sortOrder: '2147483648' }, [['sortOrder', 'validation.numberTooLarge']]],
+  ['순서 9999', { sortOrder: '9999' }, []],
+  ['순서 10000', { sortOrder: '10000' }, [['sortOrder', 'faq:form.sortTooLarge']]],
 ])('입력 규칙: %s', (_name, overrides, issues) => {
   const result = faqSchema.safeParse({ ...VALID, ...overrides });
   expect((result.error?.issues ?? []).map(({ path, message }) => [path[0], message])).toEqual(

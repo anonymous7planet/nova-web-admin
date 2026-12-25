@@ -3,7 +3,6 @@ import { z } from 'zod';
 import {
   fromInputDateTime,
   INPUT_DATE_TIME_REGEX,
-  SITES,
   toInputDateTime,
 } from '@/shared/utils/siteContent';
 import type { NoticeResponse, SaveRequest } from './types';
@@ -33,7 +32,8 @@ export const noticeSchema = z.object({
 export type NoticeFormValues = z.infer<typeof noticeSchema>;
 
 export const EMPTY_FORM: NoticeFormValues = {
-  site: SITES[0],
+  // 어느 사이트에 나갈지 직접 고르게 한다
+  site: '',
   title: '',
   titleEn: '',
   titleJa: '',

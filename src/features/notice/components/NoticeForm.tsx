@@ -85,7 +85,13 @@ export function NoticeForm({ notice, onDone, onCancel }: NoticeFormProps) {
       <Card as="section" title={t('detail.settings')}>
         <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <FormField label={t('field.site')} htmlFor="site" error={errors.site?.message} required>
-            <Select id="site" options={sites} invalid={!!errors.site} {...register('site')} />
+            <Select
+              id="site"
+              placeholder={tc('selectSite')}
+              options={sites}
+              invalid={!!errors.site}
+              {...register('site')}
+            />
           </FormField>
           <FormField
             label={t('field.publishAt')}

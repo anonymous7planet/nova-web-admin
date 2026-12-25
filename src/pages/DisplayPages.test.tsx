@@ -189,6 +189,7 @@ describe('팝업·배너 상세', () => {
 
 describe('팝업·배너 등록', () => {
   const fillRequired = () => {
+    fill('사이트*', 'NOVA_WEB');
     fill('한국어 제목*', '새 소식');
     fill('영어 제목*', 'News');
     fill('한국어 본문*', '첫 줄\n둘째 줄');
@@ -210,7 +211,7 @@ describe('팝업·배너 등록', () => {
       [
         'create',
         {
-          site: 'NOVA_APP',
+          site: 'NOVA_WEB',
           shape: 'CENTER_POPUP',
           audience: 'ALL',
           title: '새 소식',

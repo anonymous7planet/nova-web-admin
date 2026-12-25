@@ -1,11 +1,10 @@
-/** FAQ 등록·수정 폼의 입력 규칙과 서버 값 변환 */
+/** FAQ 등록·수정 폼의 입력 규칙과 서버 값 변환 (규칙은 서버 `FaqDto` 와 같음) */
 import { z } from 'zod';
-import { MAX_LIMIT } from '@/shared/utils/limitValue';
-import { SITES } from '@/shared/utils/siteContent';
 import { FAQ_CATEGORIES, type FaqCategory, type FaqResponse, type SaveRequest } from './types';
 
 export const QUESTION_MAX = 200;
 export const ANSWER_MAX = 2000;
+export const SORT_ORDER_MAX = 9999;
 
 const text = (max: number) => z.string().trim().max(max, 'validation.tooLong');
 const required = (max: number) => text(max).min(1, 'validation.required');
@@ -29,12 +28,13 @@ export const faqSchema = z.object({
     .trim()
     .min(1, 'validation.required')
     .refine((value) => value === '' || /^\d+$/.test(value), 'validation.wholeNumber')
-    .refine((value) => !(Number(value) > MAX_LIMIT), 'validation.numberTooLarge'),
+    .refine((value) => !(Number(value) > SORT_ORDER_MAX), 'faq:form.sortTooLarge'),
 });
 export type FaqFormValues = z.infer<typeof faqSchema>;
 
 export const EMPTY_FORM: FaqFormValues = {
-  site: SITES[0],
+  // 어느 사이트에 나갈지 직접 고르게 한다
+  site: '',
   category: '',
   question: '',
   questionEn: '',
