@@ -5,8 +5,9 @@
  */
 import type { Permission } from '@/shared/auth/permissions';
 
-/** 메뉴 묶음. 이 순서로 보인다. 제목은 common.json 의 `nav.group`, `settings` 는 메뉴가 하나라 제목이 없다 */
+/** 메뉴 묶음. 이 순서로 보인다. 제목은 common.json 의 `nav.group`. `home` 과 `settings` 는 묶지 않고 바로 간다 */
 export const NAV_GROUPS = [
+  'home',
   'statistics',
   'members',
   'support',
@@ -28,7 +29,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/', group: 'statistics', labelKey: 'nav.home', end: true },
+  { to: '/', group: 'home', labelKey: 'nav.home', end: true },
   { to: '/matching-statistics', group: 'statistics', labelKey: 'nav.matchingStatistics' },
   { to: '/survey-statistics', group: 'statistics', labelKey: 'nav.surveyStatistics' },
   { to: '/members', group: 'members', labelKey: 'nav.members', permission: 'member:view' },
@@ -89,3 +90,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
   },
   { to: '/settings', group: 'settings', labelKey: 'nav.settings' },
 ];
+
+/** 이 주소의 화면이 든 묶음. 상세·수정 화면도 목록의 묶음을 따른다. 메뉴에 없는 주소면 null */
+export function groupOfPath(pathname: string): NavGroup | null {
+  const item = NAV_ITEMS.find(({ to }) => pathname === to || pathname.startsWith(`${to}/`));
+  return item?.group ?? null;
+}

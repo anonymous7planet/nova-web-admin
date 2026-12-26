@@ -7,7 +7,6 @@
  */
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { hasPermission } from '@/shared/auth/permissions';
 import { useAdminRole, usePermission } from '@/shared/auth/usePermission';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { Card } from '@/shared/ui/Card';
@@ -15,24 +14,7 @@ import { ErrorState } from '@/shared/ui/ErrorState';
 import { Skeleton, SkeletonArea } from '@/shared/ui/Skeleton';
 import { cn } from '@/shared/utils/cn';
 import { useTodos } from '../hooks/useTodos';
-
-/** `permission` 은 그 일을 처리할 수 있는 권한 */
-const TODOS = [
-  { key: 'receivedReports', to: '/reports?status=RECEIVED', permission: 'report:review' },
-  { key: 'reviewedReports', to: '/reports?status=REVIEWED', permission: 'report:confirm' },
-  { key: 'waitingApprovals', to: '/members?approval=WAITING', permission: 'member:approve' },
-  {
-    key: 'permanentReviews',
-    to: '/sanctions?type=PERMANENT_REVIEW',
-    permission: 'sanction:permanent',
-  },
-  { key: 'unansweredInquiries', to: '/inquiries?status=RECEIVED', permission: 'inquiry:answer' },
-  {
-    key: 'unansweredGuestInquiries',
-    to: '/guest-inquiries?status=RECEIVED',
-    permission: 'inquiry:answer',
-  },
-] as const;
+import { todosOf } from '../model/todos';
 
 export function TodoCard() {
   return usePermission('todo:view') ? <TodoCounts /> : null;
@@ -55,11 +37,7 @@ function TodoCounts() {
     );
   }
 
-  // 처리할 수 없는 일과 서버가 주지 않은 개수는 빼고 그린다
-  const todos = TODOS.flatMap(({ key, to, permission }) => {
-    const count = data[key];
-    return count === undefined || !hasPermission(role, permission) ? [] : [{ key, to, count }];
-  });
+  const todos = todosOf(data, role);
 
   return (
     <Card as="section" title={t('title')}>

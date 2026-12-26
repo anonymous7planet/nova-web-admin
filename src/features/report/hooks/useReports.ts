@@ -1,5 +1,6 @@
 /** 신고 조회·검토 훅 (TanStack Query) */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRefreshTodos } from '@/shared/hooks/useRefreshTodos';
 import { reportApi } from '../api/reportApi';
 import type { ReportQuery } from '../model/reportQuery';
 
@@ -40,9 +41,11 @@ export function useReportMessages(reportId: number) {
 
 /** 신고 1차 검토 */
 export function useReviewReport() {
+  const refreshTodos = useRefreshTodos();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: reportApi.handle,
+    onSuccess: refreshTodos,
     // 실패해도 다시 받는다 (다른 관리자가 먼저 처리했으면 그 결과가 보인다)
     onSettled: () => queryClient.invalidateQueries({ queryKey: REPORTS_KEY }),
     // 오류는 폼에서 처리한다
@@ -52,9 +55,11 @@ export function useReviewReport() {
 
 /** 신고 2차 확인. 확정하면 제재하므로 제재와 회원 정보도 다시 받는다 */
 export function useConfirmReport() {
+  const refreshTodos = useRefreshTodos();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: reportApi.confirm,
+    onSuccess: refreshTodos,
     onSettled: () =>
       Promise.all(
         [REPORTS_KEY, ['sanctions'], ['members']].map((queryKey) =>

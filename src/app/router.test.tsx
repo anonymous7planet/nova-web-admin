@@ -43,6 +43,7 @@ function signedInAs(role: string) {
   );
 }
 
+/** 접힌 묶음의 메뉴까지 찾으려면 `hidden: true` 를 준다 */
 describe('역할별 메뉴 권한', () => {
   const LIMIT_API = API('/api/auth/v1/admin/signup-limit');
 
@@ -58,24 +59,44 @@ describe('역할별 메뉴 권한', () => {
       renderApp('/');
       expect(await screen.findByRole('link', { name: '설정' })).toBeInTheDocument();
       // 통계는 모든 관리자가 본다
-      expect(screen.getByRole('link', { name: '매칭 통계' })).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: '설문 통계' })).toBeInTheDocument();
-      expect(screen.queryAllByRole('link', { name: '소개 점수 비율' })).toHaveLength(
+      expect(screen.getByRole('link', { name: '매칭 통계', hidden: true })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: '설문 통계', hidden: true })).toBeInTheDocument();
+      expect(screen.queryAllByRole('link', { name: '소개 점수 비율', hidden: true })).toHaveLength(
         visible ? 1 : 0,
       );
-      expect(screen.queryAllByRole('link', { name: '가입 인원 제한' })).toHaveLength(
+      expect(screen.queryAllByRole('link', { name: '가입 인원 제한', hidden: true })).toHaveLength(
         visible ? 1 : 0,
       );
-      expect(screen.queryAllByRole('link', { name: '회원 관리' })).toHaveLength(visible ? 1 : 0);
-      expect(screen.queryAllByRole('link', { name: '공통 코드' })).toHaveLength(visible ? 1 : 0);
-      expect(screen.queryAllByRole('link', { name: '팝업·배너' })).toHaveLength(visible ? 1 : 0);
-      expect(screen.queryAllByRole('link', { name: '공지사항' })).toHaveLength(visible ? 1 : 0);
-      expect(screen.queryAllByRole('link', { name: '신고 관리' })).toHaveLength(visible ? 1 : 0);
-      expect(screen.queryAllByRole('link', { name: '제재 관리' })).toHaveLength(visible ? 1 : 0);
-      expect(screen.queryAllByRole('link', { name: '문의 관리' })).toHaveLength(visible ? 1 : 0);
-      expect(screen.queryAllByRole('link', { name: '비회원 문의' })).toHaveLength(visible ? 1 : 0);
-      expect(screen.queryAllByRole('link', { name: 'FAQ' })).toHaveLength(visible ? 1 : 0);
-      expect(screen.queryAllByRole('link', { name: '맞선 설문' })).toHaveLength(visible ? 1 : 0);
+      expect(screen.queryAllByRole('link', { name: '회원 관리', hidden: true })).toHaveLength(
+        visible ? 1 : 0,
+      );
+      expect(screen.queryAllByRole('link', { name: '공통 코드', hidden: true })).toHaveLength(
+        visible ? 1 : 0,
+      );
+      expect(screen.queryAllByRole('link', { name: '팝업·배너', hidden: true })).toHaveLength(
+        visible ? 1 : 0,
+      );
+      expect(screen.queryAllByRole('link', { name: '공지사항', hidden: true })).toHaveLength(
+        visible ? 1 : 0,
+      );
+      expect(screen.queryAllByRole('link', { name: '신고 관리', hidden: true })).toHaveLength(
+        visible ? 1 : 0,
+      );
+      expect(screen.queryAllByRole('link', { name: '제재 관리', hidden: true })).toHaveLength(
+        visible ? 1 : 0,
+      );
+      expect(screen.queryAllByRole('link', { name: '문의 관리', hidden: true })).toHaveLength(
+        visible ? 1 : 0,
+      );
+      expect(screen.queryAllByRole('link', { name: '비회원 문의', hidden: true })).toHaveLength(
+        visible ? 1 : 0,
+      );
+      expect(screen.queryAllByRole('link', { name: 'FAQ', hidden: true })).toHaveLength(
+        visible ? 1 : 0,
+      );
+      expect(screen.queryAllByRole('link', { name: '맞선 설문', hidden: true })).toHaveLength(
+        visible ? 1 : 0,
+      );
     },
   );
 
@@ -87,7 +108,7 @@ describe('역할별 메뉴 권한', () => {
     signedInAs(role);
     renderApp('/');
     await screen.findByRole('link', { name: '설정' });
-    expect(screen.queryAllByRole('link', { name: '수동 매칭' })).toHaveLength(count);
+    expect(screen.queryAllByRole('link', { name: '수동 매칭', hidden: true })).toHaveLength(count);
   });
 
   it.each(['/manual-matchings', '/members/uuid-1/matching-candidates'])(
@@ -107,9 +128,13 @@ describe('역할별 메뉴 권한', () => {
     signedInAs(role);
     renderApp('/');
     await screen.findByRole('link', { name: '설정' });
-    expect(screen.queryAllByRole('link', { name: '관리자 계정' })).toHaveLength(count);
-    expect(screen.queryAllByRole('link', { name: '활동 기록' })).toHaveLength(count);
-    expect(screen.queryAllByRole('link', { name: '관리자 인원 제한' })).toHaveLength(count);
+    expect(screen.queryAllByRole('link', { name: '관리자 계정', hidden: true })).toHaveLength(
+      count,
+    );
+    expect(screen.queryAllByRole('link', { name: '활동 기록', hidden: true })).toHaveLength(count);
+    expect(screen.queryAllByRole('link', { name: '관리자 인원 제한', hidden: true })).toHaveLength(
+      count,
+    );
   });
 
   it('매니저는 공지사항·FAQ·팝업·배너·맞선 설문 등록·수정 화면을 주소로도 열 수 없다', async () => {
@@ -155,11 +180,15 @@ describe('역할별 메뉴 권한', () => {
   it('토큰이 재발급되어 역할이 바뀌면 메뉴도 바로 바뀐다', async () => {
     signedInAs('ROLE_MANAGER');
     renderApp('/');
-    expect(await screen.findByRole('link', { name: '가입 인원 제한' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: '가입 인원 제한', hidden: true }),
+    ).toBeInTheDocument();
     act(() =>
       tokenStore.setTokens({ ...tokenInfo('new'), accessToken: accessTokenOf('ROLE_ANALYST') }),
     );
-    expect(screen.queryByRole('link', { name: '가입 인원 제한' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: '가입 인원 제한', hidden: true }),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -229,11 +258,45 @@ describe('관리자 화면 흐름', () => {
 });
 
 describe('메뉴 묶음', () => {
-  it('묶음마다 제목과 함께 보여 준다', async () => {
+  const TODOS = API('/api/auth/v1/admin/todos');
+  const group = (name: string) => screen.findByRole('button', { name: new RegExp(`^${name}`) });
+  const linksOf = (name: string) =>
+    within(screen.getByRole('list', { name: new RegExp(`^${name}`) }))
+      .getAllByRole('link')
+      .map((link) => link.textContent);
+
+  /** 할 일 API. 부를 때마다 calls 가 늘고, 신고는 부를 때마다 하나씩 준다 */
+  function mockTodos() {
+    const calls = vi.fn();
+    server.use(
+      mock.get(TODOS, () => {
+        calls();
+        return HttpResponse.json(
+          ok({
+            receivedReports: 121 - calls.mock.calls.length,
+            reviewedReports: 3,
+            waitingApprovals: 5,
+            permanentReviews: 2,
+            unansweredInquiries: 1,
+            unansweredGuestInquiries: 0,
+          }),
+        );
+      }),
+    );
+    return calls;
+  }
+
+  it('홈에서는 모두 접혀 있고, 누른 묶음만 펼친다', async () => {
     signedInAs('ROLE_SYSTEM');
-    renderApp('/');
-    const members = within(await screen.findByRole('list', { name: '회원' }));
-    expect(members.getAllByRole('link').map((link) => link.textContent)).toEqual([
+    const { user } = renderApp('/');
+    const members = await group('회원');
+    for (const name of ['통계', '회원', '고객센터', '콘텐츠', '시스템']) {
+      expect(await group(name)).toHaveAttribute('aria-expanded', 'false');
+    }
+    expect(screen.getByRole('link', { name: '홈' })).toBeInTheDocument();
+    await user.click(members);
+    expect(members).toHaveAttribute('aria-expanded', 'true');
+    expect(linksOf('회원')).toEqual([
       '회원 관리',
       '수동 매칭',
       '신고 관리',
@@ -241,18 +304,100 @@ describe('메뉴 묶음', () => {
       '가입 인원 제한',
       '소개 점수 비율',
     ]);
-    for (const name of ['통계', '고객센터', '콘텐츠', '시스템']) {
-      expect(screen.getByRole('list', { name })).toBeInTheDocument();
-    }
+    await user.click(await group('통계'));
+    expect(linksOf('통계')).toEqual(['매칭 통계', '설문 통계']);
+    expect(members).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('link', { name: '회원 관리' })).not.toBeInTheDocument();
+    await user.click(await group('통계'));
+    expect(await group('통계')).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('볼 메뉴가 없는 묶음은 제목도 숨긴다', async () => {
+  it('키보드로 열고 닫는다', async () => {
+    signedInAs('ROLE_SYSTEM');
+    const { user } = renderApp('/');
+    const members = await group('회원');
+    act(() => members.focus());
+    await user.keyboard('{Enter}');
+    expect(members).toHaveAttribute('aria-expanded', 'true');
+    await user.tab();
+    expect(screen.getByRole('link', { name: '회원 관리' })).toHaveFocus();
+    act(() => members.focus());
+    await user.keyboard(' ');
+    expect(members).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('지금 화면이 든 묶음을 펼치고, 상세 화면이나 다른 묶음으로 옮기면 따라간다', async () => {
+    server.use(
+      mock.get(API('/api/*'), () => HttpResponse.json(fail({ code: 'X' }), { status: 404 })),
+    );
+    signedInAs('ROLE_SYSTEM');
+    const { router, user } = renderApp('/members/uuid-1');
+    expect(await group('회원')).toHaveAttribute('aria-expanded', 'true');
+    await user.click(await group('시스템'));
+    await act(() => router.navigate('/reports/12'));
+    expect(await group('회원')).toHaveAttribute('aria-expanded', 'true');
+    await act(() => router.navigate('/admin-account-limit'));
+    expect(await group('시스템')).toHaveAttribute('aria-expanded', 'true');
+    expect(await group('회원')).toHaveAttribute('aria-expanded', 'false');
+    await act(() => router.navigate('/'));
+    expect(await group('시스템')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('접힌 묶음에는 합계, 펼친 묶음에는 메뉴별 건수를 보여 준다', async () => {
+    const calls = mockTodos();
+    signedInAs('ROLE_SYSTEM');
+    const { router, user } = renderApp('/');
+    // 신고 120 + 3, 가입 승인 5, 영구 정지 2
+    const members = await screen.findByRole('button', { name: /^회원.*처리할 일 130건$/ });
+    expect(members).toHaveTextContent('99+');
+    expect(screen.getByRole('button', { name: /^고객센터.*처리할 일 1건$/ })).toBeInTheDocument();
+    expect(await group('콘텐츠')).toHaveAccessibleName('콘텐츠');
+    await user.click(members);
+    expect(members).toHaveAccessibleName('회원');
+    expect(screen.getByRole('link', { name: /^신고 관리.*처리할 일 123건$/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^회원 관리.*처리할 일 5건$/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '수동 매칭' })).toBeInTheDocument();
+    // 홈의 할 일과 한 번만 조회하고, 화면을 옮겨도 다시 부르지 않는다
+    await act(() => router.navigate('/settings'));
+    await act(() => router.navigate('/survey-statistics'));
+    expect(calls).toHaveBeenCalledTimes(1);
+  });
+
+  it('홈이 아닌 화면을 바로 열어도 한 번 조회하고, 처리할 수 없는 일은 세지 않는다', async () => {
+    const calls = mockTodos();
+    signedInAs('ROLE_MANAGER');
+    renderApp('/settings');
+    // 2차 확인 3건과 영구 정지 2건은 매니저가 처리할 수 없다
+    expect(
+      await screen.findByRole('button', { name: /^회원.*처리할 일 125건$/ }),
+    ).toBeInTheDocument();
+    expect(calls).toHaveBeenCalledTimes(1);
+  });
+
+  it('건수를 받지 못해도 메뉴는 그대로 쓴다', async () => {
+    const calls = vi.fn();
+    server.use(
+      mock.get(TODOS, () => {
+        calls();
+        return HttpResponse.json(fail({ code: 'X', message: '오류' }), { status: 403 });
+      }),
+    );
+    signedInAs('ROLE_MANAGER');
+    renderApp('/settings');
+    await waitFor(() => expect(calls).toHaveBeenCalledTimes(1));
+    expect(await group('회원')).toHaveAccessibleName('회원');
+    expect(screen.queryByText('오류')).not.toBeInTheDocument();
+  });
+
+  it('볼 메뉴가 없는 묶음은 제목도 숨기고, 분석가는 건수를 조회하지 않는다', async () => {
+    const calls = mockTodos();
     signedInAs('ROLE_ANALYST');
-    renderApp('/');
-    expect(await screen.findByRole('heading', { name: '통계' })).toBeInTheDocument();
+    renderApp('/settings');
+    expect(await group('통계')).toBeInTheDocument();
     for (const name of ['회원', '고객센터', '콘텐츠', '시스템']) {
-      expect(screen.queryByRole('heading', { name })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     }
+    expect(calls).not.toHaveBeenCalled();
   });
 });
 

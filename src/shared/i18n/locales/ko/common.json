@@ -28,6 +28,7 @@
     "menu": "메뉴",
     "openMenu": "메뉴 열기",
     "closeMenu": "메뉴 닫기",
+    "todoCount": "처리할 일 {{value}}건",
     "group": {
       "statistics": "통계",
       "members": "회원",

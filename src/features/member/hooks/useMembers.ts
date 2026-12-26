@@ -1,5 +1,6 @@
 /** 회원 관리 조회·변경 훅 (TanStack Query) */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRefreshTodos } from '@/shared/hooks/useRefreshTodos';
 import { memberApi } from '../api/memberApi';
 import type { MemberQuery } from '../model/memberQuery';
 
@@ -88,18 +89,22 @@ export function useResumeMember() {
 
 /** 가입 승인. 끝나면 목록과 상세를 다시 받는다 */
 export function useApproveMember() {
+  const refreshTodos = useRefreshTodos();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: memberApi.approve,
+    onSuccess: refreshTodos,
     onSettled: () => queryClient.invalidateQueries({ queryKey: MEMBERS_KEY }),
   });
 }
 
 /** 가입 반려. 끝나면 목록과 상세를 다시 받는다 */
 export function useRejectMember() {
+  const refreshTodos = useRefreshTodos();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: memberApi.reject,
+    onSuccess: refreshTodos,
     onSettled: () => queryClient.invalidateQueries({ queryKey: MEMBERS_KEY }),
     // 입력 오류(violations)는 폼에서 입력칸에 연결한다
     meta: SHOW_ERROR_ON_PAGE,
