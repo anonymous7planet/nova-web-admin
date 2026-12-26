@@ -3,16 +3,18 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useRefreshTodos } from '@/shared/hooks/useRefreshTodos';
 import { memberApi } from '../api/memberApi';
 import type { MemberQuery } from '../model/memberQuery';
+import type { MemberType } from '../model/types';
 
 const MEMBERS_KEY = ['members'];
 
 /** 오류를 화면에 직접 보여 주는 조회·변경 */
 const SHOW_ERROR_ON_PAGE = { skipGlobalErrorHandler: true };
 
-export function useMembers(query: MemberQuery) {
+/** 회원 목록. `type` 을 주면 그 구분의 회원만 */
+export function useMembers(query: MemberQuery, type?: MemberType) {
   return useQuery({
-    queryKey: [...MEMBERS_KEY, 'list', query],
-    queryFn: () => memberApi.list(query),
+    queryKey: [...MEMBERS_KEY, 'list', type, query],
+    queryFn: () => memberApi.list(query, type),
     placeholderData: keepPreviousData,
     meta: SHOW_ERROR_ON_PAGE,
   });

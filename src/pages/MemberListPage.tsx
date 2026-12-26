@@ -1,7 +1,15 @@
 /**
- * 회원 목록 화면 (`/members`, 매니저 이상)
+ * 회원 목록 화면 (매니저 이상)
+ *
+ * | 주소 | 목록 |
+ * |---|---|
+ * | `/members` | 전체 회원. 가입 승인을 기다리는 회원과 반려한 회원은 여기에만 나온다 |
+ * | `/members/general` | 일반회원 |
+ * | `/members/date` | 소개팅 회원 |
+ * | `/members/match` | 맞선 회원 (관리자 이상) |
  *
  * - 조건은 주소에 담는다 → `useListParams`
+ * - 이메일·휴대폰으로 찾기는 구분 없이 찾으므로 전체 회원에만 둔다
  * - 이메일·휴대폰은 개인정보라 주소에 담지 않고 따로 찾는다. 찾은 결과가 있으면 목록 대신 보여 준다
  */
 import { useEffect, useMemo, useState } from 'react';
@@ -14,7 +22,9 @@ import {
   sanitizeMemberQuery,
   useMembers,
   type MemberSummary,
+  type MemberType,
 } from '@/features/member';
+import { usePermission } from '@/shared/auth/usePermission';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { Button } from '@/shared/ui/Button';
@@ -23,13 +33,20 @@ import { EmptyState } from '@/shared/ui/EmptyState';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Pagination } from '@/shared/ui/Pagination';
 
-export default function MemberListPage() {
+export interface MemberListPageProps {
+  /** 회원 구분. 없으면 전체 회원 */
+  type?: MemberType;
+}
+
+export default function MemberListPage({ type }: MemberListPageProps) {
   const { t } = useTranslation('member');
   const { t: tc } = useTranslation();
   const f = useFormatter();
   const { params, set, setPage, reset } = useListParams(MEMBER_QUERY_DEFAULTS);
-  const query = useMemo(() => sanitizeMemberQuery(params), [params]);
-  const members = useMembers(query);
+  const canViewMatch = usePermission('member:viewMatch');
+  const scope = useMemo(() => ({ type, canViewMatch }), [type, canViewMatch]);
+  const query = useMemo(() => sanitizeMemberQuery(params, scope), [params, scope]);
+  const members = useMembers(query, type);
   const page = members.data;
   const [found, setFound] = useState<MemberSummary[] | null>(null);
 
@@ -44,11 +61,17 @@ export default function MemberListPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">{t('title')}</h1>
+      <div>
+        <h1 className="text-2xl font-bold">{t(`title.${type ?? 'ALL'}`)}</h1>
+        {!type && !canViewMatch && (
+          <p className="mt-1 text-sm text-muted-foreground">{t('matchHidden')}</p>
+        )}
+      </div>
       <Card>
         {/* 조건이 바뀌면(뒤로 가기·지우기) 입력칸도 그 값으로 다시 그린다 */}
         <MemberFilters
           key={JSON.stringify(filters)}
+          scope={scope}
           query={query}
           onSubmit={(next) => {
             setFound(null);
@@ -59,8 +82,12 @@ export default function MemberListPage() {
             reset();
           }}
         />
-        <hr className="my-4 border-border" />
-        <ContactSearchForm onFound={setFound} />
+        {!type && (
+          <>
+            <hr className="my-4 border-border" />
+            <ContactSearchForm onFound={setFound} />
+          </>
+        )}
       </Card>
 
       {found ? (
@@ -89,6 +116,7 @@ export default function MemberListPage() {
           </p>
           <MemberTable
             rows={page?.content}
+            hideServiceMode={type !== undefined}
             className={members.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
             empty={<EmptyState message={t('noResult')} />}
           />

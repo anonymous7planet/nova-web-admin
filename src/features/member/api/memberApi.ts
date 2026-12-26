@@ -20,7 +20,13 @@
 import { http } from '@/shared/api/http';
 import type { NovaPagingResponse } from '@/shared/api/types';
 import { toRequestParams, type MemberQuery } from '../model/memberQuery';
-import type { MemberDetail, MemberMemo, MemberSession, MemberSummary } from '../model/types';
+import type {
+  MemberDetail,
+  MemberMemo,
+  MemberSession,
+  MemberSummary,
+  MemberType,
+} from '../model/types';
 
 const MEMBERS = '/api/auth/v1/admin/members';
 const ofMember = (userUuid: string) => `${MEMBERS}/${encodeURIComponent(userUuid)}`;
@@ -36,8 +42,9 @@ export interface ForceLogoutRequest {
 }
 
 export const memberApi = {
-  list: (query: MemberQuery) =>
-    http.get<NovaPagingResponse<MemberSummary>>(MEMBERS, { params: toRequestParams(query) }),
+  /** `type` 을 주면 그 구분의 회원만 */
+  list: (query: MemberQuery, type?: MemberType) =>
+    http.get<NovaPagingResponse<MemberSummary>>(MEMBERS, { params: toRequestParams(query, type) }),
   /** 개인정보가 주소와 접속 로그에 남지 않도록 본문으로 보낸다 */
   search: (contact: string) => http.post<MemberSummary[]>(`${MEMBERS}/search`, { contact }),
   get: (userUuid: string) => http.get<MemberDetail>(ofMember(userUuid)),

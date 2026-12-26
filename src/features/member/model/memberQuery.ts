@@ -6,7 +6,14 @@
  */
 import { DATE_FORMAT, isValidDate } from '@/shared/utils/date';
 import { KOREA_CITIES } from '@/shared/utils/koreaCity';
-import { GENDERS, MEMBER_STATUSES, SERVICE_MODES, SIGNUP_APPROVALS } from './types';
+import {
+  GENDERS,
+  MEMBER_STATUSES,
+  SERVICE_MODES,
+  SIGNUP_APPROVALS,
+  type MemberType,
+  type ServiceMode,
+} from './types';
 
 /** 한 페이지의 회원 수 */
 export const MEMBER_PAGE_SIZE = 20;
@@ -69,14 +76,31 @@ const dateOnly = (value: string) => (isValidDate(value, DATE_FORMAT.DATE) ? valu
 export const isAge = (value: string) => /^\d{1,3}$/.test(value) && Number(value) <= AGE_MAX;
 const ageOnly = (value: string) => (isAge(value) ? value : '');
 
-/** 주소에 잘못된 값이 있으면 그 조건을 뺀다 (예: `?status=WRONG`) */
-export function sanitizeMemberQuery(query: MemberQuery): MemberQuery {
+/** 고를 수 있는 이용 서비스. 맞선 회원을 볼 수 없는 매니저가 맞선으로 조회하면 서버가 403 을 준다 */
+export const serviceModesFor = (canViewMatch: boolean): readonly ServiceMode[] =>
+  canViewMatch ? SERVICE_MODES : SERVICE_MODES.filter((mode) => mode !== 'MATCH');
+
+export interface MemberListScope {
+  /** 회원 구분. 없으면 전체 회원 */
+  type?: MemberType;
+  /** 맞선 회원을 볼 수 있는지 */
+  canViewMatch: boolean;
+}
+
+/**
+ * 주소에 잘못된 값이 있으면 그 조건을 뺀다 (예: `?status=WRONG`).
+ * 회원 구분이 정해진 목록에서는 이용 서비스와 가입 승인이 이미 정해져 있어 그 조건도 뺀다
+ */
+export function sanitizeMemberQuery(
+  query: MemberQuery,
+  { type, canViewMatch }: MemberListScope,
+): MemberQuery {
   return {
     nickname: query.nickname.trim().slice(0, NICKNAME_MAX),
     status: oneOf(MEMBER_STATUSES, query.status),
     gender: oneOf(GENDERS, query.gender),
-    serviceMode: oneOf(SERVICE_MODES, query.serviceMode),
-    approval: oneOf(SIGNUP_APPROVALS, query.approval),
+    serviceMode: type ? '' : oneOf(serviceModesFor(canViewMatch), query.serviceMode),
+    approval: type ? '' : oneOf(SIGNUP_APPROVALS, query.approval),
     joinedFrom: dateOnly(query.joinedFrom),
     joinedTo: dateOnly(query.joinedTo),
     minAge: ageOnly(query.minAge),
@@ -91,7 +115,14 @@ export function sanitizeMemberQuery(query: MemberQuery): MemberQuery {
 }
 
 /** 서버로 보낼 값. 빈 조건은 보내지 않는다 (빈 글자를 보내면 코드 변환 오류가 난다) */
-export function toRequestParams(query: MemberQuery): Record<string, string | number> {
+export function toRequestParams(
+  query: MemberQuery,
+  memberType?: MemberType,
+): Record<string, string | number> {
   const filled = Object.entries(query).filter(([, value]) => value !== '');
-  return { ...Object.fromEntries(filled), size: MEMBER_PAGE_SIZE };
+  return {
+    ...Object.fromEntries(filled),
+    ...(memberType && { memberType }),
+    size: MEMBER_PAGE_SIZE,
+  };
 }

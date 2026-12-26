@@ -11,6 +11,7 @@
  */
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { IdleTimeout, RequireAuth, RequirePermission } from '@/features/auth';
+import type { MemberType } from '@/features/member';
 import { PageLoading } from '@/shared/ui/PageLoading';
 import { AdminLayout } from './AdminLayout';
 import { PlainLayout } from './PlainLayout';
@@ -57,9 +58,29 @@ export const routes: RouteObject[] = [
                         lazy: () => import('@/pages/MemberListPage').then(toRoute),
                       },
                       {
+                        path: '/members/general',
+                        handle: titled('nav.generalMembers'),
+                        lazy: () => memberListOf('GENERAL'),
+                      },
+                      {
+                        path: '/members/date',
+                        handle: titled('nav.dateMembers'),
+                        lazy: () => memberListOf('DATE'),
+                      },
+                      {
                         path: '/members/:userUuid',
                         handle: titled('pageTitle.member'),
                         lazy: () => import('@/pages/MemberDetailPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="member:viewMatch" />,
+                    children: [
+                      {
+                        path: '/members/match',
+                        handle: titled('nav.matchMembers'),
+                        lazy: () => memberListOf('MATCH'),
                       },
                     ],
                   },
@@ -347,6 +368,12 @@ function titled(title: string): PageHandle {
 /** 페이지 파일의 default export 를 라우트의 Component 로 쓴다 */
 function toRoute(module: { default: React.ComponentType }) {
   return { Component: module.default };
+}
+
+/** 회원 구분별 목록. `key` 가 달라 메뉴를 옮기면 화면을 새로 그린다 */
+async function memberListOf(type: MemberType) {
+  const { default: MemberListPage } = await import('@/pages/MemberListPage');
+  return { element: <MemberListPage key={type} type={type} /> };
 }
 
 export const router = createBrowserRouter(routes);

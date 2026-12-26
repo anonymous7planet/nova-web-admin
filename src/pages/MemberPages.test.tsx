@@ -23,6 +23,7 @@ function renderAt(path: string) {
   const router = createMemoryRouter(
     [
       { path: '/members', element: <MemberListPage /> },
+      { path: '/members/date', element: <MemberListPage type="DATE" /> },
       { path: '/members/:userUuid', element: <MemberDetailPage /> },
     ],
     { initialEntries: [path] },
@@ -222,6 +223,59 @@ describe('회원 목록', () => {
     mockList();
     await user.click(screen.getByRole('button', { name: '다시 시도' }));
     expect(await screen.findByRole('link', { name: '별빛여행자' })).toBeInTheDocument();
+  });
+});
+
+describe('회원 구분별 목록', () => {
+  it('그 구분만 조회하고, 이미 정해진 조건과 전체에서 찾는 칸은 숨긴다', async () => {
+    const requests = mockList();
+    const { user } = renderAt('/members/date?approval=WAITING&serviceMode=MATCH&gender=F');
+    expect(await screen.findByRole('heading', { name: '소개팅 회원' })).toBeInTheDocument();
+    await screen.findByText('전체 1명');
+    expect(requests).toEqual([{ memberType: 'DATE', gender: 'F', page: '0', size: '20' }]);
+    for (const label of ['가입 승인', '이용 서비스', '이메일·휴대폰으로 찾기']) {
+      expect(screen.queryByLabelText(label)).not.toBeInTheDocument();
+    }
+    expect(screen.queryByRole('columnheader', { name: '이용 서비스' })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('상태'), '정지');
+    await user.click(screen.getByRole('button', { name: '검색' }));
+    await waitFor(() =>
+      expect(requests.at(-1)).toMatchObject({ memberType: 'DATE', status: 'SUSPENDED' }),
+    );
+  });
+
+  it('상세에서 목록으로 가면 보던 구분과 조건으로 돌아온다', async () => {
+    mockList();
+    mockDetail();
+    const { router, user } = renderAt('/members/date?gender=M');
+    await user.click(await screen.findByRole('link', { name: '별빛여행자' }));
+    await user.click(await screen.findByRole('link', { name: '목록으로' }));
+    expect(router.state.location.pathname).toBe('/members/date');
+    expect(router.state.location.search).toBe('?gender=M');
+  });
+
+  it('매니저는 맞선 조건을 고를 수 없고, 주소에 있어도 보내지 않는다', async () => {
+    signInAs('ROLE_MANAGER');
+    const requests = mockList();
+    renderAt('/members?serviceMode=MATCH');
+    await screen.findByText('전체 1명');
+    expect(requests).toEqual([{ page: '0', size: '20' }]);
+    const options = within(screen.getByLabelText('이용 서비스')).getAllByRole('option');
+    expect(options.map((option) => option.textContent)).toEqual([
+      '전체',
+      '미승인',
+      '소개팅',
+      '맞선 승인 대기',
+    ]);
+    expect(screen.getByText(/맞선 회원은 관리자 이상만/)).toBeInTheDocument();
+  });
+
+  it('관리자는 맞선 조건으로 조회할 수 있다', async () => {
+    const requests = mockList();
+    renderAt('/members?serviceMode=MATCH');
+    await screen.findByText('전체 1명');
+    expect(requests).toEqual([{ serviceMode: 'MATCH', page: '0', size: '20' }]);
+    expect(screen.queryByText(/맞선 회원은 관리자 이상만/)).not.toBeInTheDocument();
   });
 });
 
