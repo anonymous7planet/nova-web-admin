@@ -26,13 +26,16 @@ export default function MemberDetailPage() {
   const nicknameOf = useNickname();
   const { userUuid = '' } = useParams();
   const { data, error, refetch } = useMember(userUuid);
-  // 목록에서 넘어왔으면 그때의 검색 조건으로 돌아간다
-  const { listSearch = '' } = (useLocation().state ?? {}) as { listSearch?: string };
+  // 목록에서 넘어왔으면 그때의 목록과 검색 조건으로 돌아간다
+  const { listPath = '/members', listSearch = '' } = (useLocation().state ?? {}) as {
+    listPath?: string;
+    listSearch?: string;
+  };
 
   return (
     <div className="flex max-w-6xl flex-col gap-4">
       <Link
-        to={{ pathname: '/members', search: listSearch }}
+        to={{ pathname: listPath, search: listSearch }}
         className={buttonVariants({
           variant: 'outline',
           size: 'sm',

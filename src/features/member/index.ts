@@ -12,4 +12,4 @@ export { SessionCard } from './components/SessionCard';
 export { SuspensionActions } from './components/SuspensionActions';
 export { useMember, useMembers } from './hooks/useMembers';
 export { MEMBER_QUERY_DEFAULTS, sanitizeMemberQuery } from './model/memberQuery';
-export type { MemberSummary } from './model/types';
+export type { MemberSummary, MemberType } from './model/types';

@@ -22,7 +22,7 @@ export interface NavItem {
   group: NavGroup;
   /** 번역 키 (common.json) */
   labelKey: string;
-  /** 주소가 정확히 같을 때만 선택 표시 (홈 `/` 용) */
+  /** 주소가 정확히 같을 때만 선택 표시 (아래에 다른 메뉴 주소가 있는 `/`, `/members`) */
   end?: boolean;
   /** 이 권한이 있어야 메뉴에 보인다. 없으면 누구나 (router.tsx 의 RequirePermission 과 같게) */
   permission?: Permission;
@@ -32,7 +32,31 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', group: 'home', labelKey: 'nav.home', end: true },
   { to: '/matching-statistics', group: 'statistics', labelKey: 'nav.matchingStatistics' },
   { to: '/survey-statistics', group: 'statistics', labelKey: 'nav.surveyStatistics' },
-  { to: '/members', group: 'members', labelKey: 'nav.members', permission: 'member:view' },
+  {
+    to: '/members',
+    group: 'members',
+    labelKey: 'nav.members',
+    end: true,
+    permission: 'member:view',
+  },
+  {
+    to: '/members/general',
+    group: 'members',
+    labelKey: 'nav.generalMembers',
+    permission: 'member:view',
+  },
+  {
+    to: '/members/date',
+    group: 'members',
+    labelKey: 'nav.dateMembers',
+    permission: 'member:view',
+  },
+  {
+    to: '/members/match',
+    group: 'members',
+    labelKey: 'nav.matchMembers',
+    permission: 'member:viewMatch',
+  },
   {
     to: '/manual-matchings',
     group: 'members',

@@ -1,7 +1,8 @@
 /**
  * 회원 목록 조건과 정렬 폼. "검색"을 눌러야 반영된다.
+ * 회원 구분이 정해진 목록에서는 가입 승인과 이용 서비스 칸을 숨긴다.
  *
- * @example <MemberFilters query={query} onSubmit={list.set} onReset={list.reset} />
+ * @example <MemberFilters scope={scope} query={query} onSubmit={list.set} onReset={list.reset} />
  */
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,14 +16,18 @@ import {
   MEMBER_SORTS,
   NICKNAME_MAX,
   REPORTED_VALUES,
+  serviceModesFor,
+  type MemberListScope,
   type MemberQuery,
 } from '../model/memberQuery';
-import { GENDERS, MEMBER_STATUSES, SERVICE_MODES, SIGNUP_APPROVALS } from '../model/types';
+import { GENDERS, MEMBER_STATUSES, SIGNUP_APPROVALS } from '../model/types';
 
 type Filters = Omit<MemberQuery, 'page'>;
 type FilterErrors = Partial<Record<keyof Filters, string>>;
 
 export interface MemberFiltersProps {
+  /** 회원 구분과 맞선 회원 조회 권한 */
+  scope: MemberListScope;
   /** 지금 적용된 조건 */
   query: MemberQuery;
   onSubmit: (filters: Filters) => void;
@@ -31,7 +36,7 @@ export interface MemberFiltersProps {
 
 const isReversed = (from: string, to: string) => from !== '' && to !== '' && from > to;
 
-export function MemberFilters({ query, onSubmit, onReset }: MemberFiltersProps) {
+export function MemberFilters({ scope, query, onSubmit, onReset }: MemberFiltersProps) {
   const { t } = useTranslation('member');
   const { t: tc } = useTranslation();
   const [errors, setErrors] = useState<FilterErrors>({});
@@ -137,14 +142,19 @@ export function MemberFilters({ query, onSubmit, onReset }: MemberFiltersProps) 
         'status',
         MEMBER_STATUSES.map((value) => ({ value, label: t(`status.${value}`) })),
       )}
-      {select(
-        'approval',
-        SIGNUP_APPROVALS.map((value) => ({ value, label: t(`approval.${value}`) })),
-      )}
-      {select(
-        'serviceMode',
-        SERVICE_MODES.map((value) => ({ value, label: t(`serviceMode.${value}`) })),
-      )}
+      {!scope.type &&
+        select(
+          'approval',
+          SIGNUP_APPROVALS.map((value) => ({ value, label: t(`approval.${value}`) })),
+        )}
+      {!scope.type &&
+        select(
+          'serviceMode',
+          serviceModesFor(scope.canViewMatch).map((value) => ({
+            value,
+            label: t(`serviceMode.${value}`),
+          })),
+        )}
       {select(
         'gender',
         GENDERS.map((value) => ({ value, label: tc(`code.gender.${value}`) })),
@@ -168,7 +178,7 @@ export function MemberFilters({ query, onSubmit, onReset }: MemberFiltersProps) 
       {date('joinedTo')}
       {date('lastLoginFrom')}
       {date('lastLoginTo')}
-      <div className="flex justify-end gap-2 self-end 2xl:col-span-full">
+      <div className="flex justify-end gap-2 self-end sm:-col-end-1 2xl:col-span-full">
         <Button variant="outline" onClick={onReset}>
           {t('filter.reset')}
         </Button>

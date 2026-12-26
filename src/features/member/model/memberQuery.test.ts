@@ -1,5 +1,8 @@
 import { MEMBER_QUERY_DEFAULTS, sanitizeMemberQuery, toRequestParams } from './memberQuery';
 
+/** 전체 회원 목록, 관리자 이상 */
+const ALL = { canViewMatch: true };
+
 describe('회원 목록 조건', () => {
   it('올바른 값은 그대로 둔다', () => {
     const query = {
@@ -19,34 +22,37 @@ describe('회원 목록 조건', () => {
       sort: 'LAST_LOGIN',
       page: 2,
     };
-    expect(sanitizeMemberQuery(query)).toEqual(query);
+    expect(sanitizeMemberQuery(query, ALL)).toEqual(query);
   });
 
   it('주소에 잘못된 값이 있으면 그 조건만 뺀다', () => {
     expect(
-      sanitizeMemberQuery({
-        nickname: ` ${'가'.repeat(25)} `,
-        status: 'WRONG',
-        gender: 'X',
-        serviceMode: 'match',
-        approval: 'PENDING',
-        joinedFrom: '2026-02-30',
-        joinedTo: 'abc',
-        minAge: '-1',
-        maxAge: '121',
-        city: '서울',
-        reported: 'yes',
-        lastLoginFrom: 'abc',
-        lastLoginTo: '2026-13-01',
-        sort: 'JOINED_DESC',
-        page: 1,
-      }),
+      sanitizeMemberQuery(
+        {
+          nickname: ` ${'가'.repeat(25)} `,
+          status: 'WRONG',
+          gender: 'X',
+          serviceMode: 'match',
+          approval: 'PENDING',
+          joinedFrom: '2026-02-30',
+          joinedTo: 'abc',
+          minAge: '-1',
+          maxAge: '121',
+          city: '서울',
+          reported: 'yes',
+          lastLoginFrom: 'abc',
+          lastLoginTo: '2026-13-01',
+          sort: 'JOINED_DESC',
+          page: 1,
+        },
+        ALL,
+      ),
     ).toEqual({ ...MEMBER_QUERY_DEFAULTS, nickname: '가'.repeat(20), page: 1 });
   });
 
   it('예전 소개팅 값(FRIEND)은 서버가 받지 않으므로 뺀다', () => {
     const query = { ...MEMBER_QUERY_DEFAULTS, serviceMode: 'FRIEND' };
-    expect(sanitizeMemberQuery(query)).toEqual(MEMBER_QUERY_DEFAULTS);
+    expect(sanitizeMemberQuery(query, ALL)).toEqual(MEMBER_QUERY_DEFAULTS);
   });
 
   it('빈 조건은 서버로 보내지 않는다', () => {

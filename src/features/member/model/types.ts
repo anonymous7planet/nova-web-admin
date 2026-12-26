@@ -13,6 +13,12 @@ export type SignupApproval = (typeof SIGNUP_APPROVALS)[number];
 export const SERVICE_MODES = ['NONE', 'DATE', 'MATCH_PENDING', 'MATCH'] as const;
 export type ServiceMode = (typeof SERVICE_MODES)[number];
 
+/**
+ * `MemberTypeCode`: 겹치지 않는 회원 구분. 일반회원(소개팅/맞선을 켜지 않음), 소개팅 회원, 맞선 회원.
+ * 가입 승인을 기다리는 회원은 어느 구분에도 나오지 않는다
+ */
+export type MemberType = 'GENERAL' | 'DATE' | 'MATCH';
+
 /** `GenderCode` */
 export const GENDERS = ['M', 'F', 'O'] as const;
 export type Gender = (typeof GENDERS)[number];
