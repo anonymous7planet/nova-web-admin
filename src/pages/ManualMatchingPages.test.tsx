@@ -84,7 +84,7 @@ const renderPage = (route: string) =>
 const rowOf = async (name: string) =>
   within((await screen.findByRole('link', { name })).closest('tr')!);
 
-beforeEach(() => signInAs('ROLE_MANAGER'));
+beforeEach(() => signInAs('ROLE_ADMIN'));
 afterEach(() => act(() => dialog.closeAll()));
 
 describe('수동 매칭 버튼', () => {
@@ -98,9 +98,9 @@ describe('수동 매칭 버튼', () => {
     );
 
   it.each([
-    ['ROLE_MANAGER', 'NORMAL', 1],
-    ['ROLE_ANALYST', 'NORMAL', 0],
-    ['ROLE_MANAGER', 'SUSPENDED', 0],
+    ['ROLE_ADMIN', 'NORMAL', 1],
+    ['ROLE_MANAGER', 'NORMAL', 0],
+    ['ROLE_ADMIN', 'SUSPENDED', 0],
   ] as const)('%s 가 보는 %s 회원: %s개', async (role, status, count) => {
     signInAs(role);
     mockDetail(status);

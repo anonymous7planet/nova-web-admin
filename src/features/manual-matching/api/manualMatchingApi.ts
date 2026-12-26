@@ -1,5 +1,5 @@
 /**
- * 수동 매칭 API (nova-api auth 서비스 `AdminManualMatchingController`, 매니저 이상)
+ * 수동 매칭 API (nova-api auth 서비스 `AdminManualMatchingController`, 관리자 이상)
  *
  * 소개까지만 한다. 친구 요청과 수락은 회원이 직접 하고, 취소하는 API 는 없다.
  *

@@ -52,7 +52,7 @@ describe('역할별 메뉴 권한', () => {
     ['ROLE_MANAGER', true],
     ['ROLE_ANALYST', false],
   ])(
-    '%s 의 회원 관리·수동 매칭·가입 인원 제한·신고·제재·문의·비회원 문의·FAQ·공지사항·팝업·배너·맞선 설문·소개 점수 비율·공통 코드 메뉴 표시: %s',
+    '%s 의 회원 관리·가입 인원 제한·신고·제재·문의·비회원 문의·FAQ·공지사항·팝업·배너·맞선 설문·소개 점수 비율·공통 코드 메뉴 표시: %s',
     async (role, visible) => {
       signedInAs(role);
       renderApp('/');
@@ -67,7 +67,6 @@ describe('역할별 메뉴 권한', () => {
         visible ? 1 : 0,
       );
       expect(screen.queryAllByRole('link', { name: '회원 관리' })).toHaveLength(visible ? 1 : 0);
-      expect(screen.queryAllByRole('link', { name: '수동 매칭' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: '공통 코드' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: '팝업·배너' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: '공지사항' })).toHaveLength(visible ? 1 : 0);
@@ -77,6 +76,26 @@ describe('역할별 메뉴 권한', () => {
       expect(screen.queryAllByRole('link', { name: '비회원 문의' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: 'FAQ' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: '맞선 설문' })).toHaveLength(visible ? 1 : 0);
+    },
+  );
+
+  it.each([
+    ['ROLE_SYSTEM', 1],
+    ['ROLE_ADMIN', 1],
+    ['ROLE_MANAGER', 0],
+  ])('%s 의 수동 매칭 메뉴 개수: %s', async (role, count) => {
+    signedInAs(role);
+    renderApp('/');
+    await screen.findByRole('link', { name: '설정' });
+    expect(screen.queryAllByRole('link', { name: '수동 매칭' })).toHaveLength(count);
+  });
+
+  it.each(['/manual-matchings', '/members/uuid-1/matching-candidates'])(
+    '매니저가 수동 매칭 주소(%s)로 바로 들어오면 권한 안내를 보여 준다',
+    async (path) => {
+      signedInAs('ROLE_MANAGER');
+      renderApp(path);
+      expect(await screen.findByText(/권한이 없/)).toBeInTheDocument();
     },
   );
 

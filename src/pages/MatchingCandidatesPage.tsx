@@ -1,5 +1,5 @@
 /**
- * 수동 매칭 후보 화면 (`/members/:userUuid/matching-candidates`, 매니저 이상)
+ * 수동 매칭 후보 화면 (`/members/:userUuid/matching-candidates`, 관리자 이상)
  *
  * 고른 회원과 이어 줄 수 있는 회원을 점수순으로 보고 소개한다. 소개할 수 없는 회원이면 서버 문구를 보여 준다.
  */
