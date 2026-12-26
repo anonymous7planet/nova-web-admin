@@ -605,6 +605,38 @@ describe('회원 기록 바로가기', () => {
   });
 });
 
+describe('이용 서비스', () => {
+  const off = memberSummary({ serviceMode: null });
+
+  it('소개팅으로 검색하면 DATE 를 보낸다', async () => {
+    const requests = mockList();
+    const { user } = renderAt('/members');
+    await screen.findByText('전체 1명');
+    await user.selectOptions(screen.getByLabelText('이용 서비스'), '소개팅');
+    await user.click(screen.getByRole('button', { name: '검색' }));
+    await waitFor(() => expect(requests.at(-1)?.serviceMode).toBe('DATE'));
+  });
+
+  it('소개팅/맞선을 켜지 않은 회원은 목록에 그렇게 표시하고, 삭제된 회원은 "-" 로 둔다', async () => {
+    server.use(
+      mock.get(MEMBERS, () =>
+        HttpResponse.json(ok(pageOf([off, { ...off, userUuid: 'uuid-2', nickname: null }], 0, 2))),
+      ),
+    );
+    renderAt('/members');
+    const row = async (name: string) => (await screen.findByRole('link', { name })).closest('tr');
+    expect(await row('별빛여행자')).toHaveTextContent('소개팅/맞선 안 함');
+    expect(await row('(삭제된 회원)')).not.toHaveTextContent('소개팅/맞선 안 함');
+  });
+
+  it('켜지 않은 회원의 상세도 그대로 보인다', async () => {
+    mockDetail(memberDetail({ summary: off }));
+    renderAt('/members/uuid-1');
+    expect(await screen.findByText('소개팅/맞선 안 함')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '별빛여행자' })).toBeInTheDocument();
+  });
+});
+
 describe('개인정보가 삭제된 탈퇴 회원', () => {
   const summary = memberSummary({
     status: 'WITHDRAWN',
@@ -649,6 +681,7 @@ describe('개인정보가 삭제된 탈퇴 회원', () => {
         /^-$/,
       );
     }
+    expect(screen.queryByText('소개팅/맞선 안 함')).not.toBeInTheDocument();
     expect(screen.getByText(/새로 쓸 수 없습니다/)).toBeInTheDocument();
     expect(screen.queryByLabelText('새 메모*')).not.toBeInTheDocument();
     expect(screen.queryByText('프로필 사진')).not.toBeInTheDocument();

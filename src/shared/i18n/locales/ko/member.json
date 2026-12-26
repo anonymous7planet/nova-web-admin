@@ -36,9 +36,10 @@
   },
   "serviceMode": {
     "NONE": "미승인",
-    "FRIEND": "소개팅",
+    "DATE": "소개팅",
     "MATCH_PENDING": "맞선 승인 대기",
-    "MATCH": "맞선"
+    "MATCH": "맞선",
+    "OFF": "소개팅/맞선 안 함"
   },
   "age": "{{value}}세",
   "count": "{{value}}회",

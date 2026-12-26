@@ -62,6 +62,7 @@ export function MemberStatistics() {
         <CountBars title={t('group.ageGroups')} counts={data.ageGroups} labelOf={ageLabelOf} />
         <CountBars
           title={t('group.serviceModes')}
+          description={t('group.serviceModesHint')}
           counts={data.serviceModes}
           labelOf={serviceModeLabelOf}
         />

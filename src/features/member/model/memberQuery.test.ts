@@ -6,7 +6,7 @@ describe('회원 목록 조건', () => {
       nickname: '별빛',
       status: 'NORMAL',
       gender: 'M',
-      serviceMode: 'FRIEND',
+      serviceMode: 'DATE',
       approval: 'WAITING',
       joinedFrom: '2026-12-01',
       joinedTo: '2026-12-31',
@@ -42,6 +42,11 @@ describe('회원 목록 조건', () => {
         page: 1,
       }),
     ).toEqual({ ...MEMBER_QUERY_DEFAULTS, nickname: '가'.repeat(20), page: 1 });
+  });
+
+  it('예전 소개팅 값(FRIEND)은 서버가 받지 않으므로 뺀다', () => {
+    const query = { ...MEMBER_QUERY_DEFAULTS, serviceMode: 'FRIEND' };
+    expect(sanitizeMemberQuery(query)).toEqual(MEMBER_QUERY_DEFAULTS);
   });
 
   it('빈 조건은 서버로 보내지 않는다', () => {

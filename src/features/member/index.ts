@@ -7,6 +7,7 @@ export { MemberFilters } from './components/MemberFilters';
 export { MemberStatusBadge } from './components/MemberStatusBadge';
 export { MemberTable } from './components/MemberTable';
 export { MemoCard } from './components/MemoCard';
+export { ServiceModeText } from './components/ServiceModeText';
 export { SessionCard } from './components/SessionCard';
 export { SuspensionActions } from './components/SuspensionActions';
 export { useMember, useMembers } from './hooks/useMembers';

@@ -10,6 +10,7 @@ import {
   MemberLinks,
   MemberStatusBadge,
   MemoCard,
+  ServiceModeText,
   SessionCard,
   SuspensionActions,
   useMember,
@@ -46,9 +47,9 @@ export default function MemberDetailPage() {
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold break-all">{nicknameOf(data.summary.nickname)}</h1>
               <MemberStatusBadge status={data.summary.status} approval={data.summary.approval} />
-              {data.summary.serviceMode && (
+              {data.purgedAt === null && (
                 <span className="text-sm text-muted-foreground">
-                  {t(`serviceMode.${data.summary.serviceMode}`)}
+                  <ServiceModeText member={data.summary} />
                 </span>
               )}
             </div>
