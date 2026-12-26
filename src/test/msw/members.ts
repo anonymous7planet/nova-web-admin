@@ -8,7 +8,7 @@ export function memberSummary(overrides: Record<string, unknown> = {}) {
     nickname: '별빛여행자',
     name: '홍*동',
     status: 'NORMAL',
-    serviceMode: 'FRIEND',
+    serviceMode: 'DATE',
     gender: 'M',
     birthDate: '1990-01-01',
     joinedAt: '2026-12-24T09:00:00',

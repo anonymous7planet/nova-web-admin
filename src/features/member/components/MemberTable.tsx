@@ -15,6 +15,7 @@ import { DataTable, type DataTableColumn } from '@/shared/ui/DataTable';
 import { getAge } from '@/shared/utils/date';
 import type { MemberSummary } from '../model/types';
 import { MemberStatusBadge } from './MemberStatusBadge';
+import { ServiceModeText } from './ServiceModeText';
 
 export interface MemberTableProps {
   /** 받는 중이면 undefined */
@@ -58,7 +59,7 @@ function columnsOf(
     {
       key: 'serviceMode',
       header: t('field.serviceMode'),
-      cell: ({ serviceMode }) => (serviceMode ? t(`serviceMode.${serviceMode}`) : none),
+      cell: (member) => <ServiceModeText member={member} />,
     },
     {
       key: 'gender',

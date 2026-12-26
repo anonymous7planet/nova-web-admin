@@ -19,6 +19,7 @@ export interface MembersResponse {
   recentLoginMembers: number;
   genders: CountResponse[];
   ageGroups: CountResponse[];
+  /** 소개팅/맞선을 켜지 않은 회원은 세지 않아 합계가 전체 회원 수보다 작을 수 있다 */
   serviceModes: CountResponse[];
 }
 

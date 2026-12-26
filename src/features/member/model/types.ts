@@ -10,7 +10,7 @@ export const SIGNUP_APPROVALS = ['WAITING', 'REJECTED', 'APPROVED'] as const;
 export type SignupApproval = (typeof SIGNUP_APPROVALS)[number];
 
 /** `ServiceModeCode` */
-export const SERVICE_MODES = ['NONE', 'FRIEND', 'MATCH_PENDING', 'MATCH'] as const;
+export const SERVICE_MODES = ['NONE', 'DATE', 'MATCH_PENDING', 'MATCH'] as const;
 export type ServiceMode = (typeof SERVICE_MODES)[number];
 
 /** `GenderCode` */
@@ -24,6 +24,7 @@ export interface MemberSummary {
   nickname: string | null;
   name: string | null;
   status: MemberStatus;
+  /** 소개팅/맞선을 켜지 않았거나 개인정보가 지워졌으면 null */
   serviceMode: ServiceMode | null;
   gender: Gender | null;
   birthDate: string | null;

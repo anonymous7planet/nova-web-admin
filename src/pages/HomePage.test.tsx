@@ -29,8 +29,11 @@ const STATISTICS = {
     { code: '20S', count: 1100 },
     { code: 'UNKNOWN', count: 100 },
   ],
-  // 화면에 번역이 없는 새 코드
-  serviceModes: [{ code: 'NEW_MODE', count: 1200 }],
+  serviceModes: [
+    { code: 'DATE', count: 300 },
+    // 화면에 번역이 없는 새 코드
+    { code: 'NEW_MODE', count: 100 },
+  ],
 };
 
 /** 12월 24일까지 days 일. 마지막 날은 7명, 나머지는 1명 */
@@ -82,6 +85,15 @@ describe('회원 현황', () => {
     expect(screen.getByRole('rowheader', { name: 'NEW_MODE' })).toBeInTheDocument();
     expect(screen.getByRole('rowheader', { name: '20대' })).toBeInTheDocument();
     expect(screen.getByRole('rowheader', { name: '미입력' })).toBeInTheDocument();
+  });
+
+  it('이용 서비스는 켠 회원만 센다고 알리고, 비율도 그 합계로 계산한다', async () => {
+    mockApi();
+    renderWithProviders(<HomePage />);
+    const table = await screen.findByRole('table', { name: '이용 서비스' });
+    const row = within(table).getByRole('rowheader', { name: '소개팅' }).closest('tr');
+    expect(row).toHaveTextContent('300명75%');
+    expect(screen.getByText(/켜지 않은 회원은 세지 않아/)).toBeInTheDocument();
   });
 
   it('회원이 한 명도 없어도 0으로 보여 준다', async () => {
