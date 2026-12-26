@@ -65,5 +65,5 @@ docker compose up -d --build   # Docker로 실행 (nova-api 먼저 실행)
 - 화면기획서와 기획 문서는 nova-api 저장소 `docs/planning/`에 있습니다. 화면을 만들거나 바꾸기 전에 먼저 확인합니다.
   - 화면기획서: `nova-screen-spec-app.pdf`(앱), `nova-screen-spec-admin.pdf`(관리자), `nova-screen-spec-web.pdf`(광고 사이트)
   - 규칙: `friend-mode.md`, 화면 흐름: `friend-mode-screens.md`
-- 2026-12-25 기준 nova-api의 `claude/magical-tesla-b587q4` 브랜치에만 있고 `main`에는 없습니다.
+- 최신본은 nova-api `main`에 있습니다. 아직 합치지 않은 수정은 nova-api의 열린 PR에서 확인합니다.
 - "신규·제안", "변경 예정" 표시는 아직 구현하지 않은 내용입니다.
