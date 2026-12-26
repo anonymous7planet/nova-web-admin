@@ -29,23 +29,28 @@ export interface DailySignupResponse {
   count: number;
 }
 
+/** `RecommendationResponse`: 소개한 수와 회원의 반응 */
+export interface RecommendationSummary {
+  total: number;
+  viewed: number;
+  requested: number;
+  viewRate: number | null;
+  requestRate: number | null;
+}
+
 /** `SummaryResponse`: 매칭 현황. 탈퇴한 회원의 기록도 센다. 비율은 퍼센트(60.0)이고 계산할 기록이 없으면 null */
 export interface MatchingSummaryResponse {
-  /** 기간 안에 소개한 것 */
-  recommendations: {
-    total: number;
-    viewed: number;
-    requested: number;
-    viewRate: number | null;
-    requestRate: number | null;
-  };
+  /** 기간 안에 자동으로 소개한 것 */
+  recommendations: RecommendationSummary;
+  /** 기간 안에 관리자가 이어 준 소개. 두 회원에게 소개하면 2로 센다. 예전 서버는 주지 않는다 */
+  manualRecommendations?: RecommendationSummary;
   /** 기간 안에 보낸 친구 요청의 지금 결과 */
   friendRequests: {
     total: number;
     /** 답을 기다리는 요청은 빼고 계산한다 */
     acceptanceRate: number | null;
   } & Record<FriendRequestResult, number>;
-  /** 낮은 구간부터 10개 */
+  /** 자동 소개의 점수 구간. 낮은 구간부터 10개 */
   scores: MatchingScoreResponse[];
 }
 
@@ -69,7 +74,7 @@ export interface MatchingScoreResponse {
   friends: number;
 }
 
-/** `DailyResponse`: 하루 매칭 수. friends 는 수락한 날로 센다 */
+/** `DailyResponse`: 하루 매칭 수. recommendations 는 자동과 수동을 더한 수, friends 는 수락한 날로 센다 */
 export interface DailyMatchingResponse {
   /** `YYYY-MM-DD` (한국 시간) */
   date: string;
@@ -78,7 +83,7 @@ export interface DailyMatchingResponse {
   friends: number;
 }
 
-/** `WeightResponse`: 소개 점수 비율별 결과. 비율은 소개한 수 기준 퍼센트(66.7) */
+/** `WeightResponse`: 소개 점수 비율별 결과 (자동 소개만). 비율은 소개한 수 기준 퍼센트(66.7) */
 export interface MatchingWeightResult {
   weight: MatchingWeight;
   recommendations: number;

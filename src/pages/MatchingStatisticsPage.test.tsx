@@ -111,10 +111,40 @@ describe('매칭 현황', () => {
     mockApi();
     renderWithProviders(<MatchingStatisticsPage />);
     const list = await tiles();
-    expect(list.getByText('소개').parentElement).toHaveTextContent('1,300건');
-    expect(list.getByText('프로필 열람률').parentElement).toHaveTextContent('60.0%소개 중 180건');
-    expect(list.getByText('요청률').parentElement).toHaveTextContent('20.5%소개 중 60건');
+    expect(list.getByText('자동 소개').parentElement).toHaveTextContent('1,300건');
+    expect(list.getByText('자동 소개 열람률').parentElement).toHaveTextContent(
+      '60.0%자동 소개 중 180건',
+    );
+    expect(list.getByText('자동 소개 요청률').parentElement).toHaveTextContent(
+      '20.5%자동 소개 중 60건',
+    );
     expect(list.getByText('수락률').parentElement).toHaveTextContent('50.0%');
+  });
+
+  it('수동 소개는 자동 소개와 나눠 보여 준다', async () => {
+    mockApi({
+      ...summary,
+      manualRecommendations: {
+        total: 4,
+        viewed: 3,
+        requested: 0,
+        viewRate: 75,
+        requestRate: null,
+      },
+    });
+    renderWithProviders(<MatchingStatisticsPage />);
+    const list = within(await screen.findByLabelText('수동 소개 현황'));
+    expect(list.getByText('수동 소개').parentElement).toHaveTextContent('4건');
+    expect(list.getByText('수동 소개 열람률').parentElement).toHaveTextContent('75.0%');
+    expect(list.getByText('수동 소개 요청률').parentElement).toHaveTextContent('기록 없음');
+    expect((await tiles()).getByText('자동 소개').parentElement).toHaveTextContent('1,300건');
+  });
+
+  it('예전 서버가 수동 소개를 주지 않으면 그 줄만 숨긴다', async () => {
+    mockApi();
+    renderWithProviders(<MatchingStatisticsPage />);
+    await tiles();
+    expect(screen.queryByLabelText('수동 소개 현황')).not.toBeInTheDocument();
   });
 
   it('계산할 기록이 없는 비율은 0%가 아니라 기록 없음으로, 진짜 0은 0.0%로 보여 준다', async () => {
@@ -125,8 +155,8 @@ describe('매칭 현황', () => {
     });
     renderWithProviders(<MatchingStatisticsPage />);
     const list = await tiles();
-    expect(list.getByText('프로필 열람률').parentElement).toHaveTextContent('기록 없음');
-    expect(list.getByText('요청률').parentElement).toHaveTextContent('기록 없음');
+    expect(list.getByText('자동 소개 열람률').parentElement).toHaveTextContent('기록 없음');
+    expect(list.getByText('자동 소개 요청률').parentElement).toHaveTextContent('기록 없음');
     expect(list.getByText('수락률').parentElement).toHaveTextContent('0.0%');
   });
 

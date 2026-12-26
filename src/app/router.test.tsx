@@ -52,7 +52,7 @@ describe('역할별 메뉴 권한', () => {
     ['ROLE_MANAGER', true],
     ['ROLE_ANALYST', false],
   ])(
-    '%s 의 회원 관리·가입 인원 제한·신고·제재·문의·비회원 문의·FAQ·공지사항·팝업·배너·맞선 설문·소개 점수 비율·공통 코드 메뉴 표시: %s',
+    '%s 의 회원 관리·수동 매칭·가입 인원 제한·신고·제재·문의·비회원 문의·FAQ·공지사항·팝업·배너·맞선 설문·소개 점수 비율·공통 코드 메뉴 표시: %s',
     async (role, visible) => {
       signedInAs(role);
       renderApp('/');
@@ -67,6 +67,7 @@ describe('역할별 메뉴 권한', () => {
         visible ? 1 : 0,
       );
       expect(screen.queryAllByRole('link', { name: '회원 관리' })).toHaveLength(visible ? 1 : 0);
+      expect(screen.queryAllByRole('link', { name: '수동 매칭' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: '공통 코드' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: '팝업·배너' })).toHaveLength(visible ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: '공지사항' })).toHaveLength(visible ? 1 : 0);
@@ -215,6 +216,7 @@ describe('메뉴 묶음', () => {
     const members = within(await screen.findByRole('list', { name: '회원' }));
     expect(members.getAllByRole('link').map((link) => link.textContent)).toEqual([
       '회원 관리',
+      '수동 매칭',
       '신고 관리',
       '제재 관리',
       '가입 인원 제한',
