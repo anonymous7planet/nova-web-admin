@@ -1,5 +1,5 @@
 /**
- * 수동 매칭 기록 화면 (`/manual-matchings`, 매니저 이상). 최근에 이어 준 것부터 보여 준다.
+ * 수동 매칭 기록 화면 (`/manual-matchings`, 관리자 이상). 최근에 이어 준 것부터 보여 준다.
  */
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
