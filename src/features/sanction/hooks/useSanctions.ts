@@ -1,5 +1,6 @@
 /** 제재 조회·변경 훅 (TanStack Query) */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRefreshTodos } from '@/shared/hooks/useRefreshTodos';
 import { sanctionApi } from '../api/sanctionApi';
 import type { SanctionQuery } from '../model/sanctionQuery';
 
@@ -29,8 +30,10 @@ function useRefreshSanctions() {
 }
 
 export function useCancelSanction() {
+  const refreshTodos = useRefreshTodos();
   return useMutation({
     mutationFn: sanctionApi.cancel,
+    onSuccess: refreshTodos,
     onSettled: useRefreshSanctions(),
     // 오류는 폼에서 처리한다
     meta: SHOW_ERROR_ON_PAGE,
@@ -38,8 +41,10 @@ export function useCancelSanction() {
 }
 
 export function useDecidePermanent() {
+  const refreshTodos = useRefreshTodos();
   return useMutation({
     mutationFn: sanctionApi.decidePermanent,
+    onSuccess: refreshTodos,
     onSettled: useRefreshSanctions(),
     meta: SHOW_ERROR_ON_PAGE,
   });
