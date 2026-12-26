@@ -50,14 +50,23 @@
     "friends": "친구가 됨",
     "tiles": {
       "label": "매칭 현황",
-      "recommendations": "소개",
-      "recommendationsHint": "기간 안에 소개한 수",
-      "viewRate": "프로필 열람률",
-      "viewRateHint": "소개 중 {{value}}건 열람",
-      "requestRate": "요청률",
-      "requestRateHint": "소개 중 {{value}}건 요청",
+      "recommendations": "자동 소개",
+      "recommendationsHint": "기간 안에 자동으로 소개한 수",
+      "viewRate": "자동 소개 열람률",
+      "viewRateHint": "자동 소개 중 {{value}}건 열람",
+      "requestRate": "자동 소개 요청률",
+      "requestRateHint": "자동 소개 중 {{value}}건 요청",
       "acceptanceRate": "수락률",
       "acceptanceRateHint": "답을 기다리는 요청 제외"
+    },
+    "manual": {
+      "label": "수동 소개 현황",
+      "recommendations": "수동 소개",
+      "recommendationsHint": "관리자가 이어 준 소개. 두 회원에게 소개하면 2건",
+      "viewRate": "수동 소개 열람률",
+      "viewRateHint": "수동 소개 중 {{value}}건 열람",
+      "requestRate": "수동 소개 요청률",
+      "requestRateHint": "수동 소개 중 {{value}}건 요청"
     },
     "results": {
       "title": "친구 요청 결과",
@@ -71,13 +80,13 @@
     },
     "scores": {
       "title": "점수 구간별 결과",
-      "description": "괄호는 그 구간에서 소개한 수 대비 비율입니다.",
+      "description": "자동 소개만 셉니다. 괄호는 그 구간에서 소개한 수 대비 비율입니다.",
       "score": "소개 점수",
       "range": "{{from}}~{{to}}점"
     },
     "weights": {
       "title": "소개 점수 비율별 결과",
-      "description": "비율을 바꾸기 전과 후를 비교합니다. 괄호는 소개한 수 대비 비율이고, 소개한 수가 적으면 우연히 차이가 날 수 있습니다.",
+      "description": "비율을 바꾸기 전과 후를 비교합니다. 자동 소개만 셉니다. 괄호는 소개한 수 대비 비율이고, 소개한 수가 적으면 우연히 차이가 날 수 있습니다.",
       "weight": "비율 (%)",
       "startedAt": "쓰기 시작한 일시",
       "viewed": "프로필 열람",
@@ -85,7 +94,7 @@
     },
     "trend": {
       "title": "일별 매칭 추이",
-      "description": "친구가 된 수는 요청한 날이 아니라 수락한 날로 셉니다."
+      "description": "소개는 자동과 수동을 더한 수입니다. 친구가 된 수는 요청한 날이 아니라 수락한 날로 셉니다."
     }
   }
 }

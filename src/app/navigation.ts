@@ -32,6 +32,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/matching-statistics', group: 'statistics', labelKey: 'nav.matchingStatistics' },
   { to: '/survey-statistics', group: 'statistics', labelKey: 'nav.surveyStatistics' },
   { to: '/members', group: 'members', labelKey: 'nav.members', permission: 'member:view' },
+  {
+    to: '/manual-matchings',
+    group: 'members',
+    labelKey: 'nav.manualMatchings',
+    permission: 'manualMatching:use',
+  },
   { to: '/reports', group: 'members', labelKey: 'nav.reports', permission: 'report:view' },
   { to: '/sanctions', group: 'members', labelKey: 'nav.sanctions', permission: 'sanction:view' },
   {

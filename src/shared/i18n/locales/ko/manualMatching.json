@@ -1,0 +1,62 @@
+{
+  "title": "수동 매칭",
+  "description": "관리자가 이어 준 두 회원의 기록입니다. 새로 이어 주려면 회원 상세에서 \"수동 매칭\"을 눌러 주세요.",
+  "open": "수동 매칭",
+  "list": "수동 매칭 기록",
+  "total": "전체 {{value}}건",
+  "empty": "이어 준 기록이 없습니다.",
+  "none": "-",
+  "candidates": {
+    "title": "{{name}}님의 수동 매칭",
+    "titleLoading": "수동 매칭 후보",
+    "description": "이어 줄 수 있는 회원을 점수가 높은 순서로 보여 줍니다. 최근에 로그인한 500명 안에서 고르고, 서로 이미 소개됐거나 친구 요청이 오갔거나 차단·신고한 사이는 나오지 않습니다.",
+    "list": "수동 매칭 후보 목록",
+    "total": "후보 {{value}}명",
+    "empty": "이어 줄 수 있는 회원이 없습니다.",
+    "back": "회원 상세로",
+    "scoreGuide": "관심사·나이·사는 곳·생활 습관 점수의 만점은 소개 점수 비율과 같습니다.",
+    "weightLink": "비율 보기"
+  },
+  "field": {
+    "nickname": "닉네임",
+    "age": "나이",
+    "city": "사는 곳",
+    "total": "총점",
+    "survey": "설문",
+    "actions": "관리",
+    "first": "먼저 고른 회원",
+    "second": "이어 준 회원",
+    "result": "결과",
+    "score": "점수",
+    "reason": "고른 이유",
+    "matchedBy": "관리자",
+    "matchedAt": "일시"
+  },
+  "age": "{{value}}세",
+  "point": "{{value}}점",
+  "scoreOf": "{{name}} 점수",
+  "surveyCount": "{{value}}문항",
+  "surveyExcluded": "{{value}}문항, 총점 제외",
+  "alreadyIntroduced": "한쪽에게 이미 소개됨",
+  "reaction": {
+    "before": "전에 이미 소개받음",
+    "viewed": "프로필 봄",
+    "notViewed": "프로필 안 봄",
+    "requested": "친구 요청함"
+  },
+  "friends": {
+    "true": "친구가 됨",
+    "false": "소개함"
+  },
+  "reasonDeleted": "(삭제됨)",
+  "introduce": {
+    "action": "소개하기",
+    "of": "{{name}} 소개하기",
+    "title": "두 회원을 소개할까요?",
+    "description": "{{member}}님과 {{candidate}}님을 서로의 오늘 소개에 넣습니다. 친구 요청과 수락은 회원이 직접 합니다.",
+    "reason": "고른 이유",
+    "confirmBoth": "{{member}}님과 {{candidate}}님, 두 회원에게 알림이 갑니다. 소개한 뒤에는 취소할 수 없습니다.",
+    "confirmOne": "{{member}}님과 {{candidate}}님은 한쪽에게 이미 소개된 사이입니다. 아직 소개받지 못한 회원에게만 소개하고 알림을 보냅니다. 소개한 뒤에는 취소할 수 없습니다.",
+    "done": "소개했습니다."
+  }
+}

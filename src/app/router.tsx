@@ -64,6 +64,21 @@ export const routes: RouteObject[] = [
                     ],
                   },
                   {
+                    element: <RequirePermission permission="manualMatching:use" />,
+                    children: [
+                      {
+                        path: '/manual-matchings',
+                        handle: titled('nav.manualMatchings'),
+                        lazy: () => import('@/pages/ManualMatchingListPage').then(toRoute),
+                      },
+                      {
+                        path: '/members/:userUuid/matching-candidates',
+                        handle: titled('pageTitle.matchingCandidates'),
+                        lazy: () => import('@/pages/MatchingCandidatesPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
                     element: <RequirePermission permission="report:view" />,
                     children: [
                       {

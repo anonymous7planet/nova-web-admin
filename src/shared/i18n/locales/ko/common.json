@@ -8,6 +8,7 @@
     "matchingStatistics": "매칭 통계",
     "surveyStatistics": "설문 통계",
     "members": "회원 관리",
+    "manualMatchings": "수동 매칭",
     "reports": "신고 관리",
     "sanctions": "제재 관리",
     "inquiries": "문의 관리",
@@ -136,6 +137,7 @@
   "pageTitle": {
     "login": "로그인",
     "member": "회원 상세",
+    "matchingCandidates": "수동 매칭 후보",
     "report": "신고 {{reportId}}번",
     "inquiry": "문의 {{inquiryId}}번",
     "guestInquiry": "비회원 문의 상세",

@@ -1,5 +1,5 @@
 /**
- * 매칭 현황: 소개·열람률·요청률·수락률, 친구 요청 결과, 점수 구간별 결과
+ * 매칭 현황: 자동 소개·열람률·요청률·수락률, 수동 소개의 수와 비율, 친구 요청 결과, 점수 구간별 결과
  *
  * @example <MatchingSummary days={30} />
  */
@@ -31,7 +31,7 @@ export function MatchingSummary({ days }: { days: StatisticsDays }) {
     );
   }
 
-  const { recommendations, friendRequests, scores } = data;
+  const { recommendations, manualRecommendations: manual, friendRequests, scores } = data;
   const cases = (value: number) => t('matching.cases', { value: f.number(value) });
   // 계산할 기록이 없으면(null) 0% 로 보이지 않게 한다
   const rate = (value: number | null) =>
@@ -64,6 +64,25 @@ export function MatchingSummary({ days }: { days: StatisticsDays }) {
       hint: t('matching.tiles.acceptanceRateHint'),
     },
   ] as const;
+  const manualTiles =
+    manual &&
+    ([
+      {
+        key: 'recommendations',
+        value: cases(manual.total),
+        hint: t('matching.manual.recommendationsHint'),
+      },
+      {
+        key: 'viewRate',
+        value: rate(manual.viewRate),
+        hint: t('matching.manual.viewRateHint', { value: f.number(manual.viewed) }),
+      },
+      {
+        key: 'requestRate',
+        value: rate(manual.requestRate),
+        hint: t('matching.manual.requestRateHint', { value: f.number(manual.requested) }),
+      },
+    ] as const);
 
   return (
     <div
@@ -79,6 +98,20 @@ export function MatchingSummary({ days }: { days: StatisticsDays }) {
           </Card>
         ))}
       </dl>
+      {manualTiles && (
+        <dl
+          aria-label={t('matching.manual.label')}
+          className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+        >
+          {manualTiles.map(({ key, value, hint }) => (
+            <Card key={key}>
+              <dt className="text-sm text-muted-foreground">{t(`matching.manual.${key}`)}</dt>
+              <dd className="mt-1 text-2xl font-semibold">{value}</dd>
+              <dd className="mt-1 text-sm text-muted-foreground">{hint}</dd>
+            </Card>
+          ))}
+        </dl>
+      )}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <CountBars
           title={t('matching.results.title')}

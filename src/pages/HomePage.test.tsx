@@ -231,7 +231,7 @@ describe('할 일', () => {
   }
 
   it('개수를 보여 주고, 누르면 조건이 걸린 목록으로 간다', async () => {
-    signInAs('ROLE_MANAGER');
+    signInAs('ROLE_SYSTEM');
     mockTodos([1234, 1, 5, 0, 2, 3]);
     renderWithProviders(<HomePage />);
     const card = within(await screen.findByRole('region', { name: '할 일' }));
@@ -251,12 +251,31 @@ describe('할 일', () => {
   });
 
   it('서버가 비회원 문의 개수를 주지 않으면 그 칸만 뺀다', async () => {
-    signInAs('ROLE_MANAGER');
+    signInAs('ROLE_SYSTEM');
     mockTodos([1, 1, 1, 1, 1]);
     renderWithProviders(<HomePage />);
     const card = within(await screen.findByRole('region', { name: '할 일' }));
     expect(card.getAllByRole('link')).toHaveLength(5);
     expect(card.queryByText('미답변 비회원 문의')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['ROLE_ADMIN', ['영구 정지 결정']],
+    ['ROLE_MANAGER', ['신고 2차 확인', '영구 정지 결정']],
+  ])('%s 에게는 처리할 수 없는 일을 숨긴다', async (role, hidden) => {
+    signInAs(role);
+    mockTodos([1, 1, 1, 1, 1, 1]);
+    renderWithProviders(<HomePage />);
+    const card = within(await screen.findByRole('region', { name: '할 일' }));
+    expect(card.getAllByRole('link')).toHaveLength(6 - hidden.length);
+    for (const name of hidden) expect(card.queryByText(name)).not.toBeInTheDocument();
+  });
+
+  it('처리할 수 없는 일만 남았으면 처리할 일이 없다고 안내한다', async () => {
+    signInAs('ROLE_MANAGER');
+    mockTodos([0, 3, 0, 2, 0, 0]);
+    renderWithProviders(<HomePage />);
+    expect(await screen.findByText('처리할 일이 없습니다.')).toBeInTheDocument();
   });
 
   it('모두 0이면 처리할 일이 없다고 안내한다', async () => {

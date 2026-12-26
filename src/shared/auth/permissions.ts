@@ -29,6 +29,7 @@ const PERMISSIONS = {
   'member:approve': MANAGER_UP,
   'member:logout': MANAGER_UP,
   'member:suspend': ADMIN_UP,
+  'manualMatching:use': MANAGER_UP,
   'report:view': MANAGER_UP,
   'report:review': MANAGER_UP,
   'report:confirm': ADMIN_UP,
