@@ -45,6 +45,8 @@ export interface ImageResponse {
   imageId: number;
   sortOrder: number;
   isMain: YesNo;
+  /** 증명사진인지 (최대 1장). 소개팅/맞선을 켠 회원은 꼭 있어야 한다 */
+  isIdPhoto: YesNo;
   url: string;
 }
 

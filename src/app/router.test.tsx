@@ -292,7 +292,7 @@ describe('메뉴 묶음', () => {
     signedInAs('ROLE_SYSTEM');
     const { user } = renderApp('/');
     const members = await group('회원');
-    for (const name of ['통계', '회원', '고객센터', '콘텐츠', '시스템']) {
+    for (const name of ['통계', '회원', '매칭 운영', '고객센터', '콘텐츠', '시스템']) {
       expect(await group(name)).toHaveAttribute('aria-expanded', 'false');
     }
     expect(screen.getByRole('link', { name: '홈' })).toBeInTheDocument();
@@ -303,11 +303,8 @@ describe('메뉴 묶음', () => {
       '일반회원',
       '소개팅 회원',
       '맞선 회원',
-      '수동 매칭',
       '신고 관리',
       '제재 관리',
-      '가입 인원 제한',
-      '소개 점수 비율',
     ]);
     await user.click(await group('통계'));
     expect(linksOf('통계')).toEqual(['매칭 통계', '설문 통계']);
@@ -315,6 +312,17 @@ describe('메뉴 묶음', () => {
     expect(screen.queryByRole('link', { name: '전체 회원' })).not.toBeInTheDocument();
     await user.click(await group('통계'));
     expect(await group('통계')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('소개에 영향을 주는 메뉴는 매칭 운영에, 가입 인원 제한은 시스템에 있다', async () => {
+    signedInAs('ROLE_SYSTEM');
+    const { user } = renderApp('/');
+    await user.click(await group('매칭 운영'));
+    expect(linksOf('매칭 운영')).toEqual(['수동 매칭', '소개 점수 비율', '맞선 설문']);
+    await user.click(await group('콘텐츠'));
+    expect(linksOf('콘텐츠')).toEqual(['공지사항', '팝업·배너']);
+    await user.click(await group('시스템'));
+    expect(linksOf('시스템')[0]).toBe('가입 인원 제한');
   });
 
   it('키보드로 열고 닫는다', async () => {
@@ -387,7 +395,7 @@ describe('메뉴 묶음', () => {
     expect(members).toHaveAccessibleName('회원');
     expect(screen.getByRole('link', { name: /^신고 관리.*처리할 일 123건$/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^전체 회원.*처리할 일 5건$/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '수동 매칭' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '일반회원' })).toBeInTheDocument();
     // 홈의 할 일과 한 번만 조회하고, 화면을 옮겨도 다시 부르지 않는다
     await act(() => router.navigate('/settings'));
     await act(() => router.navigate('/survey-statistics'));
@@ -425,7 +433,7 @@ describe('메뉴 묶음', () => {
     signedInAs('ROLE_ANALYST');
     renderApp('/settings');
     expect(await group('통계')).toBeInTheDocument();
-    for (const name of ['회원', '고객센터', '콘텐츠', '시스템']) {
+    for (const name of ['회원', '매칭 운영', '고객센터', '콘텐츠', '시스템']) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     }
     expect(calls).not.toHaveBeenCalled();
