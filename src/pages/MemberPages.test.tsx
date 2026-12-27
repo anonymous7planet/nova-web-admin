@@ -380,6 +380,36 @@ describe('회원 상세', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('가입할 때 받지 않은 항목은 비어 있어도 "-" 로 보여 준다', async () => {
+    const filled = memberDetail();
+    const { account, birthDate, gender, nickname } = filled.info;
+    const empty = Object.fromEntries(Object.keys(filled.info).map((key) => [key, null]));
+    mockDetail(
+      memberDetail({
+        summary: memberSummary({ serviceMode: null }),
+        info: { ...empty, account, birthDate, gender, nickname, hobbies: [], introductions: [] },
+      }),
+    );
+    renderAt('/members/uuid-1');
+    await screen.findByRole('heading', { name: '별빛여행자' });
+    const valueOf = (label: string) => screen.getByText(label).nextElementSibling;
+    for (const label of ['키', 'MBTI', '혈액형', '종교', '최종 학력', '직업군', '흡연', '관심사']) {
+      expect(valueOf(label)).toHaveTextContent(/^-$/);
+    }
+    expect(screen.queryByText(/null|NaN|undefined/)).not.toBeInTheDocument();
+  });
+
+  it('MBTI 와 혈액형을 모르면 "모름", 전에 기타로 가입한 회원의 성별은 "기타"로 보여 준다', async () => {
+    mockDetail(
+      memberDetail({
+        info: { ...memberDetail().info, mbti: 'NONE', bloodType: 'UNK', gender: 'O' },
+      }),
+    );
+    renderAt('/members/uuid-1');
+    await waitFor(() => expect(screen.getAllByText('모름')).toHaveLength(2));
+    expect(screen.getByText('기타')).toBeInTheDocument();
+  });
+
   it('없는 회원이면 서버 문구를 보여 준다', async () => {
     server.use(
       mock.get(`${MEMBERS}/uuid-1`, () =>

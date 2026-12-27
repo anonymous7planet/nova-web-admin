@@ -1,7 +1,7 @@
 import { isFull, MAX_LIMIT } from '@/shared/utils/limitValue';
 import { limitSchema, toFormValues, toUpdateRequest } from './limitForm';
 
-const limits = { maxMale: 50, maxFemale: null, maxOther: 0, maxDaily: 20 };
+const limits = { maxMale: 50, maxFemale: null, maxDaily: 0 };
 
 /** 남성 정원 칸의 오류 문구 (없으면 undefined) */
 function errorOf(value: string, unlimited = false) {

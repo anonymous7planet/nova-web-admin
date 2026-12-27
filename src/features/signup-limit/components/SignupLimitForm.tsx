@@ -1,5 +1,5 @@
 /**
- * 가입 인원 제한 폼: 성별 정원 3개 + 하루 가입자 수
+ * 가입 인원 제한 폼: 남성·여성 정원 + 하루 가입자 수
  *
  * - 항목마다 지금 인원을 보여 주고, 제한에 닿았으면 "마감" 배지를 붙인다
  * - 저장하면 바로 적용되므로, 바뀌는 값을 확인창으로 한 번 보여 준다
@@ -99,7 +99,7 @@ export function SignupLimitForm({ limit }: { limit: LimitResponse }) {
 
   return (
     <form onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-6">
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-6 sm:grid-cols-3">
         {LIMIT_FIELDS.map((field) => {
           const label = t(`field.${field}`);
           const error = errors[field]?.value;

@@ -18,7 +18,7 @@ export const ENUM_CODES: Record<string, EnumCodeGroup> = {
     ...['ESTP', 'ESFP', 'ENFP', 'ENTP', 'ESTJ', 'ESFJ', 'ENFJ', 'ENTJ'].map(
       (c): [string, string] => [c, c],
     ),
-    ['NONE', 'NONE'],
+    ['NONE', '모름'],
   ]),
   bloodType: group('혈액형', [
     ['A+', 'A형 Rh+'],
@@ -29,6 +29,7 @@ export const ENUM_CODES: Record<string, EnumCodeGroup> = {
     ['O-', 'O형 Rh-'],
     ['AB+', 'AB형 Rh+'],
     ['AB-', 'AB형 Rh-'],
+    ['UNK', '모름'],
   ]),
   educationLevel: group('교육수준', [
     ['ELEMENTARY', '초등학교 졸업'],

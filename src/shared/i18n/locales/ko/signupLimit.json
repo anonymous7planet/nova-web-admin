@@ -6,7 +6,6 @@
   "field": {
     "maxMale": "남성 정원",
     "maxFemale": "여성 정원",
-    "maxOther": "성별 기타 정원",
     "maxDaily": "하루 가입자 수"
   },
   "current": "지금 {{value}}명",
