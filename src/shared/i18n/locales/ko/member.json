@@ -107,6 +107,7 @@
     "photos": "프로필 사진",
     "photo": "프로필 사진 {{number}}",
     "mainPhoto": "대표",
+    "idPhoto": "증명사진",
     "photoFailed": "사진을 불러오지 못했습니다.",
     "cm": "{{value}}cm",
     "perDay": "하루 {{value}}개비",

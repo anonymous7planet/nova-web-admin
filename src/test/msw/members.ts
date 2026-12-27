@@ -76,6 +76,7 @@ export function memberDetail(overrides: Record<string, unknown> = {}) {
         imageId: 1,
         sortOrder: 1,
         isMain: 'Y',
+        isIdPhoto: 'N',
         url: '/api/auth/v1/members/uuid-1/profile-images/a.jpg',
       },
     ],

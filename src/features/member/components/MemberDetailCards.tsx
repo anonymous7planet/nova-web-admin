@@ -180,17 +180,20 @@ export function MemberDetailCards({ member }: { member: MemberDetail }) {
       {images.length > 0 && (
         <Card as="section" title={t('detail.photos')} className="lg:col-span-full">
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {images.map(({ imageId, url, isMain, sortOrder }) => (
+            {images.map(({ imageId, url, isMain, isIdPhoto, sortOrder }) => (
               <li
                 key={imageId}
                 className="relative aspect-square overflow-hidden rounded-md bg-muted"
               >
                 <MemberPhoto url={url} alt={t('detail.photo', { number: sortOrder })} />
-                {isMain === YesNoCode.YES.code && (
-                  <Badge variant="solid" className="absolute top-2 left-2">
-                    {t('detail.mainPhoto')}
-                  </Badge>
-                )}
+                <div className="absolute top-2 left-2 flex flex-wrap gap-1">
+                  {isMain === YesNoCode.YES.code && (
+                    <Badge variant="solid">{t('detail.mainPhoto')}</Badge>
+                  )}
+                  {isIdPhoto === YesNoCode.YES.code && (
+                    <Badge variant="solid">{t('detail.idPhoto')}</Badge>
+                  )}
+                </div>
               </li>
             ))}
           </ul>

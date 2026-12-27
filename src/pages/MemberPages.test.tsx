@@ -96,6 +96,26 @@ const suspended = (suspendedUntil: string | null = null) =>
 
 beforeEach(() => signInAs('ROLE_ADMIN'));
 
+it('프로필 사진 중 대표와 증명사진을 표시한다', async () => {
+  const photo = (imageId: number, isMain: 'Y' | 'N', isIdPhoto: 'Y' | 'N') => ({
+    ...memberDetail().images[0]!,
+    imageId,
+    sortOrder: imageId,
+    isMain,
+    isIdPhoto,
+  });
+  mockDetail(
+    memberDetail({ images: [photo(1, 'Y', 'N'), photo(2, 'N', 'Y'), photo(3, 'N', 'N')] }),
+  );
+  renderAt('/members/uuid-1');
+  const photos = within(await screen.findByRole('region', { name: '프로필 사진' }));
+  expect(photos.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    '대표',
+    '증명사진',
+    '',
+  ]);
+});
+
 describe('정지 종료일', () => {
   it.each([
     ['2027-01-09T10:00:00', '2027-01-09 10:00'],
