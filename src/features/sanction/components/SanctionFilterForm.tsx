@@ -6,7 +6,7 @@
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SANCTION_TYPES } from '@/shared/api/moderation';
-import { Button } from '@/shared/ui/Button';
+import { FilterForm } from '@/shared/ui/FilterForm';
 import { FormField } from '@/shared/ui/FormField';
 import { Input } from '@/shared/ui/Input';
 import { Select } from '@/shared/ui/Select';
@@ -30,7 +30,7 @@ export function SanctionFilterForm({ filters, onSubmit, onReset }: SanctionFilte
   };
 
   return (
-    <form onSubmit={handleSubmit} className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <FilterForm onSubmit={handleSubmit} onReset={onReset}>
       <FormField label={t('field.type')} htmlFor="type">
         <Select
           id="type"
@@ -50,12 +50,6 @@ export function SanctionFilterForm({ filters, onSubmit, onReset }: SanctionFilte
           defaultValue={filters.userUuid}
         />
       </FormField>
-      <div className="flex gap-2">
-        <Button type="submit">{t('filter.submit')}</Button>
-        <Button variant="outline" onClick={onReset}>
-          {t('filter.reset')}
-        </Button>
-      </div>
-    </form>
+    </FilterForm>
   );
 }

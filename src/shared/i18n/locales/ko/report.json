@@ -49,10 +49,6 @@
     "FAKE_PROFILE": "가짜 프로필",
     "OTHER": "기타"
   },
-  "filter": {
-    "submit": "검색",
-    "reset": "조건 지우기"
-  },
   "count": "{{value}}회",
   "point": "{{value}}점",
   "yearPoints": "최근 2년 {{value}}점",

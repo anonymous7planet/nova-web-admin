@@ -42,7 +42,7 @@ function columnsOf(
           >
             {nickname}
           </Link>
-          {introduced && <Badge variant="warning">{t('alreadyIntroduced')}</Badge>}
+          {introduced && <Badge variant="neutral">{t('alreadyIntroduced')}</Badge>}
         </span>
       ),
     },

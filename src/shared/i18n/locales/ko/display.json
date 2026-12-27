@@ -41,10 +41,6 @@
     "ACTIVE": "노출 중",
     "ENDED": "종료"
   },
-  "filter": {
-    "submit": "검색",
-    "reset": "조건 지우기"
-  },
   "action": {
     "create": "등록",
     "edit": "수정",

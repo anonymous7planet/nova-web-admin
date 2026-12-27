@@ -49,10 +49,6 @@
     "SAME": "같은 보기",
     "CLOSE": "가까운 보기"
   },
-  "filter": {
-    "submit": "검색",
-    "reset": "조건 지우기"
-  },
   "action": {
     "create": "등록",
     "edit": "수정",

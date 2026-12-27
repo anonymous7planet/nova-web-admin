@@ -50,8 +50,6 @@
   "age": "{{value}}세",
   "count": "{{value}}회",
   "filter": {
-    "submit": "검색",
-    "reset": "조건 지우기",
     "dateOrder": "시작일이 종료일보다 늦습니다.",
     "ageRange": "0~120 사이 숫자로 입력해 주세요.",
     "ageOrder": "시작 나이가 끝 나이보다 많습니다."

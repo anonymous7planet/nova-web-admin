@@ -6,7 +6,7 @@
  */
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/shared/ui/Button';
+import { FilterForm } from '@/shared/ui/FilterForm';
 import { FormField } from '@/shared/ui/FormField';
 import { Input } from '@/shared/ui/Input';
 import { Select } from '@/shared/ui/Select';
@@ -125,10 +125,7 @@ export function MemberFilters({ scope, query, onSubmit, onReset }: MemberFilters
   );
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-7"
-    >
+    <FilterForm onSubmit={handleSubmit} onReset={onReset}>
       <FormField label={t('field.nickname')} htmlFor="nickname">
         <Input
           id="nickname"
@@ -178,12 +175,6 @@ export function MemberFilters({ scope, query, onSubmit, onReset }: MemberFilters
       {date('joinedTo')}
       {date('lastLoginFrom')}
       {date('lastLoginTo')}
-      <div className="flex justify-end gap-2 self-end sm:-col-end-1 2xl:col-span-full">
-        <Button variant="outline" onClick={onReset}>
-          {t('filter.reset')}
-        </Button>
-        <Button type="submit">{t('filter.submit')}</Button>
-      </div>
-    </form>
+    </FilterForm>
   );
 }

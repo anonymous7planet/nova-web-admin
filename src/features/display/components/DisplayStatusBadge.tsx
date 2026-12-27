@@ -9,9 +9,9 @@ import type { DisplayStatus } from '../model/types';
 
 const VARIANT = {
   HIDDEN: 'neutral',
-  SCHEDULED: 'primary',
+  SCHEDULED: 'warning',
   ACTIVE: 'success',
-  ENDED: 'warning',
+  ENDED: 'neutral',
 } as const;
 
 export function DisplayStatusBadge({ status }: { status: DisplayStatus }) {

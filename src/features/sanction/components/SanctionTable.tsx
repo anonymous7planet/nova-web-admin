@@ -17,8 +17,8 @@ import { SanctionActions } from './SanctionActions';
 
 const VARIANT = {
   WARNING: 'neutral',
-  SUSPENSION: 'warning',
-  PERMANENT_REVIEW: 'primary',
+  SUSPENSION: 'danger',
+  PERMANENT_REVIEW: 'warning',
   PERMANENT: 'danger',
 } as const satisfies Record<SanctionType, string>;
 

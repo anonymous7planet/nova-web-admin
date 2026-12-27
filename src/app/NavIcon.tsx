@@ -12,6 +12,7 @@ const PATHS: Record<NavGroup | 'chevron', string> = {
   members:
     'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 010 6M17.5 14.5c2 .8 3.5 2.8 3.5 5.5',
   matching: 'M12 20l-7.5-7.5a4.6 4.6 0 016.5-6.5l1 1 1-1a4.6 4.6 0 016.5 6.5z',
+  moderation: 'M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6zM12 8.5v4M12 15.5v.01',
   support: 'M4 5h16v11h-9l-5 4v-4H4zM8 9h8M8 12h5',
   contents: 'M4 10v4h3l8 4V6l-8 4zM18.5 9.5a4 4 0 010 5M8 14.5V19h3v-3',
   system: 'M4 7h9M17 7h3M15 5v4M4 12h3M11 12h9M9 10v4M4 17h9M17 17h3M15 15v4',

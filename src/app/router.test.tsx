@@ -292,20 +292,13 @@ describe('메뉴 묶음', () => {
     signedInAs('ROLE_SYSTEM');
     const { user } = renderApp('/');
     const members = await group('회원');
-    for (const name of ['통계', '회원', '매칭 운영', '고객센터', '콘텐츠', '시스템']) {
+    for (const name of ['통계', '회원', '매칭 운영', '신고·제재', '고객센터', '콘텐츠', '시스템']) {
       expect(await group(name)).toHaveAttribute('aria-expanded', 'false');
     }
     expect(screen.getByRole('link', { name: '홈' })).toBeInTheDocument();
     await user.click(members);
     expect(members).toHaveAttribute('aria-expanded', 'true');
-    expect(linksOf('회원')).toEqual([
-      '전체 회원',
-      '일반회원',
-      '소개팅 회원',
-      '맞선 회원',
-      '신고 관리',
-      '제재 관리',
-    ]);
+    expect(linksOf('회원')).toEqual(['전체 회원', '일반회원', '소개팅 회원', '맞선 회원']);
     await user.click(await group('통계'));
     expect(linksOf('통계')).toEqual(['매칭 통계', '설문 통계']);
     expect(members).toHaveAttribute('aria-expanded', 'false');
@@ -314,11 +307,13 @@ describe('메뉴 묶음', () => {
     expect(await group('통계')).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('소개에 영향을 주는 메뉴는 매칭 운영에, 가입 인원 제한은 시스템에 있다', async () => {
+  it('소개에 영향을 주는 메뉴는 매칭 운영에, 신고와 제재는 신고·제재에, 가입 인원 제한은 시스템에 있다', async () => {
     signedInAs('ROLE_SYSTEM');
     const { user } = renderApp('/');
     await user.click(await group('매칭 운영'));
     expect(linksOf('매칭 운영')).toEqual(['수동 매칭', '소개 점수 비율', '맞선 설문']);
+    await user.click(await group('신고·제재'));
+    expect(linksOf('신고·제재')).toEqual(['신고 관리', '제재 관리']);
     await user.click(await group('콘텐츠'));
     expect(linksOf('콘텐츠')).toEqual(['공지사항', '팝업·배너']);
     await user.click(await group('시스템'));
@@ -348,10 +343,11 @@ describe('메뉴 묶음', () => {
     expect(await group('회원')).toHaveAttribute('aria-expanded', 'true');
     await user.click(await group('시스템'));
     await act(() => router.navigate('/reports/12'));
-    expect(await group('회원')).toHaveAttribute('aria-expanded', 'true');
+    expect(await group('신고·제재')).toHaveAttribute('aria-expanded', 'true');
+    expect(await group('회원')).toHaveAttribute('aria-expanded', 'false');
     await act(() => router.navigate('/admin-account-limit'));
     expect(await group('시스템')).toHaveAttribute('aria-expanded', 'true');
-    expect(await group('회원')).toHaveAttribute('aria-expanded', 'false');
+    expect(await group('신고·제재')).toHaveAttribute('aria-expanded', 'false');
     await act(() => router.navigate('/'));
     expect(await group('시스템')).toHaveAttribute('aria-expanded', 'false');
   });
@@ -386,14 +382,17 @@ describe('메뉴 묶음', () => {
     const calls = mockTodos();
     signedInAs('ROLE_SYSTEM');
     const { router, user } = renderApp('/');
-    // 신고 120 + 3, 가입 승인 5, 영구 정지 2
-    const members = await screen.findByRole('button', { name: /^회원.*처리할 일 130건$/ });
-    expect(members).toHaveTextContent('99+');
+    // 신고 120 + 3, 영구 정지 2
+    const moderation = await screen.findByRole('button', { name: /^신고·제재.*처리할 일 125건$/ });
+    expect(moderation).toHaveTextContent('99+');
+    const members = screen.getByRole('button', { name: /^회원.*처리할 일 5건$/ });
     expect(screen.getByRole('button', { name: /^고객센터.*처리할 일 1건$/ })).toBeInTheDocument();
     expect(await group('콘텐츠')).toHaveAccessibleName('콘텐츠');
+    await user.click(moderation);
+    expect(moderation).toHaveAccessibleName('신고·제재');
+    expect(screen.getByRole('link', { name: /^신고 관리.*처리할 일 123건$/ })).toBeInTheDocument();
     await user.click(members);
     expect(members).toHaveAccessibleName('회원');
-    expect(screen.getByRole('link', { name: /^신고 관리.*처리할 일 123건$/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^전체 회원.*처리할 일 5건$/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '일반회원' })).toBeInTheDocument();
     // 홈의 할 일과 한 번만 조회하고, 화면을 옮겨도 다시 부르지 않는다
@@ -408,7 +407,7 @@ describe('메뉴 묶음', () => {
     renderApp('/settings');
     // 2차 확인 3건과 영구 정지 2건은 매니저가 처리할 수 없다
     expect(
-      await screen.findByRole('button', { name: /^회원.*처리할 일 125건$/ }),
+      await screen.findByRole('button', { name: /^신고·제재.*처리할 일 120건$/ }),
     ).toBeInTheDocument();
     expect(calls).toHaveBeenCalledTimes(1);
   });
@@ -433,7 +432,7 @@ describe('메뉴 묶음', () => {
     signedInAs('ROLE_ANALYST');
     renderApp('/settings');
     expect(await group('통계')).toBeInTheDocument();
-    for (const name of ['회원', '매칭 운영', '고객센터', '콘텐츠', '시스템']) {
+    for (const name of ['회원', '매칭 운영', '신고·제재', '고객센터', '콘텐츠', '시스템']) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     }
     expect(calls).not.toHaveBeenCalled();

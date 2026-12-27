@@ -75,7 +75,7 @@ function columnsOf(
       className: nowrap,
       cell: ({ code, hiddenByParent }) => {
         if (!code.visible) return <Badge variant="neutral">{t('status.hidden')}</Badge>;
-        if (hiddenByParent) return <Badge variant="warning">{t('status.hiddenByParent')}</Badge>;
+        if (hiddenByParent) return <Badge variant="neutral">{t('status.hiddenByParent')}</Badge>;
         return <Badge variant="success">{t('status.visible')}</Badge>;
       },
     },
