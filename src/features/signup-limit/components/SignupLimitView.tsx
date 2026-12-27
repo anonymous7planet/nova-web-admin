@@ -11,7 +11,7 @@ import { LimitCount } from './LimitCount';
 export function SignupLimitView({ limit }: { limit: LimitResponse }) {
   const { t } = useTranslation('signupLimit');
   return (
-    <dl className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+    <dl className="grid gap-6 sm:grid-cols-3">
       {LIMIT_FIELDS.map((field) => {
         const max = limit[field];
         return (

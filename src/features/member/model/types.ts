@@ -50,7 +50,7 @@ export interface ImageResponse {
   url: string;
 }
 
-/** `MemberProfileDto.MyInfoResponse`. 선택 항목은 null 일 수 있다 */
+/** `MemberProfileDto.MyInfoResponse`. 가입할 때는 닉네임·사진·관심사만 받아 나머지는 null 일 수 있다 */
 export interface MemberInfo {
   account: {
     /** 탈퇴 후 같은 정보로 다시 가입한 예전 계정은 이메일·휴대폰이 null */
@@ -109,7 +109,7 @@ export interface MemberDetail {
   suspendedUntil: string | null;
   /** 탈퇴한 회원만 있다 */
   withdrawnAt: string | null;
-  /** 탈퇴 뒤 개인정보를 지운 일시. 값이 있으면 이름·연락처·프로필·사진이 없고 키는 0 이다 */
+  /** 탈퇴 뒤 개인정보를 지운 일시. 값이 있으면 이름·연락처·프로필·사진이 없다 */
   purgedAt: string | null;
   /** 가입 반려 중일 때만 있다. 회원에게도 보이는 사유 */
   rejectedReason: string | null;

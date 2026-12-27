@@ -14,11 +14,9 @@ const APPROVAL_URL = API('/api/auth/v1/admin/signup-approval');
 const LIMIT = {
   maxMale: 50,
   maxFemale: 41,
-  maxOther: null,
   maxDaily: 20,
   currentMale: 32,
   currentFemale: 41,
-  currentOther: 0,
   todayCount: 7,
 };
 
@@ -71,6 +69,7 @@ describe('SignupLimitPage', () => {
   it('변경 권한이 없는 매니저에게는 값만 보여 주고 입력칸과 저장 버튼을 숨긴다', async () => {
     signInAs('ROLE_MANAGER');
     mockApi();
+    server.use(mock.get(URL, () => HttpResponse.json(ok({ ...LIMIT, maxDaily: null }))));
     renderPage();
     expect(await screen.findByText('50명')).toBeInTheDocument();
     expect(screen.getByText('지금 32명')).toBeInTheDocument();
@@ -89,13 +88,26 @@ describe('SignupLimitPage', () => {
     expect(screen.getByText('지금 32명')).toBeInTheDocument();
     expect(screen.getByText('오늘 7명')).toBeInTheDocument();
     expect(screen.getAllByText('마감')).toHaveLength(1);
-    // null 은 제한 없음: 체크되어 있고 숫자 칸은 없다
-    expect(screen.getByRole('checkbox', { name: '성별 기타 정원 제한 없음' })).toBeChecked();
-    expect(screen.queryByRole('textbox', { name: '성별 기타 정원' })).not.toBeInTheDocument();
     expect(saveButton()).toBeDisabled();
   });
 
-  it('바뀐 값을 확인받고, 바꾸지 않은 항목까지 네 항목을 모두 보낸다', async () => {
+  it('null 은 제한 없음으로 체크하고 숫자 칸을 숨긴다', async () => {
+    mockApi();
+    server.use(mock.get(URL, () => HttpResponse.json(ok({ ...LIMIT, maxDaily: null }))));
+    renderPage();
+    expect(await screen.findByRole('checkbox', { name: '하루 가입자 수 제한 없음' })).toBeChecked();
+    expect(screen.queryByRole('textbox', { name: '하루 가입자 수' })).not.toBeInTheDocument();
+  });
+
+  it('성별은 남성과 여성 정원만 있다', async () => {
+    mockApi();
+    renderPage();
+    await input('남성 정원');
+    expect(screen.getAllByRole('textbox')).toHaveLength(3);
+    expect(screen.queryByText(/기타/)).not.toBeInTheDocument();
+  });
+
+  it('바뀐 값을 확인받고, 바꾸지 않은 항목까지 세 항목을 모두 보낸다', async () => {
     const sent = mockApi();
     const { user } = renderPage();
     await user.clear(await input('남성 정원'));
@@ -111,7 +123,7 @@ describe('SignupLimitPage', () => {
     await user.click(dialog.getByRole('button', { name: '저장' }));
 
     expect(await screen.findByText('가입 인원 제한을 저장했습니다.')).toBeInTheDocument();
-    expect(sent).toEqual([{ maxMale: 60, maxFemale: 41, maxOther: null, maxDaily: null }]);
+    expect(sent).toEqual([{ maxMale: 60, maxFemale: 41, maxDaily: null }]);
     await waitFor(() => expect(saveButton()).toBeDisabled());
     expect(await input('남성 정원')).toHaveValue('60');
   });

@@ -6,7 +6,6 @@ import type { LimitField, LimitResponse, UpdateRequest } from './types';
 export const limitSchema = z.object({
   maxMale: limitValue,
   maxFemale: limitValue,
-  maxOther: limitValue,
   maxDaily: limitValue,
 });
 export type LimitFormValues = z.infer<typeof limitSchema>;
@@ -16,7 +15,6 @@ export function toFormValues(limit: UpdateRequest): LimitFormValues {
   return {
     maxMale: toLimitValue(limit.maxMale),
     maxFemale: toLimitValue(limit.maxFemale),
-    maxOther: toLimitValue(limit.maxOther),
     maxDaily: toLimitValue(limit.maxDaily),
   };
 }
@@ -26,7 +24,6 @@ export function toUpdateRequest(form: LimitFormValues): UpdateRequest {
   return {
     maxMale: fromLimitValue(form.maxMale),
     maxFemale: fromLimitValue(form.maxFemale),
-    maxOther: fromLimitValue(form.maxOther),
     maxDaily: fromLimitValue(form.maxDaily),
   };
 }
@@ -36,7 +33,6 @@ export function countOf(limit: LimitResponse, field: LimitField): number {
   return {
     maxMale: limit.currentMale,
     maxFemale: limit.currentFemale,
-    maxOther: limit.currentOther,
     maxDaily: limit.todayCount,
   }[field];
 }
