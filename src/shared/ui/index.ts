@@ -15,6 +15,7 @@ export * from './dialog/dialogStore';
 export * from './dialog/DialogHost';
 export * from './EmptyState';
 export * from './ErrorState';
+export * from './FilterForm';
 export * from './FormField';
 export * from './Input';
 export * from './Modal';

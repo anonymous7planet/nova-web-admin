@@ -9,7 +9,7 @@ import type { NoticeStatus } from '../model/types';
 
 const VARIANT = {
   HIDDEN: 'neutral',
-  SCHEDULED: 'primary',
+  SCHEDULED: 'warning',
   ACTIVE: 'success',
 } as const;
 

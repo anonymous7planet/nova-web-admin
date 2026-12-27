@@ -11,6 +11,7 @@ export const NAV_GROUPS = [
   'statistics',
   'members',
   'matching',
+  'moderation',
   'support',
   'contents',
   'system',
@@ -58,8 +59,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     labelKey: 'nav.matchMembers',
     permission: 'member:viewMatch',
   },
-  { to: '/reports', group: 'members', labelKey: 'nav.reports', permission: 'report:view' },
-  { to: '/sanctions', group: 'members', labelKey: 'nav.sanctions', permission: 'sanction:view' },
   {
     to: '/manual-matchings',
     group: 'matching',
@@ -78,6 +77,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     labelKey: 'nav.surveyQuestions',
     permission: 'survey:view',
   },
+  { to: '/reports', group: 'moderation', labelKey: 'nav.reports', permission: 'report:view' },
+  { to: '/sanctions', group: 'moderation', labelKey: 'nav.sanctions', permission: 'sanction:view' },
   { to: '/inquiries', group: 'support', labelKey: 'nav.inquiries', permission: 'inquiry:view' },
   {
     to: '/guest-inquiries',

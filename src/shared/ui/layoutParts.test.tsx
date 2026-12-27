@@ -53,10 +53,12 @@ describe('Badge', () => {
       <>
         <Badge>대표</Badge>
         <Badge variant="danger">정지</Badge>
+        <Badge variant="info">확정 대기</Badge>
       </>,
     );
     expect(screen.getByText('대표')).toHaveClass('text-primary');
     expect(screen.getByText('정지')).toHaveClass('text-danger');
+    expect(screen.getByText('확정 대기')).toHaveClass('text-info');
   });
 });
 

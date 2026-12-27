@@ -9,8 +9,8 @@ import type { ReportStatus } from '../model/types';
 
 const VARIANT = {
   RECEIVED: 'warning',
-  REVIEWED: 'primary',
-  ACCEPTED: 'danger',
+  REVIEWED: 'info',
+  ACCEPTED: 'success',
   REJECTED: 'neutral',
 } as const;
 

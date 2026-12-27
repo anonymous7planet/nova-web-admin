@@ -16,7 +16,7 @@ export function InquiryStatusBadges({ status, overdue }: InquiryStatusBadgesProp
   const { t } = useTranslation('inquiry');
   return (
     <span className="inline-flex flex-wrap gap-1">
-      <Badge variant={status === 'RECEIVED' ? 'warning' : 'neutral'}>{t(`status.${status}`)}</Badge>
+      <Badge variant={status === 'RECEIVED' ? 'warning' : 'success'}>{t(`status.${status}`)}</Badge>
       {overdue && <Badge variant="danger">{t('overdue')}</Badge>}
     </span>
   );

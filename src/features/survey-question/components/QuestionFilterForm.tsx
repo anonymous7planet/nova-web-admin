@@ -5,7 +5,7 @@
  */
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/shared/ui/Button';
+import { FilterForm } from '@/shared/ui/FilterForm';
 import { FormField } from '@/shared/ui/FormField';
 import { Select } from '@/shared/ui/Select';
 import { VISIBLE_VALUES, type SurveyQuestionFilters } from '../model/surveyQuestionQuery';
@@ -39,7 +39,7 @@ export function QuestionFilterForm({ filters, onSubmit, onReset }: QuestionFilte
   };
 
   return (
-    <form onSubmit={handleSubmit} className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <FilterForm onSubmit={handleSubmit} onReset={onReset}>
       {fields.map(({ name, options }) => (
         <FormField key={name} label={t(`field.${name}`)} htmlFor={name}>
           <Select
@@ -51,12 +51,6 @@ export function QuestionFilterForm({ filters, onSubmit, onReset }: QuestionFilte
           />
         </FormField>
       ))}
-      <div className="flex gap-2">
-        <Button type="submit">{t('filter.submit')}</Button>
-        <Button variant="outline" onClick={onReset}>
-          {t('filter.reset')}
-        </Button>
-      </div>
-    </form>
+    </FilterForm>
   );
 }
