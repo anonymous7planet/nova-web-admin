@@ -27,6 +27,7 @@ export default function SignupLimitPage() {
         <p className="mt-1 text-sm text-muted-foreground">
           {t(canEdit ? 'description' : 'readOnly')}
         </p>
+        <p className="mt-1 text-sm text-muted-foreground">{t('countGuide')}</p>
       </div>
       {data ? (
         <Card>{canEdit ? <SignupLimitForm limit={data} /> : <SignupLimitView limit={data} />}</Card>
