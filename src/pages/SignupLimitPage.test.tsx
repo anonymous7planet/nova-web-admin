@@ -58,6 +58,16 @@ const confirmSave = async () => within(await screen.findByRole('dialog'));
 describe('SignupLimitPage', () => {
   beforeEach(() => signInAs('ROLE_ADMIN'));
 
+  it.each(['ROLE_ADMIN', 'ROLE_MANAGER'])(
+    '%s 에게 지금 인원이 회원 목록과 다를 수 있다고 알린다',
+    async (role) => {
+      signInAs(role);
+      mockApi();
+      renderPage();
+      expect(await screen.findByText(/회원 목록의 인원과 다를 수 있습니다/)).toBeInTheDocument();
+    },
+  );
+
   it('변경 권한이 없는 매니저에게는 값만 보여 주고 입력칸과 저장 버튼을 숨긴다', async () => {
     signInAs('ROLE_MANAGER');
     mockApi();
