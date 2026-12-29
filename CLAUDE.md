@@ -62,7 +62,7 @@ docker compose up -d --build   # Docker로 실행 (nova-api 먼저 실행)
 
 ## 기획서
 
-- 기획서는 비공개 저장소 `anonymous7planet/jollyo-rules`의 `docs/nova/plans/`에 있습니다. 화면을 만들거나 바꾸기 전에 먼저 확인합니다.
+- 기획서는 비공개 저장소 `anonymous7planet/jollyo-rules`의 `projects/nova/docs/plans/`에 있습니다. 화면을 만들거나 바꾸기 전에 먼저 확인합니다.
   - 화면: `md/4-화면기획서.md`, 그림은 `pdf/4-화면기획서-관리자_v*.pdf`
   - 규칙: `md/2-기능정의서.md`(F-번호), 메뉴와 이동 흐름: `md/3-메뉴구조도.md`, 알림: `md/5-알림목록.md`
 - 화면의 구분이 "신규"나 "변경"이면 아직 구현하지 않은 내용이 있을 수 있습니다.
