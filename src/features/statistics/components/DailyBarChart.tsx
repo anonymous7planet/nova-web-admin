@@ -58,7 +58,7 @@ export function DailyBarChart({ data, formatCount, testId }: DailyBarChartProps)
               onPointerDown={() => setActive(index)}
             >
               <span
-                className="w-full max-w-6 rounded-t-sm bg-primary"
+                className="w-full max-w-4 rounded-full bg-linear-to-t from-primary/40 to-primary"
                 style={{ height: `${(count / top) * 100}%` }}
               />
             </div>

@@ -44,23 +44,24 @@ function TodoCounts() {
       {todos.every(({ count }) => count === 0) ? (
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none">
+        <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-1">
           {todos.map(({ key, to, count }) => (
             <li key={key}>
               <Link
                 to={to}
-                className="flex h-full flex-col rounded-lg border border-border p-4 hover:bg-muted"
+                className="grid h-full grid-cols-[1fr_auto] items-center gap-x-3 rounded-xl bg-muted/60 px-4 py-3 transition-colors hover:bg-primary/10"
               >
-                <span className="text-sm">{t(`${key}.label`)}</span>
+                <span className="text-sm font-medium">{t(`${key}.label`)}</span>
                 <span
                   className={cn(
-                    'mt-1 text-2xl font-semibold',
-                    count > 0 ? 'text-primary' : 'text-muted-foreground',
+                    'row-span-2 min-w-14 rounded-full px-3 py-1 text-center text-sm font-bold tabular-nums',
+                    // 처리할 일이 있는 줄만 색을 채워 먼저 눈에 띄게 한다
+                    count > 0 ? 'bg-primary text-primary-foreground' : 'text-muted-foreground',
                   )}
                 >
                   {t('count', { value: f.number(count) })}
                 </span>
-                <span className="mt-1 text-sm text-muted-foreground">{t(`${key}.hint`)}</span>
+                <span className="text-xs text-muted-foreground">{t(`${key}.hint`)}</span>
               </Link>
             </li>
           ))}
