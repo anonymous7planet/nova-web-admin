@@ -49,7 +49,7 @@ function TodoCounts() {
             <li key={key}>
               <Link
                 to={to}
-                className="grid h-full grid-cols-[1fr_auto] items-center gap-x-3 rounded-xl bg-muted/60 px-4 py-3 transition-colors hover:bg-primary/10"
+                className="grid h-full grid-cols-[1fr_auto] content-center items-center gap-x-3 rounded-xl bg-muted/60 px-4 py-3 transition-colors hover:bg-primary/10"
               >
                 <span className="text-sm font-medium">{t(`${key}.label`)}</span>
                 <span
