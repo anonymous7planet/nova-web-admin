@@ -51,7 +51,7 @@ export function Card({
     >
       {hasHeader && (
         <div className="mb-3 flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0 break-words">
             {title && (
               <h2 id={titleId} className="text-sm font-semibold text-muted-foreground">
                 {title}
