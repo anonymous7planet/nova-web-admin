@@ -2,14 +2,15 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRefreshTodos } from '@/shared/hooks/useRefreshTodos';
 import { approvalApi } from '../api/approvalApi';
-import type { ApplicationQuery } from '../model/approval';
+import type { ApplicationQuery, DecisionRequest, ReviewStage } from '../model/approval';
+import type { RejectRequest } from '../model/types';
 
 const SHOW_ERROR_ON_PAGE = { skipGlobalErrorHandler: true };
 
-export function useApplications(query: ApplicationQuery) {
+export function useApplications(stage: ReviewStage, query: ApplicationQuery) {
   return useQuery({
-    queryKey: ['members', 'applications', query],
-    queryFn: () => approvalApi.list(query),
+    queryKey: ['members', 'applications', stage, query],
+    queryFn: () => approvalApi.list(stage, query),
     placeholderData: keepPreviousData,
     staleTime: 0,
     meta: SHOW_ERROR_ON_PAGE,
@@ -17,10 +18,10 @@ export function useApplications(query: ApplicationQuery) {
 }
 
 /** 심사 상세를 연다. 여는 것이 곧 담당을 맡는 것이라 POST 다 */
-export function useReview(userUuid: string) {
+export function useReview(stage: ReviewStage, userUuid: string) {
   return useQuery({
-    queryKey: ['members', 'review', userUuid],
-    queryFn: () => approvalApi.open(userUuid),
+    queryKey: ['members', 'review', stage, userUuid],
+    queryFn: () => approvalApi.open(stage, userUuid),
     staleTime: 0,
     meta: SHOW_ERROR_ON_PAGE,
   });
@@ -37,5 +38,13 @@ function useDecisionMutation<T>(mutationFn: (request: T) => Promise<void>) {
   });
 }
 
-export const useDecideRejection = () => useDecisionMutation(approvalApi.decide);
-export const useDecideAppeal = () => useDecisionMutation(approvalApi.decideAppeal);
+export const useApproveApplication = (stage: ReviewStage) =>
+  useDecisionMutation((userUuid: string) => approvalApi.approve(stage, userUuid));
+export const useRejectApplication = (stage: ReviewStage) =>
+  useDecisionMutation((request: RejectRequest) => approvalApi.reject(stage, request));
+export const useDecideRejection = (stage: ReviewStage) =>
+  useDecisionMutation((request: DecisionRequest) => approvalApi.decide(stage, request));
+export const useDecideAppeal = (stage: ReviewStage) =>
+  useDecisionMutation((request: { userUuid: string; accept: boolean }) =>
+    approvalApi.decideAppeal(stage, request),
+  );

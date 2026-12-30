@@ -22,5 +22,5 @@ export {
   useDecideRejection,
   useReview,
 } from './hooks/useApprovals';
-export type { ApplicationStatus } from './model/approval';
-export { APPLICATION_STATUSES } from './model/approval';
+export type { ApplicationStatus, ReviewStage } from './model/approval';
+export { APPLICATION_STATUSES, REVIEW_STAGES } from './model/approval';

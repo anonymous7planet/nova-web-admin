@@ -11,31 +11,50 @@ import { Button } from '@/shared/ui/Button';
 import { dialog } from '@/shared/ui/dialog/dialogStore';
 import { Modal } from '@/shared/ui/Modal';
 import { ReasonForm } from '@/shared/ui/ReasonForm';
+import { useApproveApplication, useRejectApplication } from '../hooks/useApprovals';
 import { useApproveMember, useRejectMember } from '../hooks/useMembers';
+import type { ReviewStage } from '../model/approval';
 import type { MemberSummary } from '../model/types';
 import { RejectForm } from './RejectForm';
 
-export function ApprovalActions({ member }: { member: MemberSummary }) {
+export function ApprovalActions({
+  member,
+  stage = 'signup',
+}: {
+  member: MemberSummary;
+  /** 소개팅은 심사 대기인 신청에만 그린다 (회원 상태는 정상) */
+  stage?: ReviewStage;
+}) {
   const { t } = useTranslation('member');
   const canApprove = usePermission('member:approve');
-  const approve = useApproveMember();
-  const reject = useRejectMember();
+  const dating = stage === 'dating';
+  const approveSignup = useApproveMember();
+  const rejectSignup = useRejectMember();
+  const approveDating = useApproveApplication('dating');
+  const rejectDating = useRejectApplication('dating');
+  const approve = dating ? approveDating : approveSignup;
+  const reject = dating ? rejectDating : rejectSignup;
   const [open, setOpen] = useState(false);
   const { userUuid, nickname, status, approval } = member;
 
-  if (!canApprove || status !== 'PENDING') return null;
+  if (!canApprove || (!dating && status !== 'PENDING')) return null;
 
   // 이미 반려했으면 사유를 새로 적는다
-  const rejectText = t(approval === 'REJECTED' ? 'reject.again' : 'reject.action');
+  const again = !dating && approval === 'REJECTED';
+  const rejectText = t(again ? 'reject.again' : 'reject.action');
+  const approveText = t(dating ? 'approve.datingAction' : 'approve.action');
 
   const handleApprove = async () => {
     const confirmed = await dialog.confirm({
-      title: t('approve.title'),
-      message: t('approve.message', { nickname }),
-      confirmText: t('approve.action'),
+      title: t(dating ? 'approve.datingTitle' : 'approve.title'),
+      message: t(dating ? 'approve.datingMessage' : 'approve.message', { nickname }),
+      confirmText: approveText,
     });
     // 실패하면 공통 오류 처리기가 서버 문구를 보여 준다
-    if (confirmed) approve.mutate(userUuid, { onSuccess: () => toast.success(t('approve.done')) });
+    if (confirmed)
+      approve.mutate(userUuid, {
+        onSuccess: () => toast.success(t(dating ? 'approve.datingDone' : 'approve.done')),
+      });
   };
 
   return (
@@ -44,10 +63,10 @@ export function ApprovalActions({ member }: { member: MemberSummary }) {
         {rejectText}
       </Button>
       <Button loading={approve.isPending} onClick={() => void handleApprove()}>
-        {t('approve.action')}
+        {approveText}
       </Button>
       <Modal open={open} onClose={() => setOpen(false)} closeOnBackdrop={false} title={rejectText}>
-        {approval === 'REJECTED' ? (
+        {again ? (
           // 이미 반려한 신청은 종류는 두고 사유만 바꾼다
           <ReasonForm
             description={t('reject.againDescription', { nickname })}
@@ -64,6 +83,7 @@ export function ApprovalActions({ member }: { member: MemberSummary }) {
         ) : (
           <RejectForm
             nickname={nickname}
+            stage={stage}
             onSubmit={async (request, escalated) => {
               await reject.mutateAsync({ userUuid, ...request });
               toast.success(t(escalated ? 'reject.escalated' : 'reject.done'));

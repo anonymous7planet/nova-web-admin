@@ -1,6 +1,10 @@
 /** 가입 심사 타입 (nova-api member 서비스 `SignupApprovalDto` 와 1:1) */
 import type { RejectType } from './types';
 
+/** 심사 단계. 맞선은 서버가 아직 없다 */
+export const REVIEW_STAGES = ['signup', 'dating'] as const;
+export type ReviewStage = (typeof REVIEW_STAGES)[number];
+
 export const APPLICATION_STATUSES = ['WAITING', 'ESCALATED', 'APPROVED', 'REJECTED'] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number] | 'CANCELLED';
 export type AppealStatus = 'WAITING' | 'ACCEPTED' | 'DECLINED';

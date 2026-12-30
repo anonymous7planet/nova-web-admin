@@ -44,7 +44,8 @@
     },
     "signupApprovals": "회원가입 승인",
     "escalations": "반려 승인 요청",
-    "appeals": "이의 신청"
+    "appeals": "이의 신청",
+    "datingApprovals": "소개팅 승인"
   },
   "button": {
     "confirm": "확인",
