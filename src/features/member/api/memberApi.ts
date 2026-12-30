@@ -26,6 +26,7 @@ import type {
   MemberSession,
   MemberSummary,
   MemberType,
+  RejectRequest,
 } from '../model/types';
 
 const MEMBERS = '/api/member/v1/admin/members';
@@ -54,8 +55,8 @@ export const memberApi = {
   /** 가입 승인. 반려한 회원도 승인할 수 있고, 승인하면 모든 기기에서 로그아웃된다 */
   approve: (userUuid: string) => http.post<void>(`${ofMember(userUuid)}/approve`),
   /** 가입 반려. 사유가 회원에게 그대로 보인다 */
-  reject: ({ userUuid, reason }: { userUuid: string; reason: string }) =>
-    http.post<void>(`${ofMember(userUuid)}/reject`, { reason }),
+  reject: ({ userUuid, ...body }: RejectRequest) =>
+    http.post<void>(`${ofMember(userUuid)}/reject`, body),
   sessions: (userUuid: string) => http.get<MemberSession[]>(sessionsOf(userUuid)),
   logout: ({ userUuid, deviceId, reason }: ForceLogoutRequest) => {
     const device = deviceId === undefined ? '' : `/${encodeURIComponent(deviceId)}`;

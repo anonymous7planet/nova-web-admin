@@ -13,6 +13,7 @@ import { Modal } from '@/shared/ui/Modal';
 import { ReasonForm } from '@/shared/ui/ReasonForm';
 import { useApproveMember, useRejectMember } from '../hooks/useMembers';
 import type { MemberSummary } from '../model/types';
+import { RejectForm } from './RejectForm';
 
 export function ApprovalActions({ member }: { member: MemberSummary }) {
   const { t } = useTranslation('member');
@@ -46,18 +47,31 @@ export function ApprovalActions({ member }: { member: MemberSummary }) {
         {t('approve.action')}
       </Button>
       <Modal open={open} onClose={() => setOpen(false)} closeOnBackdrop={false} title={rejectText}>
-        <ReasonForm
-          description={t('reject.description', { nickname })}
-          label={t('reject.reason')}
-          hint={t('reject.hint')}
-          submitText={rejectText}
-          onSubmit={async (reason) => {
-            await reject.mutateAsync({ userUuid, reason });
-            toast.success(t('reject.done'));
-            setOpen(false);
-          }}
-          onCancel={() => setOpen(false)}
-        />
+        {approval === 'REJECTED' ? (
+          // 이미 반려한 신청은 종류는 두고 사유만 바꾼다
+          <ReasonForm
+            description={t('reject.againDescription', { nickname })}
+            label={t('reject.reason')}
+            hint={t('reject.hint')}
+            submitText={rejectText}
+            onSubmit={async (reason) => {
+              await reject.mutateAsync({ userUuid, reason });
+              toast.success(t('reject.done'));
+              setOpen(false);
+            }}
+            onCancel={() => setOpen(false)}
+          />
+        ) : (
+          <RejectForm
+            nickname={nickname}
+            onSubmit={async (request, escalated) => {
+              await reject.mutateAsync({ userUuid, ...request });
+              toast.success(t(escalated ? 'reject.escalated' : 'reject.done'));
+              setOpen(false);
+            }}
+            onCancel={() => setOpen(false)}
+          />
+        )}
       </Modal>
     </div>
   );

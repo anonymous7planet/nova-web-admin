@@ -619,7 +619,37 @@ describe('가입 승인·반려', () => {
     expect(await screen.findByText('가입을 반려했습니다.')).toBeInTheDocument();
     expect(await screen.findByText('사진을 바꿔 주세요')).toBeInTheDocument();
     expect(screen.getByText('가입 반려')).toBeInTheDocument(); // 상태 배지
-    expect(sent).toEqual([{ reason: '사진을 바꿔 주세요' }]);
+    expect(sent).toEqual([{ type: 'RETRY', reason: '사진을 바꿔 주세요' }]);
+  });
+
+  it('관리자는 영구 반려를 바로 정할 수 있다', async () => {
+    signInAs('ROLE_ADMIN');
+    const sent = mockApproval();
+    const { user } = renderAt('/members/uuid-1');
+    await user.click(await screen.findByRole('button', { name: '가입 반려' }));
+    const modal = within(screen.getByRole('dialog'));
+    await user.selectOptions(modal.getByLabelText('반려 종류'), '영구 반려');
+    expect(modal.queryByLabelText(/관리자에게 전할 의견/)).not.toBeInTheDocument();
+    await user.type(modal.getByLabelText(/반려 사유/), '도용');
+    await user.click(modal.getByRole('button', { name: '가입 반려' }));
+    expect(await screen.findByText('가입을 반려했습니다.')).toBeInTheDocument();
+    expect(sent.at(-1)).toMatchObject({ type: 'PERMANENT', reason: '도용' });
+  });
+
+  it('매니저가 30일 반려를 고르면 의견을 적어 관리자에게 올린다', async () => {
+    signInAs('ROLE_MANAGER');
+    const sent = mockApproval();
+    const { user } = renderAt('/members/uuid-1');
+    await user.click(await screen.findByRole('button', { name: '가입 반려' }));
+    const modal = within(screen.getByRole('dialog'));
+    await user.selectOptions(modal.getByLabelText('반려 종류'), '30일 뒤 다시 신청');
+    await user.type(modal.getByLabelText(/반려 사유/), '사진 도용 의심');
+    await user.click(modal.getByRole('button', { name: '관리자에게 올리기' }));
+    expect(await modal.findByText('필수 입력 항목입니다.')).toBeInTheDocument();
+    await user.type(modal.getByLabelText(/관리자에게 전할 의견/), '확인 부탁드립니다');
+    await user.click(modal.getByRole('button', { name: '관리자에게 올리기' }));
+    expect(await screen.findByText('관리자에게 올렸습니다.')).toBeInTheDocument();
+    expect(sent.at(-1)).toMatchObject({ type: 'DAYS30', opinion: '확인 부탁드립니다' });
   });
 
   it('반려한 회원은 사유를 바꾸거나 승인할 수 있다', async () => {
