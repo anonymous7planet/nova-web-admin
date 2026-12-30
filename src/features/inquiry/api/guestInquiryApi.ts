@@ -1,18 +1,18 @@
 /**
- * 비회원 문의 API (nova-api auth 서비스 `AdminGuestInquiryController`)
+ * 비회원 문의 API (nova-api member 서비스 `AdminGuestInquiryController`)
  *
  * | 함수 | API |
  * |---|---|
- * | list | GET /api/auth/v1/admin/guest-inquiries |
- * | get | GET /api/auth/v1/admin/guest-inquiries/{inquiryId} |
- * | answer | POST /api/auth/v1/admin/guest-inquiries/{inquiryId}/answer |
+ * | list | GET /api/member/v1/admin/guest-inquiries |
+ * | get | GET /api/member/v1/admin/guest-inquiries/{inquiryId} |
+ * | answer | POST /api/member/v1/admin/guest-inquiries/{inquiryId}/answer |
  */
 import { http } from '@/shared/api/http';
 import type { NovaPagingResponse } from '@/shared/api/types';
 import { toRequestParams, type InquiryQuery } from '../model/inquiryQuery';
 import type { GuestInquiryDetail, GuestInquiryListItem } from '../model/types';
 
-const GUEST_INQUIRIES = '/api/auth/v1/admin/guest-inquiries';
+const GUEST_INQUIRIES = '/api/member/v1/admin/guest-inquiries';
 const ofInquiry = (inquiryId: number | string) =>
   `${GUEST_INQUIRIES}/${encodeURIComponent(String(inquiryId))}`;
 

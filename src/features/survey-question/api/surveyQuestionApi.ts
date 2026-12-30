@@ -1,18 +1,18 @@
 /**
- * 맞선 설문 문항 관리 API (nova-api auth 서비스 `AdminSurveyQuestionController`, `AdminSurveyStatisticsController`)
+ * 맞선 설문 문항 관리 API (nova-api member 서비스 `AdminSurveyQuestionController`, `AdminSurveyStatisticsController`)
  *
  * 조회는 매니저 이상, 통계는 분석가를 포함한 모든 관리자, 나머지는 관리자 이상. 삭제는 없다 (쓰지 않을 문항은 숨긴다).
  *
  * | 함수 | API |
  * |---|---|
- * | list | GET /api/auth/v1/admin/survey-questions |
- * | get | GET /api/auth/v1/admin/survey-questions/{questionId} |
- * | create | POST /api/auth/v1/admin/survey-questions |
- * | update | PUT /api/auth/v1/admin/survey-questions/{questionId} |
- * | changeOrder | PUT /api/auth/v1/admin/survey-questions/{questionId}/order |
- * | changeMatching | PUT /api/auth/v1/admin/survey-questions/{questionId}/matching |
- * | changeVisibility | PUT /api/auth/v1/admin/survey-questions/{questionId}/visibility |
- * | statistics | GET /api/auth/v1/admin/statistics/surveys |
+ * | list | GET /api/member/v1/admin/survey-questions |
+ * | get | GET /api/member/v1/admin/survey-questions/{questionId} |
+ * | create | POST /api/member/v1/admin/survey-questions |
+ * | update | PUT /api/member/v1/admin/survey-questions/{questionId} |
+ * | changeOrder | PUT /api/member/v1/admin/survey-questions/{questionId}/order |
+ * | changeMatching | PUT /api/member/v1/admin/survey-questions/{questionId}/matching |
+ * | changeVisibility | PUT /api/member/v1/admin/survey-questions/{questionId}/visibility |
+ * | statistics | GET /api/member/v1/admin/statistics/surveys |
  */
 import { http } from '@/shared/api/http';
 import type { NovaPagingResponse } from '@/shared/api/types';
@@ -24,8 +24,8 @@ import type {
   SurveyQuestionStatistics,
 } from '../model/types';
 
-const QUESTIONS = '/api/auth/v1/admin/survey-questions';
-const STATISTICS = '/api/auth/v1/admin/statistics/surveys';
+const QUESTIONS = '/api/member/v1/admin/survey-questions';
+const STATISTICS = '/api/member/v1/admin/statistics/surveys';
 const ofQuestion = (questionId: number | string) =>
   `${QUESTIONS}/${encodeURIComponent(String(questionId))}`;
 

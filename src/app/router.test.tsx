@@ -260,7 +260,7 @@ describe('관리자 화면 흐름', () => {
 });
 
 describe('메뉴 묶음', () => {
-  const TODOS = API('/api/auth/v1/admin/todos');
+  const TODOS = API('/api/member/v1/admin/todos');
   const group = (name: string) => screen.findByRole('button', { name: new RegExp(`^${name}`) });
   const linksOf = (name: string) =>
     within(screen.getByRole('list', { name: new RegExp(`^${name}`) }))
@@ -355,7 +355,7 @@ describe('메뉴 묶음', () => {
   it('회원 구분별 메뉴를 옮기면 그 구분만 조회하고, 메뉴도 하나만 선택된다', async () => {
     const types: (string | null)[] = [];
     server.use(
-      mock.get(API('/api/auth/v1/admin/members'), ({ request }) => {
+      mock.get(API('/api/member/v1/admin/members'), ({ request }) => {
         types.push(new URL(request.url).searchParams.get('memberType'));
         return HttpResponse.json(ok(pageOf([])));
       }),
@@ -614,7 +614,7 @@ describe('자동 로그아웃', () => {
   it('30분이 지난 뒤 브라우저를 다시 열면 화면을 보여 주지 않고 로그아웃한다', async () => {
     const called = vi.fn();
     server.use(
-      mock.get(API('/api/auth/v1/admin/statistics/members'), () => {
+      mock.get(API('/api/member/v1/admin/statistics/members'), () => {
         called();
         return HttpResponse.json(ok(null));
       }),

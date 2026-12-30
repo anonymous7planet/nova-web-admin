@@ -7,9 +7,9 @@ import { readText } from '@/test/readText';
 import { renderWithProviders } from '@/test/render';
 import MatchingStatisticsPage from './MatchingStatisticsPage';
 
-const SUMMARY = API('/api/auth/v1/admin/statistics/matching');
-const DAILY = API('/api/auth/v1/admin/statistics/matching/daily');
-const WEIGHTS = API('/api/auth/v1/admin/statistics/matching/weights');
+const SUMMARY = API('/api/member/v1/admin/statistics/matching');
+const DAILY = API('/api/member/v1/admin/statistics/matching/daily');
+const WEIGHTS = API('/api/member/v1/admin/statistics/matching/weights');
 
 const weightResults = [
   {

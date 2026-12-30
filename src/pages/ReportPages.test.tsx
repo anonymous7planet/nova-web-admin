@@ -13,7 +13,7 @@ import { renderWithProviders } from '@/test/render';
 import ReportDetailPage from './ReportDetailPage';
 import ReportListPage from './ReportListPage';
 
-const REPORTS = API('/api/auth/v1/admin/reports');
+const REPORTS = API('/api/member/v1/admin/reports');
 
 /** 신고 API. 검토하면 상세 응답도 바뀐다. 목록 조건은 queries, 검토 요청은 sent 에 쌓인다 */
 function mockApi(initial = report()) {
@@ -183,7 +183,7 @@ describe('신고 상세', () => {
   it('없는 번호면 서버 문구를 보여 준다', async () => {
     server.use(
       mock.get(`${REPORTS}/:id`, () =>
-        HttpResponse.json(fail({ code: 'AUTH-404-03', message: '존재하지 않는 신고입니다.' }), {
+        HttpResponse.json(fail({ code: 'MEMBER-404-03', message: '존재하지 않는 신고입니다.' }), {
           status: 404,
         }),
       ),
@@ -238,7 +238,7 @@ describe('증거 파일', () => {
   it('이미지를 받지 못하면 안내한다', async () => {
     server.use(
       mock.get(API('/api/files/:id'), () =>
-        conflict('AUTH-404-04', '존재하지 않는 파일입니다.', 404),
+        conflict('MEMBER-404-04', '존재하지 않는 파일입니다.', 404),
       ),
     );
     mockApi(report({ files: FILES }));
@@ -284,7 +284,7 @@ describe('1차 검토', () => {
   it('같은 사건으로 묶을 수 없는 번호면 그 입력칸에 서버 문구를 보여 준다', async () => {
     mockApi();
     const message = '같은 회원의 확정된 신고만 같은 사건으로 묶을 수 있습니다.';
-    server.use(mock.post(`${REPORTS}/:id/handle`, () => conflict('AUTH-400-19', message, 400)));
+    server.use(mock.post(`${REPORTS}/:id/handle`, () => conflict('MEMBER-400-19', message, 400)));
     const { user } = renderPage('/reports/7');
     await user.click(await screen.findByRole('button', { name: '위반' }));
     await user.type(inDialog().getByLabelText(/^같은 사건/), '999');
@@ -325,7 +325,7 @@ describe('1차 검토', () => {
     server.use(
       mock.post(`${REPORTS}/:id/handle`, () => {
         api.set(reviewedReport({ handledMemo: '먼저 처리함' }));
-        return conflict('AUTH-409-10', '이미 처리한 신고입니다.');
+        return conflict('MEMBER-409-03', '이미 처리한 신고입니다.');
       }),
     );
     const { user } = renderPage('/reports/7');
@@ -391,7 +391,7 @@ describe('신고된 대화', () => {
       messageId: 2,
       fromReported: false,
       content: null,
-      imageUrl: '/api/auth/v1/admin/reports/7/messages/2/image',
+      imageUrl: '/api/member/v1/admin/reports/7/messages/2/image',
     },
   ].map((message) => ({ ...message, sentAt: '2026-12-25 10:00:00' }));
 
@@ -430,7 +430,7 @@ describe('신고된 대화', () => {
   });
 
   it('사진이 없으면 안내한다', async () => {
-    mockChat(() => HttpResponse.json(fail({ code: 'AUTH-404-08' }), { status: 404 }));
+    mockChat(() => HttpResponse.json(fail({ code: 'MEMBER-404-08' }), { status: 404 }));
     const { user } = renderPage('/reports/7');
     await user.click(await screen.findByRole('button', { name: '대화 보기 (2개)' }));
     await user.click(await screen.findByRole('button', { name: /사진 보기/ }));

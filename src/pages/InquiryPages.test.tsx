@@ -13,7 +13,7 @@ import { renderWithProviders } from '@/test/render';
 import InquiryDetailPage from './InquiryDetailPage';
 import InquiryListPage from './InquiryListPage';
 
-const INQUIRIES = API('/api/auth/v1/admin/inquiries');
+const INQUIRIES = API('/api/member/v1/admin/inquiries');
 
 /** 문의 API. 답변하면 상세 응답도 바뀐다. `answeredFirst` 를 주면 다른 관리자가 먼저 답변한 것으로 한다 */
 function mockApi(initial = inquiry(), answeredFirst?: string) {
@@ -43,7 +43,11 @@ function mockApi(initial = inquiry(), answeredFirst?: string) {
       current = answeredInquiry(answeredFirst ?? body.answer);
       return answeredFirst
         ? HttpResponse.json(
-            fail({ code: 'AUTH-409-18', message: '이미 답변한 문의입니다.', displayType: 'ALERT' }),
+            fail({
+              code: 'MEMBER-409-11',
+              message: '이미 답변한 문의입니다.',
+              displayType: 'ALERT',
+            }),
             { status: 409 },
           )
         : HttpResponse.json(ok(current));
@@ -137,7 +141,7 @@ describe('문의 상세', () => {
         return new HttpResponse('file');
       }),
     );
-    const url = '/api/auth/v1/admin/inquiries/3/files';
+    const url = '/api/member/v1/admin/inquiries/3/files';
     mockApi(
       inquiry(
         {},
@@ -159,7 +163,7 @@ describe('문의 상세', () => {
   it('없는 번호면 서버 문구를 보여 준다', async () => {
     server.use(
       mock.get(`${INQUIRIES}/:id`, () =>
-        HttpResponse.json(fail({ code: 'AUTH-404-09', message: '존재하지 않는 문의입니다.' }), {
+        HttpResponse.json(fail({ code: 'MEMBER-404-09', message: '존재하지 않는 문의입니다.' }), {
           status: 404,
         }),
       ),

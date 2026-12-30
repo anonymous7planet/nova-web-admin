@@ -1,4 +1,4 @@
-/** 고객센터 문의 타입 (nova-api auth 서비스 `InquiryDto` 와 1:1) */
+/** 고객센터 문의 타입 (nova-api member 서비스 `InquiryDto` 와 1:1) */
 import type { Attachment } from '@/shared/hooks/useAttachment';
 
 /** `InquiryStatusCode`: 답변 전, 답변 완료 */

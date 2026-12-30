@@ -6,7 +6,7 @@ import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
 import SurveyStatisticsPage from './SurveyStatisticsPage';
 
-const URL = API('/api/auth/v1/admin/statistics/surveys');
+const URL = API('/api/member/v1/admin/statistics/surveys');
 
 const questions = [
   {
