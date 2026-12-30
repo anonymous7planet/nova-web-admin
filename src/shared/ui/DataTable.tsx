@@ -5,6 +5,7 @@
  * - `isLoading` 이면 회색 자리(Skeleton) 줄을, 데이터가 비었으면 `EmptyState` 를 보여 준다.
  * - 표 이름(`caption`)은 필수다. 화면에 안 보이게 하려면 `hideCaption`.
  * - 화면이 좁으면 표만 가로로 스크롤된다 (휴대폰에서 화면이 깨지지 않게).
+ *   빈 목록 안내는 스크롤과 상관없이 보이는 폭 안에 둔다.
  *
  * @example
  * const columns: DataTableColumn<Member>[] = [
@@ -62,9 +63,17 @@ export function DataTable<T>({
   className,
 }: DataTableProps<T>) {
   const loading = isLoading || rows === undefined;
+  const isEmpty = !loading && rows.length === 0;
 
   return (
-    <div className={cn('overflow-x-auto rounded-xl bg-card shadow-sm', className)}>
+    <div
+      className={cn(
+        'overflow-x-auto rounded-xl bg-card shadow-sm',
+        // 빈 안내의 폭을 보이는 폭(cqw)에 맞추기 위한 기준
+        isEmpty && '@container',
+        className,
+      )}
+    >
       <table aria-busy={loading || undefined} className="w-full border-collapse text-sm">
         <caption
           className={cn(
@@ -101,9 +110,12 @@ export function DataTable<T>({
                 ))}
               </tr>
             ))}
-          {!loading && rows.length === 0 && (
+          {isEmpty && (
             <tr>
-              <td colSpan={columns.length}>{empty ?? <EmptyState />}</td>
+              <td colSpan={columns.length}>
+                {/* 표가 화면보다 넓어도 안내가 잘리지 않게 왼쪽에 붙여 둔다 */}
+                <div className="sticky left-0 w-[100cqw]">{empty ?? <EmptyState />}</div>
+              </td>
             </tr>
           )}
           {!loading &&
