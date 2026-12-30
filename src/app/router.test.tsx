@@ -44,6 +44,18 @@ function signedInAs(role: string) {
   );
 }
 
+describe('화면 오류', () => {
+  it('화면을 그리다 예외가 나면 우리 오류 화면을 보여 준다', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    signedIn();
+    server.use(
+      mock.get(API('/api/member/v1/admin/statistics/signups'), () => HttpResponse.json(ok({}))),
+    );
+    renderApp('/');
+    expect(await screen.findByRole('heading', { name: '문제가 발생했습니다' })).toBeInTheDocument();
+  });
+});
+
 /** 접힌 묶음의 메뉴까지 찾으려면 `hidden: true` 를 준다 */
 describe('역할별 메뉴 권한', () => {
   const LIMIT_API = API('/api/auth/v1/admin/signup-limit');

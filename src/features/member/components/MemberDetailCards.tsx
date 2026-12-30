@@ -43,7 +43,7 @@ export function MemberDetailCards({ member }: { member: MemberDetail }) {
   );
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
       {member.purgedAt && (
         <Card as="section" title={t('detail.purged')} className="lg:col-span-full">
           <InfoList>

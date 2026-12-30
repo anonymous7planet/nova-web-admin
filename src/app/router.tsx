@@ -12,6 +12,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { IdleTimeout, RequireAuth, RequirePermission } from '@/features/auth';
 import type { MemberType } from '@/features/member';
+import ErrorPage from '@/pages/ErrorPage';
 import type { ApprovalListKind } from '@/pages/ApprovalListPage';
 import { PageLoading } from '@/shared/ui/PageLoading';
 import { AdminLayout } from './AdminLayout';
@@ -24,6 +25,8 @@ export const routes: RouteObject[] = [
     element: <RootLayout />,
     // 첫 화면 코드를 받아오는 동안 보여 줄 로딩 표시
     HydrateFallback: PageLoading,
+    // 화면을 그리다 난 예외는 라우터의 기본 화면 대신 우리 오류 화면으로 보여 준다
+    errorElement: <ErrorPage />,
     children: [
       // 로그인해야 볼 수 있는 화면
       {
@@ -378,7 +381,7 @@ export const routes: RouteObject[] = [
           {
             path: '/error',
             handle: titled('pageTitle.error'),
-            lazy: () => import('@/pages/ErrorPage').then(toRoute),
+            Component: ErrorPage,
           },
           {
             path: '*',
