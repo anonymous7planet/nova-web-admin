@@ -10,7 +10,7 @@
   "total": "전체 {{value}}명",
   "noResult": "조건에 맞는 회원이 없습니다.",
   "backToList": "목록으로",
-  "none": "-",
+  "none": "없음",
   "all": "전체",
   "field": {
     "nickname": "닉네임",

@@ -6,7 +6,7 @@
   "total": "전체 {{value}}건",
   "noResult": "조건에 맞는 팝업·배너가 없습니다.",
   "all": "전체",
-  "none": "-",
+  "none": "없음",
   "backToList": "목록으로",
   "period": "{{start}} ~ {{end}}",
   "field": {

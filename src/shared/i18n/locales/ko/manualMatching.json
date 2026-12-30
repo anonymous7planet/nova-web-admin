@@ -5,7 +5,7 @@
   "list": "수동 매칭 기록",
   "total": "전체 {{value}}건",
   "empty": "이어 준 기록이 없습니다.",
-  "none": "-",
+  "none": "없음",
   "candidates": {
     "title": "{{name}}님의 수동 매칭",
     "titleLoading": "수동 매칭 후보",
