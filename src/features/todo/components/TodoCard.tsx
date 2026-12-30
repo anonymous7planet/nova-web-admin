@@ -44,7 +44,7 @@ function TodoCounts() {
       {todos.every(({ count }) => count === 0) ? (
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
       ) : (
-        <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-1">
+        <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
           {todos.map(({ key, to, count }) => (
             <li key={key}>
               <Link
