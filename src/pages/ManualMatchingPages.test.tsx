@@ -15,7 +15,7 @@ import ManualMatchingListPage from './ManualMatchingListPage';
 import MatchingCandidatesPage from './MatchingCandidatesPage';
 import MemberDetailPage from './MemberDetailPage';
 
-const ADMIN = '/api/auth/v1/admin';
+const ADMIN = '/api/member/v1/admin';
 const MATCHINGS = API(`${ADMIN}/manual-matchings`);
 const CANDIDATES = API(`${ADMIN}/members/uuid-1/matching-candidates`);
 const PATH = '/members/uuid-1/matching-candidates';
@@ -169,7 +169,7 @@ describe('수동 매칭 후보', () => {
     mockApi(() =>
       HttpResponse.json(
         fail({
-          code: 'AUTH-409-25',
+          code: 'MEMBER-409-17',
           message: '이어 줄 수 없는 두 회원입니다.',
           displayType: 'TOAST',
         }),
@@ -191,7 +191,7 @@ describe('수동 매칭 후보', () => {
     mockApi();
     server.use(
       mock.get(CANDIDATES, () =>
-        HttpResponse.json(fail({ code: 'AUTH-409-24', message: '소개할 수 없는 회원입니다.' }), {
+        HttpResponse.json(fail({ code: 'MEMBER-409-16', message: '소개할 수 없는 회원입니다.' }), {
           status: 409,
         }),
       ),

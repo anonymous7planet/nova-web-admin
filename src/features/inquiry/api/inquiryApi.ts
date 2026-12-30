@@ -1,11 +1,11 @@
 /**
- * 고객센터 문의 API (nova-api auth 서비스 `AdminInquiryController`)
+ * 고객센터 문의 API (nova-api member 서비스 `AdminInquiryController`)
  *
  * | 함수 | API |
  * |---|---|
- * | list | GET /api/auth/v1/admin/inquiries |
- * | get | GET /api/auth/v1/admin/inquiries/{inquiryId} |
- * | answer | POST /api/auth/v1/admin/inquiries/{inquiryId}/answer |
+ * | list | GET /api/member/v1/admin/inquiries |
+ * | get | GET /api/member/v1/admin/inquiries/{inquiryId} |
+ * | answer | POST /api/member/v1/admin/inquiries/{inquiryId}/answer |
  *
  * 첨부 파일(`GET …/files/{fileId}`)은 상세의 `files[].url` 로 받는다 → `useAttachment`
  */
@@ -14,7 +14,7 @@ import type { NovaPagingResponse } from '@/shared/api/types';
 import { toRequestParams, type InquiryQuery } from '../model/inquiryQuery';
 import type { InquiryDetail, InquiryListItem } from '../model/types';
 
-const INQUIRIES = '/api/auth/v1/admin/inquiries';
+const INQUIRIES = '/api/member/v1/admin/inquiries';
 const ofInquiry = (inquiryId: number | string) =>
   `${INQUIRIES}/${encodeURIComponent(String(inquiryId))}`;
 

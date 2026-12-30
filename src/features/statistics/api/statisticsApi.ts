@@ -1,15 +1,15 @@
 /**
- * 통계 API (nova-api auth 서비스 `AdminMemberStatisticsController`, `AdminMatchingStatisticsController`)
+ * 통계 API (nova-api member 서비스 `AdminMemberStatisticsController`, `AdminMatchingStatisticsController`)
  *
  * 분석가를 포함한 모든 관리자가 볼 수 있다. 조회할 때마다 관리자 활동 기록에 남는다.
  *
  * | 함수 | API |
  * |---|---|
- * | members | GET /api/auth/v1/admin/statistics/members |
- * | signups | GET /api/auth/v1/admin/statistics/signups |
- * | matching | GET /api/auth/v1/admin/statistics/matching |
- * | dailyMatching | GET /api/auth/v1/admin/statistics/matching/daily |
- * | matchingWeights | GET /api/auth/v1/admin/statistics/matching/weights |
+ * | members | GET /api/member/v1/admin/statistics/members |
+ * | signups | GET /api/member/v1/admin/statistics/signups |
+ * | matching | GET /api/member/v1/admin/statistics/matching |
+ * | dailyMatching | GET /api/member/v1/admin/statistics/matching/daily |
+ * | matchingWeights | GET /api/member/v1/admin/statistics/matching/weights |
  */
 import { http } from '@/shared/api/http';
 import type { StatisticsDays } from '../model/chart';
@@ -21,7 +21,7 @@ import type {
   MembersResponse,
 } from '../model/types';
 
-const STATISTICS = '/api/auth/v1/admin/statistics';
+const STATISTICS = '/api/member/v1/admin/statistics';
 
 export const statisticsApi = {
   members: () => http.get<MembersResponse>(`${STATISTICS}/members`),

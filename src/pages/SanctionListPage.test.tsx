@@ -12,7 +12,7 @@ import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
 import SanctionListPage from './SanctionListPage';
 
-const SANCTIONS = API('/api/auth/v1/admin/sanctions');
+const SANCTIONS = API('/api/member/v1/admin/sanctions');
 
 const ALL = [
   sanction({
@@ -153,7 +153,7 @@ it('다른 관리자가 먼저 바꿨으면 서버 문구를 알린다', async (
     mock.post(`${SANCTIONS}/:id/cancel`, () =>
       HttpResponse.json(
         fail({
-          code: 'AUTH-409-12',
+          code: 'MEMBER-409-05',
           message: '이미 취소했거나 결정할 수 없는 제재입니다.',
           displayType: 'ALERT',
         }),

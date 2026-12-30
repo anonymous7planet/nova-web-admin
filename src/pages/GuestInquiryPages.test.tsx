@@ -14,7 +14,7 @@ import { renderWithProviders } from '@/test/render';
 import GuestInquiryDetailPage from './GuestInquiryDetailPage';
 import GuestInquiryListPage from './GuestInquiryListPage';
 
-const INQUIRIES = API('/api/auth/v1/admin/guest-inquiries');
+const INQUIRIES = API('/api/member/v1/admin/guest-inquiries');
 
 const RECEIVED: GuestInquiryDetail = {
   inquiryId: 3,

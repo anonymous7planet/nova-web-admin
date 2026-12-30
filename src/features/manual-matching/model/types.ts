@@ -1,4 +1,4 @@
-/** 수동 매칭 타입 (nova-api auth 서비스 `ManualMatchingDto` 와 1:1) */
+/** 수동 매칭 타입 (nova-api member 서비스 `ManualMatchingDto` 와 1:1) */
 
 /** 고른 이유 최대 길이 (서버와 같음) */
 export const REASON_MAX = 500;

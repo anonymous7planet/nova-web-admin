@@ -15,7 +15,7 @@ import { server } from '@/test/msw/server';
 import MemberDetailPage from './MemberDetailPage';
 import MemberListPage from './MemberListPage';
 
-const MEMBERS = API('/api/auth/v1/admin/members');
+const MEMBERS = API('/api/member/v1/admin/members');
 const MEMOS = `${MEMBERS}/uuid-1/memos`;
 const SESSIONS = API('/api/auth/v1/admin/users/uuid-1/sessions');
 
@@ -413,7 +413,7 @@ describe('회원 상세', () => {
   it('없는 회원이면 서버 문구를 보여 준다', async () => {
     server.use(
       mock.get(`${MEMBERS}/uuid-1`, () =>
-        HttpResponse.json(fail({ code: 'AUTH-404-01', message: '사용자를 찾을 수 없습니다.' }), {
+        HttpResponse.json(fail({ code: 'MEMBER-404-01', message: '사용자를 찾을 수 없습니다.' }), {
           status: 404,
         }),
       ),
@@ -640,7 +640,7 @@ describe('가입 승인·반려', () => {
       mock.post(`${MEMBERS}/uuid-1/approve`, () =>
         HttpResponse.json(
           fail({
-            code: 'AUTH-409-15',
+            code: 'MEMBER-409-08',
             message: '승인을 기다리는 회원이 아닙니다.',
             displayType: 'TOAST',
           }),
@@ -891,7 +891,7 @@ describe('회원 메모', () => {
       mock.post(MEMOS, () =>
         HttpResponse.json(
           fail({
-            code: 'AUTH-409-19',
+            code: 'MEMBER-409-12',
             message: '서버: 메모가 가득 찼습니다.',
             displayType: 'TOAST',
           }),
@@ -930,7 +930,7 @@ describe('회원 메모', () => {
       mock.get(MEMOS, () => HttpResponse.json(ok(pageOf([], 0, 0)))),
       mock.delete(`${MEMOS}/:id`, () =>
         HttpResponse.json(
-          fail({ code: 'AUTH-404-10', message: '서버: 없는 메모입니다.', displayType: 'TOAST' }),
+          fail({ code: 'MEMBER-404-10', message: '서버: 없는 메모입니다.', displayType: 'TOAST' }),
           { status: 404 },
         ),
       ),

@@ -10,7 +10,7 @@ import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
 import MatchingWeightPage from './MatchingWeightPage';
 
-const URL = API('/api/auth/v1/admin/matching-weights');
+const URL = API('/api/member/v1/admin/matching-weights');
 const WEIGHT = {
   weightId: 1,
   hobby: 40,

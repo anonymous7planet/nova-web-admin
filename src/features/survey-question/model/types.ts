@@ -1,4 +1,4 @@
-/** 맞선 설문 문항 타입 (nova-api auth 서비스 `SurveyQuestionDto` 와 1:1) */
+/** 맞선 설문 문항 타입 (nova-api member 서비스 `SurveyQuestionDto` 와 1:1) */
 
 /** 결혼관, 연애, 돈, 가족과 자녀, 갈등과 대화, 생활 습관, 여가와 취미, 일과 목표, 성격과 마음, 살고 싶은 삶 */
 export const SURVEY_CATEGORIES = [

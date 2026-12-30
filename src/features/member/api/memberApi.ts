@@ -1,21 +1,21 @@
 /**
- * 회원 관리 API (nova-api auth 서비스 `AdminMemberController`, `AdminSignupApprovalController`, `AdminSessionController`, `AdminMemberMemoController`)
+ * 회원 관리 API (nova-api member 서비스 `AdminMemberController`, `AdminSignupApprovalController`, `AdminMemberMemoController`. 로그인 기기는 auth 서비스 `AdminSessionController`)
  *
  * | 함수 | API |
  * |---|---|
- * | list | GET /api/auth/v1/admin/members |
- * | search | POST /api/auth/v1/admin/members/search |
- * | get | GET /api/auth/v1/admin/members/{userUuid} |
- * | suspend | POST /api/auth/v1/admin/members/{userUuid}/suspend |
- * | resume | POST /api/auth/v1/admin/members/{userUuid}/resume |
- * | approve | POST /api/auth/v1/admin/members/{userUuid}/approve |
- * | reject | POST /api/auth/v1/admin/members/{userUuid}/reject |
+ * | list | GET /api/member/v1/admin/members |
+ * | search | POST /api/member/v1/admin/members/search |
+ * | get | GET /api/member/v1/admin/members/{userUuid} |
+ * | suspend | POST /api/member/v1/admin/members/{userUuid}/suspend |
+ * | resume | POST /api/member/v1/admin/members/{userUuid}/resume |
+ * | approve | POST /api/member/v1/admin/members/{userUuid}/approve |
+ * | reject | POST /api/member/v1/admin/members/{userUuid}/reject |
  * | sessions | GET /api/auth/v1/admin/users/{userUuid}/sessions |
  * | logout | POST /api/auth/v1/admin/users/{userUuid}/sessions/logout (모든 기기) |
  * | logout | POST /api/auth/v1/admin/users/{userUuid}/sessions/{deviceId}/logout (한 기기) |
- * | memos | GET /api/auth/v1/admin/members/{userUuid}/memos |
- * | createMemo | POST /api/auth/v1/admin/members/{userUuid}/memos |
- * | deleteMemo | DELETE /api/auth/v1/admin/members/{userUuid}/memos/{memoId} |
+ * | memos | GET /api/member/v1/admin/members/{userUuid}/memos |
+ * | createMemo | POST /api/member/v1/admin/members/{userUuid}/memos |
+ * | deleteMemo | DELETE /api/member/v1/admin/members/{userUuid}/memos/{memoId} |
  */
 import { http } from '@/shared/api/http';
 import type { NovaPagingResponse } from '@/shared/api/types';
@@ -28,7 +28,7 @@ import type {
   MemberType,
 } from '../model/types';
 
-const MEMBERS = '/api/auth/v1/admin/members';
+const MEMBERS = '/api/member/v1/admin/members';
 const ofMember = (userUuid: string) => `${MEMBERS}/${encodeURIComponent(userUuid)}`;
 
 const sessionsOf = (userUuid: string) =>

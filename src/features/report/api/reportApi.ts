@@ -1,13 +1,13 @@
 /**
- * 회원 신고 관리 API (nova-api auth 서비스 `AdminReportController`)
+ * 회원 신고 관리 API (nova-api member 서비스 `AdminReportController`)
  *
  * | 함수 | API |
  * |---|---|
- * | list | GET /api/auth/v1/admin/reports |
- * | get | GET /api/auth/v1/admin/reports/{reportId} |
- * | messages | GET /api/auth/v1/admin/reports/{reportId}/messages |
- * | handle | POST /api/auth/v1/admin/reports/{reportId}/handle (1차 검토) |
- * | confirm | POST /api/auth/v1/admin/reports/{reportId}/confirm (2차 확인, 관리자 이상) |
+ * | list | GET /api/member/v1/admin/reports |
+ * | get | GET /api/member/v1/admin/reports/{reportId} |
+ * | messages | GET /api/member/v1/admin/reports/{reportId}/messages |
+ * | handle | POST /api/member/v1/admin/reports/{reportId}/handle (1차 검토) |
+ * | confirm | POST /api/member/v1/admin/reports/{reportId}/confirm (2차 확인, 관리자 이상) |
  *
  * 증거 파일과 대화의 사진은 응답에 담긴 `url` 로 받는다 → `useAttachment`
  */
@@ -22,7 +22,7 @@ import type {
   ReportSummary,
 } from '../model/types';
 
-const REPORTS = '/api/auth/v1/admin/reports';
+const REPORTS = '/api/member/v1/admin/reports';
 const ofReport = (reportId: number | string) =>
   `${REPORTS}/${encodeURIComponent(String(reportId))}`;
 

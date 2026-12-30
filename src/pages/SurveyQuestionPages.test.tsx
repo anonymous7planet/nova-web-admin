@@ -14,7 +14,7 @@ import SurveyQuestionDetailPage from './SurveyQuestionDetailPage';
 import SurveyQuestionEditPage from './SurveyQuestionEditPage';
 import SurveyQuestionListPage from './SurveyQuestionListPage';
 
-const QUESTIONS = API('/api/auth/v1/admin/survey-questions');
+const QUESTIONS = API('/api/member/v1/admin/survey-questions');
 
 const values = {
   category: 'MONEY',
@@ -197,7 +197,7 @@ describe('설문 문항 상세', () => {
   it('없는 번호면 서버 문구를 보여 준다', async () => {
     server.use(
       mock.get(`${QUESTIONS}/:id`, () =>
-        HttpResponse.json(fail({ code: 'AUTH-404-12', message: '없는 문항입니다.' }), {
+        HttpResponse.json(fail({ code: 'MEMBER-404-12', message: '없는 문항입니다.' }), {
           status: 404,
         }),
       ),
@@ -297,7 +297,7 @@ describe('설문 문항 등록·수정', () => {
       mock.put(`${QUESTIONS}/:id`, () => {
         current.answered = true;
         return HttpResponse.json(
-          fail({ code: 'AUTH-409-22', message: '답변한 회원이 있습니다.' }),
+          fail({ code: 'MEMBER-409-15', message: '답변한 회원이 있습니다.' }),
           { status: 409 },
         );
       }),

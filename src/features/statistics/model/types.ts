@@ -1,4 +1,4 @@
-/** 통계 타입 (nova-api auth 서비스 `MemberStatisticsDto`, `MatchingStatisticsDto` 와 1:1) */
+/** 통계 타입 (nova-api member 서비스 `MemberStatisticsDto`, `MatchingStatisticsDto` 와 1:1) */
 import type { MatchingWeight } from '@/shared/utils/matchingWeight';
 
 /** `CountResponse`: 항목별 회원 수. 값을 정하지 않은 회원이 있을 때만 끝에 `UNKNOWN` 이 붙는다 */

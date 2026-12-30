@@ -1,5 +1,5 @@
 /**
- * 회원 신고와 제재가 함께 쓰는 코드와 타입 (nova-api auth 서비스 `ReportReasonCode`, `SanctionDto`)
+ * 회원 신고와 제재가 함께 쓰는 코드와 타입 (nova-api member 서비스 `ReportReasonCode`, `SanctionDto`)
  */
 
 /** `ReportReasonCode`: 신고 사유이자 위반 항목 */

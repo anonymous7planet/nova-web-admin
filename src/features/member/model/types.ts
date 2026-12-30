@@ -1,4 +1,4 @@
-/** 회원 관리 타입 (nova-api auth 서비스 `AdminMemberDto` 와 1:1) */
+/** 회원 관리 타입 (nova-api member 서비스 `AdminMemberDto` 와 1:1) */
 import type { YesNo } from '@/shared/api/codes';
 
 /** `UserStatusCode` */

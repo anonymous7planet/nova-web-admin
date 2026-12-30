@@ -1,18 +1,18 @@
 /**
- * 회원 제재 관리 API (nova-api auth 서비스 `AdminSanctionController`)
+ * 회원 제재 관리 API (nova-api member 서비스 `AdminSanctionController`)
  *
  * | 함수 | API |
  * |---|---|
- * | list | GET /api/auth/v1/admin/sanctions (매니저 이상) |
- * | cancel | POST /api/auth/v1/admin/sanctions/{sanctionId}/cancel (관리자 이상, 영구 정지는 최고관리자) |
- * | decidePermanent | POST /api/auth/v1/admin/sanctions/{sanctionId}/permanent (최고관리자) |
+ * | list | GET /api/member/v1/admin/sanctions (매니저 이상) |
+ * | cancel | POST /api/member/v1/admin/sanctions/{sanctionId}/cancel (관리자 이상, 영구 정지는 최고관리자) |
+ * | decidePermanent | POST /api/member/v1/admin/sanctions/{sanctionId}/permanent (최고관리자) |
  */
 import { http } from '@/shared/api/http';
 import type { SanctionResponse } from '@/shared/api/moderation';
 import type { NovaPagingResponse } from '@/shared/api/types';
 import { toRequestParams, type SanctionQuery } from '../model/sanctionQuery';
 
-const SANCTIONS = '/api/auth/v1/admin/sanctions';
+const SANCTIONS = '/api/member/v1/admin/sanctions';
 
 export interface CancelRequest {
   sanctionId: number;

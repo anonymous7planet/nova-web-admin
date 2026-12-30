@@ -1,4 +1,4 @@
-/** 회원 신고 타입 (nova-api auth 서비스 `ReportDto` 와 1:1) */
+/** 회원 신고 타입 (nova-api member 서비스 `ReportDto` 와 1:1) */
 import type { SanctionResponse, ViolationCode } from '@/shared/api/moderation';
 import type { Attachment } from '@/shared/hooks/useAttachment';
 

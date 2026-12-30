@@ -10,8 +10,8 @@ import { readText } from '@/test/readText';
 import { renderWithProviders } from '@/test/render';
 import HomePage from './HomePage';
 
-const MEMBERS = API('/api/auth/v1/admin/statistics/members');
-const SIGNUPS = API('/api/auth/v1/admin/statistics/signups');
+const MEMBERS = API('/api/member/v1/admin/statistics/members');
+const SIGNUPS = API('/api/member/v1/admin/statistics/signups');
 
 const STATISTICS = {
   todaySignups: 7,
@@ -207,7 +207,7 @@ describe('CSV 다운로드', () => {
 });
 
 describe('할 일', () => {
-  const TODOS = API('/api/auth/v1/admin/todos');
+  const TODOS = API('/api/member/v1/admin/todos');
   const signInAs = (role: string) =>
     tokenStore.setTokens({ ...tokenInfo(), accessToken: accessTokenOf(role) });
 
