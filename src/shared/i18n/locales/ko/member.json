@@ -112,7 +112,8 @@
     "bottle": "{{value}}병",
     "rejection": "가입 반려 정보",
     "rejectedAt": "반려 일시",
-    "rejectedReason": "반려 사유 (회원에게 보임)"
+    "rejectedReason": "반려 사유 (회원에게 보임)",
+    "otherPhotos": "다른 사진"
   },
   "loginProvider": {
     "LOCAL": "이메일",
@@ -195,7 +196,9 @@
       "RETRY": "{{nickname}}님은 정보를 고친 뒤 다시 신청할 수 있습니다.",
       "DAYS30": "{{nickname}}님은 30일 뒤에 다시 신청할 수 있습니다.",
       "PERMANENT": "{{nickname}}님은 소개팅을 다시 신청할 수 없습니다."
-    }
+    },
+    "datingAction": "소개팅 반려",
+    "datingDone": "소개팅 신청을 반려했습니다."
   },
   "links": {
     "label": "이 회원의 기록",

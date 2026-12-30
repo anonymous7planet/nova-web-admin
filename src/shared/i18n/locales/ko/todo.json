@@ -25,5 +25,9 @@
   "unansweredGuestInquiries": {
     "label": "미답변 비회원 문의",
     "hint": "매니저 이상"
+  },
+  "waitingDatingApprovals": {
+    "label": "소개팅 승인",
+    "hint": "심사를 기다리는 소개팅 신청"
   }
 }

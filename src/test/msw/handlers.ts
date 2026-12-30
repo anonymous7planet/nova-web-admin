@@ -30,6 +30,10 @@ export const handlers = [
   http.post(API('/api/auth/v1/logout'), () => HttpResponse.json(ok(null))),
 
   // 홈 화면의 회원 통계 (회원이 없는 상태)
+  // 소개팅 승인 대기 건수. 필요한 테스트만 덮어쓴다 (실패하면 할 일에서 그 항목만 빠진다)
+  http.get(API('/api/member/v1/admin/dating-applications'), () =>
+    HttpResponse.json(null, { status: 404 }),
+  ),
   http.get(API('/api/member/v1/admin/todos'), () =>
     HttpResponse.json(
       ok({

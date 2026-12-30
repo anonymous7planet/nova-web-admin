@@ -117,7 +117,7 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
             </Card>
           )}
           <ApplicationHistory applications={review.data.applications} />
-          <MemberDetailCards member={member.data} />
+          <MemberDetailCards member={member.data} compareIdPhoto={stage === 'dating'} />
           <div className="flex justify-end">
             {/* 올라온 신청은 아래 결정 폼으로만 처리한다 */}
             {review.data.editable &&

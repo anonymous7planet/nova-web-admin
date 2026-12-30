@@ -44,7 +44,7 @@ export function ApprovalActions({
 
   // 이미 반려했으면 사유를 새로 적는다
   const again = !dating && approval === 'REJECTED';
-  const rejectText = t(again ? 'reject.again' : 'reject.action');
+  const rejectText = t(dating ? 'reject.datingAction' : again ? 'reject.again' : 'reject.action');
   const approveText = t(dating ? 'approve.datingAction' : 'approve.action');
 
   const handleApprove = async () => {
@@ -93,7 +93,9 @@ export function ApprovalActions({
             stage={stage}
             onSubmit={async (request, escalated) => {
               await reject.mutateAsync({ userUuid, ...request });
-              toast.success(t(escalated ? 'reject.escalated' : 'reject.done'));
+              toast.success(
+                t(escalated ? 'reject.escalated' : dating ? 'reject.datingDone' : 'reject.done'),
+              );
               setOpen(false);
               onDone?.();
             }}
