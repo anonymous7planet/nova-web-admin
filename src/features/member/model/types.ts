@@ -128,3 +128,15 @@ export interface MemberMemo {
   /** 지금 로그인한 관리자가 지울 수 있는지 (쓴 사람이거나 최고관리자) */
   deletable: boolean;
 }
+
+/** 반려 종류: 다시 신청 가능 · 30일 뒤 다시 신청 · 영구 */
+export const REJECT_TYPES = ['RETRY', 'DAYS30', 'PERMANENT'] as const;
+export type RejectType = (typeof REJECT_TYPES)[number];
+
+/** 가입 반려 (`SignupApprovalDto.RejectRequest`). `opinion` 은 매니저가 30일·영구를 관리자에게 올릴 때 필수 */
+export interface RejectRequest {
+  userUuid: string;
+  reason: string;
+  type?: RejectType;
+  opinion?: string;
+}

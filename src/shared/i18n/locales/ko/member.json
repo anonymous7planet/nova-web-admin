@@ -173,10 +173,25 @@
   "reject": {
     "action": "가입 반려",
     "again": "반려 사유 변경",
-    "description": "{{nickname}}님은 정보를 고친 뒤 다시 신청할 수 있습니다.",
     "reason": "반려 사유",
     "hint": "회원에게 그대로 보입니다. 무엇을 고치면 되는지 적어 주세요.",
-    "done": "가입을 반려했습니다."
+    "done": "가입을 반려했습니다.",
+    "againDescription": "{{nickname}}님에게 보이는 반려 사유를 바꿉니다.",
+    "type": "반려 종류",
+    "types": {
+      "RETRY": "다시 신청 가능",
+      "DAYS30": "30일 뒤 다시 신청",
+      "PERMANENT": "영구 반려"
+    },
+    "typeGuide": {
+      "RETRY": "{{nickname}}님은 정보를 고친 뒤 다시 신청할 수 있습니다.",
+      "DAYS30": "{{nickname}}님은 30일 뒤에 다시 신청할 수 있습니다.",
+      "PERMANENT": "{{nickname}}님은 다시 신청할 수 없고 다시 가입할 수도 없습니다."
+    },
+    "opinion": "관리자에게 전할 의견",
+    "opinionHint": "회원에게는 보이지 않습니다.",
+    "escalate": "관리자에게 올리기",
+    "escalated": "관리자에게 올렸습니다."
   },
   "links": {
     "label": "이 회원의 기록",
