@@ -9,6 +9,7 @@ import type { NavGroup } from './navigation';
 const PATHS: Record<NavGroup | 'chevron', string> = {
   home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6',
   statistics: 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
+  approvals: 'M9 12l2 2 4-4M5 4h14v16H5z',
   members:
     'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 010 6M17.5 14.5c2 .8 3.5 2.8 3.5 5.5',
   matching: 'M12 20l-7.5-7.5a4.6 4.6 0 016.5-6.5l1 1 1-1a4.6 4.6 0 016.5 6.5z',

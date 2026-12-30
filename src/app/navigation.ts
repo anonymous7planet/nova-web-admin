@@ -9,6 +9,7 @@ import type { Permission } from '@/shared/auth/permissions';
 export const NAV_GROUPS = [
   'home',
   'statistics',
+  'approvals',
   'members',
   'matching',
   'moderation',
@@ -34,6 +35,24 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', group: 'home', labelKey: 'nav.home', end: true },
   { to: '/matching-statistics', group: 'statistics', labelKey: 'nav.matchingStatistics' },
   { to: '/survey-statistics', group: 'statistics', labelKey: 'nav.surveyStatistics' },
+  {
+    to: '/approvals/signup',
+    group: 'approvals',
+    labelKey: 'nav.signupApprovals',
+    permission: 'member:approve',
+  },
+  {
+    to: '/approvals/escalations',
+    group: 'approvals',
+    labelKey: 'nav.escalations',
+    permission: 'member:rejectFinal',
+  },
+  {
+    to: '/approvals/appeals',
+    group: 'approvals',
+    labelKey: 'nav.appeals',
+    permission: 'member:rejectFinal',
+  },
   {
     to: '/members',
     group: 'members',

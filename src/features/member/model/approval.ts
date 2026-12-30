@@ -1,0 +1,61 @@
+/** 가입 심사 타입 (nova-api member 서비스 `SignupApprovalDto` 와 1:1) */
+import type { RejectType } from './types';
+
+export const APPLICATION_STATUSES = ['WAITING', 'ESCALATED', 'APPROVED', 'REJECTED'] as const;
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number] | 'CANCELLED';
+export type AppealStatus = 'WAITING' | 'ACCEPTED' | 'DECLINED';
+
+/** 목록 한 줄 */
+export interface ApplicationItem {
+  userUuid: string;
+  nickname: string | null;
+  attemptNo: number;
+  status: ApplicationStatus;
+  rejectType: RejectType | null;
+  appealStatus: AppealStatus | null;
+  appliedAt: string;
+}
+
+export interface ApplicationList {
+  counts: Partial<Record<ApplicationStatus, number>>;
+  totalElements: number;
+  content: ApplicationItem[];
+}
+
+export type ApplicationQuery = {
+  status?: ApplicationStatus;
+  appealOnly?: boolean;
+  page: number;
+  size: number;
+};
+
+/** 심사 기록 한 건 (최근 것이 앞) */
+export interface Application {
+  attemptNo: number;
+  status: ApplicationStatus;
+  rejectType: RejectType | null;
+  reason: string | null;
+  managerOpinion: string | null;
+  decisionNote: string | null;
+  appliedAt: string;
+  decidedAt: string | null;
+  appealContent: string | null;
+  appealStatus: AppealStatus | null;
+}
+
+/** `editable` 이 false 면 다른 관리자가 심사 중이거나 끝난 신청이다 */
+export interface Review {
+  editable: boolean;
+  applications: Application[];
+}
+
+export const DECISIONS = ['UPHOLD', 'CHANGE', 'APPROVE', 'RETURN'] as const;
+export type Decision = (typeof DECISIONS)[number];
+
+/** 올라온 반려 결정. `UPHOLD` 가 아니면 `note` 필수, `CHANGE` 는 `type` 도 필수 */
+export interface DecisionRequest {
+  userUuid: string;
+  decision: Decision;
+  type?: RejectType;
+  note?: string;
+}

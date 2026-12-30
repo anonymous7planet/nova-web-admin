@@ -39,8 +39,12 @@
       "moderation": "신고·제재",
       "support": "고객센터",
       "contents": "콘텐츠",
-      "system": "시스템"
-    }
+      "system": "시스템",
+      "approvals": "승인 관리"
+    },
+    "signupApprovals": "회원가입 승인",
+    "escalations": "반려 승인 요청",
+    "appeals": "이의 신청"
   },
   "button": {
     "confirm": "확인",
@@ -164,7 +168,8 @@
     "surveyQuestionCreate": "설문 문항 등록",
     "surveyQuestionEdit": "설문 문항 {{questionId}}번 수정",
     "error": "오류",
-    "notFound": "없는 페이지"
+    "notFound": "없는 페이지",
+    "approval": "가입 심사"
   },
   "unsaved": {
     "title": "화면을 나갈까요?",

@@ -19,7 +19,7 @@ it('응답에 없는 일은 할 일과 메뉴 건수에서 뺀다', () => {
     ]);
     expect(countByMenu(FOR_MANAGER, role)).toEqual({
       '/reports': 2,
-      '/members': 1,
+      '/approvals/signup': 1,
       '/inquiries': 0,
       '/guest-inquiries': 3,
     });

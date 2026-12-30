@@ -13,3 +13,14 @@ export { SuspensionActions } from './components/SuspensionActions';
 export { useMember, useMembers } from './hooks/useMembers';
 export { MEMBER_QUERY_DEFAULTS, sanitizeMemberQuery } from './model/memberQuery';
 export type { MemberSummary, MemberType } from './model/types';
+export { ApplicationHistory } from './components/ApplicationHistory';
+export { ApplicationTable } from './components/ApplicationTable';
+export { DecisionForm } from './components/DecisionForm';
+export {
+  useApplications,
+  useDecideAppeal,
+  useDecideRejection,
+  useReview,
+} from './hooks/useApprovals';
+export type { ApplicationStatus } from './model/approval';
+export { APPLICATION_STATUSES } from './model/approval';

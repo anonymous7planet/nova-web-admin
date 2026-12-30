@@ -385,16 +385,18 @@ describe('메뉴 묶음', () => {
     // 신고 120 + 3, 영구 정지 2
     const moderation = await screen.findByRole('button', { name: /^신고·제재.*처리할 일 125건$/ });
     expect(moderation).toHaveTextContent('99+');
-    const members = screen.getByRole('button', { name: /^회원.*처리할 일 5건$/ });
+    const members = screen.getByRole('button', { name: /^승인 관리.*처리할 일 5건$/ });
     expect(screen.getByRole('button', { name: /^고객센터.*처리할 일 1건$/ })).toBeInTheDocument();
     expect(await group('콘텐츠')).toHaveAccessibleName('콘텐츠');
     await user.click(moderation);
     expect(moderation).toHaveAccessibleName('신고·제재');
     expect(screen.getByRole('link', { name: /^신고 관리.*처리할 일 123건$/ })).toBeInTheDocument();
     await user.click(members);
-    expect(members).toHaveAccessibleName('회원');
-    expect(screen.getByRole('link', { name: /^전체 회원.*처리할 일 5건$/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '일반회원' })).toBeInTheDocument();
+    expect(members).toHaveAccessibleName('승인 관리');
+    expect(
+      screen.getByRole('link', { name: /^회원가입 승인.*처리할 일 5건$/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '반려 승인 요청' })).toBeInTheDocument();
     // 홈의 할 일과 한 번만 조회하고, 화면을 옮겨도 다시 부르지 않는다
     await act(() => router.navigate('/settings'));
     await act(() => router.navigate('/survey-statistics'));

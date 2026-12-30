@@ -251,7 +251,7 @@ describe('할 일', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/reports?status=RECEIVED',
       '/reports?status=REVIEWED',
-      '/members?approval=WAITING',
+      '/approvals/signup',
       '/sanctions?type=PERMANENT_REVIEW',
       '/inquiries?status=RECEIVED',
       '/guest-inquiries?status=RECEIVED',
