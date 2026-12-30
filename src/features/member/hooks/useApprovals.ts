@@ -48,3 +48,10 @@ export const useDecideAppeal = (stage: ReviewStage) =>
   useDecisionMutation((request: { userUuid: string; accept: boolean }) =>
     approvalApi.decideAppeal(stage, request),
   );
+
+/** 다음에 심사할 신청의 회원. 없거나 목록을 못 받으면 `undefined` (이미 처리는 끝났으므로 알리지 않는다) */
+export const findNextApplication = (stage: ReviewStage, currentUuid: string) =>
+  approvalApi
+    .list(stage, { status: 'WAITING', page: 0, size: 2 })
+    .then((list) => list.content.find((item) => item.userUuid !== currentUuid)?.userUuid)
+    .catch(() => undefined);

@@ -163,3 +163,30 @@ it('이의 신청 목록에서 단계를 바꾸면 소개팅 목록을 부른다
   await user.selectOptions(await screen.findByLabelText('단계'), '소개팅');
   await waitFor(() => expect(calls).toContain('dating'));
 });
+
+it('승인하면 다음 심사 대기 신청으로 넘어간다', async () => {
+  signInAs('ROLE_MANAGER');
+  mockDetail();
+  const opened: string[] = [];
+  server.use(
+    mock.post(`${ADMIN}/members/uuid-1/approve`, () => HttpResponse.json(ok(null))),
+    mock.get(`${ADMIN}/signup-applications`, () =>
+      HttpResponse.json(
+        ok({
+          counts: {},
+          totalElements: 1,
+          content: [{ ...application(), userUuid: 'uuid-2', nickname: '고래' }],
+        }),
+      ),
+    ),
+    mock.get(`${ADMIN}/members/uuid-2`, () => HttpResponse.json(ok(memberDetail()))),
+    mock.post(`${ADMIN}/members/uuid-2/application/open`, () => {
+      opened.push('uuid-2');
+      return HttpResponse.json(ok({ editable: true, applications: [application()] }));
+    }),
+  );
+  const { user } = renderAt('/approvals/signup/uuid-1');
+  await user.click(await screen.findByRole('button', { name: '가입 승인' }));
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '가입 승인' }));
+  await waitFor(() => expect(opened).toEqual(['uuid-2']));
+});
