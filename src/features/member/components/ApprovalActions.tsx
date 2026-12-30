@@ -20,10 +20,13 @@ import { RejectForm } from './RejectForm';
 export function ApprovalActions({
   member,
   stage = 'signup',
+  onDone,
 }: {
   member: MemberSummary;
   /** 소개팅은 심사 대기인 신청에만 그린다 (회원 상태는 정상) */
   stage?: ReviewStage;
+  /** 승인·반려(올리기 포함)를 마친 뒤 */
+  onDone?: () => void;
 }) {
   const { t } = useTranslation('member');
   const canApprove = usePermission('member:approve');
@@ -53,7 +56,10 @@ export function ApprovalActions({
     // 실패하면 공통 오류 처리기가 서버 문구를 보여 준다
     if (confirmed)
       approve.mutate(userUuid, {
-        onSuccess: () => toast.success(t(dating ? 'approve.datingDone' : 'approve.done')),
+        onSuccess: () => {
+          toast.success(t(dating ? 'approve.datingDone' : 'approve.done'));
+          onDone?.();
+        },
       });
   };
 
@@ -77,6 +83,7 @@ export function ApprovalActions({
               await reject.mutateAsync({ userUuid, reason });
               toast.success(t('reject.done'));
               setOpen(false);
+              onDone?.();
             }}
             onCancel={() => setOpen(false)}
           />
@@ -88,6 +95,7 @@ export function ApprovalActions({
               await reject.mutateAsync({ userUuid, ...request });
               toast.success(t(escalated ? 'reject.escalated' : 'reject.done'));
               setOpen(false);
+              onDone?.();
             }}
             onCancel={() => setOpen(false)}
           />

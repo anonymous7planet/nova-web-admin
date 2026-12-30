@@ -17,6 +17,7 @@ export { ApplicationHistory } from './components/ApplicationHistory';
 export { ApplicationTable } from './components/ApplicationTable';
 export { DecisionForm } from './components/DecisionForm';
 export {
+  findNextApplication,
   useApplications,
   useDecideAppeal,
   useDecideRejection,

@@ -4,12 +4,13 @@
  * 열면 30분 동안 담당이 된다. 올라온 반려 결정과 이의 처리는 관리자 이상.
  */
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import {
   ApplicationHistory,
   ApprovalActions,
   DecisionForm,
+  findNextApplication,
   MemberDetailCards,
   useDecideAppeal,
   useDecideRejection,
@@ -35,9 +36,20 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
   const review = useReview(stage, userUuid);
   const decide = useDecideRejection(stage);
   const appeal = useDecideAppeal(stage);
-  const { listPath = `/approvals/${stage}`, listSearch = '' } = (useLocation().state ?? {}) as {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { listPath = `/approvals/${stage}`, listSearch = '' } = (location.state ?? {}) as {
     listPath?: string;
     listSearch?: string;
+  };
+
+  // 처리하면 다음 심사 대기 신청으로, 없으면 보던 목록으로
+  const goNext = async () => {
+    const next = await findNextApplication(stage, userUuid);
+    await navigate(
+      next ? `/approvals/${stage}/${next}` : { pathname: listPath, search: listSearch },
+      { state: location.state },
+    );
   };
 
   const latest = review.data?.applications[0];
@@ -111,7 +123,11 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
             {review.data.editable &&
               !escalated &&
               (stage === 'signup' || latest?.status === 'WAITING') && (
-                <ApprovalActions member={member.data.summary} stage={stage} />
+                <ApprovalActions
+                  member={member.data.summary}
+                  stage={stage}
+                  onDone={() => void goNext()}
+                />
               )}
           </div>
         </>
