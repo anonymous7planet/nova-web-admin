@@ -45,10 +45,12 @@ export function CountBars({ title, counts, labelOf, unit, description }: CountBa
                 {nameOf(code)}
               </th>
               <td aria-hidden className="w-full py-1.5">
-                <div
-                  className="h-3 rounded-r-sm bg-primary"
-                  style={{ width: `${(count / max) * 100}%` }}
-                />
+                <div className="h-3 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-primary"
+                    style={{ width: `${(count / max) * 100}%` }}
+                  />
+                </div>
               </td>
               <td className="py-1.5 pl-2 text-right whitespace-nowrap tabular-nums">
                 {unit ? unit.format(count) : t('people', { value: f.number(count) })}
