@@ -6,11 +6,17 @@ import { useFormatter } from '@/shared/hooks/useFormatter';
 import { useNickname } from '@/shared/hooks/useNickname';
 import { DataTable } from '@/shared/ui/DataTable';
 import { cn } from '@/shared/utils/cn';
-import type { ApplicationItem } from '../model/approval';
+import type { ApplicationItem, ReviewStage } from '../model/approval';
 
 const LATE_MS = 24 * 60 * 60 * 1000;
 
-export function ApplicationTable({ rows }: { rows: readonly ApplicationItem[] | undefined }) {
+export function ApplicationTable({
+  stage,
+  rows,
+}: {
+  stage: ReviewStage;
+  rows: readonly ApplicationItem[] | undefined;
+}) {
   const { t } = useTranslation('member');
   const f = useFormatter();
   const nicknameOf = useNickname();
@@ -30,9 +36,9 @@ export function ApplicationTable({ rows }: { rows: readonly ApplicationItem[] | 
           header: t('review.nickname'),
           cell: (row) => (
             <Link
-              to={`/approvals/signup/${row.userUuid}`}
+              to={`/approvals/${stage}/${row.userUuid}`}
               state={{ listPath: pathname, listSearch: search }}
-              className="font-medium text-primary underline-offset-4 hover:underline"
+              className="font-medium whitespace-nowrap text-primary underline-offset-4 hover:underline"
             >
               {nicknameOf(row.nickname)}
             </Link>

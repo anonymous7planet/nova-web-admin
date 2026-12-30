@@ -42,6 +42,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     permission: 'member:approve',
   },
   {
+    to: '/approvals/dating',
+    group: 'approvals',
+    labelKey: 'nav.datingApprovals',
+    permission: 'member:approve',
+  },
+  {
     to: '/approvals/escalations',
     group: 'approvals',
     labelKey: 'nav.escalations',

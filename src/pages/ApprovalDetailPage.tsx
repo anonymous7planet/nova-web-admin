@@ -1,5 +1,5 @@
 /**
- * 가입 심사 상세 (`/approvals/signup/:userUuid`, 매니저 이상)
+ * 심사 상세 (`/approvals/signup/:userUuid`, `/approvals/dating/:userUuid`, 매니저 이상)
  *
  * 열면 30분 동안 담당이 된다. 올라온 반려 결정과 이의 처리는 관리자 이상.
  */
@@ -15,6 +15,7 @@ import {
   useDecideRejection,
   useMember,
   useReview,
+  type ReviewStage,
 } from '@/features/member';
 import { useNickname } from '@/shared/hooks/useNickname';
 import { usePermission } from '@/shared/auth/usePermission';
@@ -25,16 +26,16 @@ import { dialog } from '@/shared/ui/dialog/dialogStore';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { SkeletonArea, SkeletonText } from '@/shared/ui/Skeleton';
 
-export default function ApprovalDetailPage() {
+export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
   const { t } = useTranslation('member');
   const nicknameOf = useNickname();
   const { userUuid = '' } = useParams();
   const canDecide = usePermission('member:rejectFinal');
   const member = useMember(userUuid);
-  const review = useReview(userUuid);
-  const decide = useDecideRejection();
-  const appeal = useDecideAppeal();
-  const { listPath = '/approvals/signup', listSearch = '' } = (useLocation().state ?? {}) as {
+  const review = useReview(stage, userUuid);
+  const decide = useDecideRejection(stage);
+  const appeal = useDecideAppeal(stage);
+  const { listPath = `/approvals/${stage}`, listSearch = '' } = (useLocation().state ?? {}) as {
     listPath?: string;
     listSearch?: string;
   };
@@ -48,7 +49,7 @@ export default function ApprovalDetailPage() {
     const key = accept ? 'accept' : 'decline';
     const confirmed = await dialog.confirm({
       title: t(`review.${key}.title`),
-      message: t(`review.${key}.message`),
+      message: t(`review.${key}.${stage === 'dating' ? 'datingMessage' : 'message'}`),
       confirmText: t(`review.${key}.action`),
     });
     if (!confirmed) return;
@@ -79,7 +80,11 @@ export default function ApprovalDetailPage() {
               {nicknameOf(member.data.summary.nickname)}
             </h1>
             {/* 올라온 신청은 아래 결정 폼으로만 처리한다 */}
-            {review.data.editable && !escalated && <ApprovalActions member={member.data.summary} />}
+            {review.data.editable &&
+              !escalated &&
+              (stage === 'signup' || latest?.status === 'WAITING') && (
+                <ApprovalActions member={member.data.summary} stage={stage} />
+              )}
           </div>
           {open && !review.data.editable && (
             <output className="text-sm text-muted-foreground">{t('review.locked')}</output>

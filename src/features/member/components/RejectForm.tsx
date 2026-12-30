@@ -15,6 +15,7 @@ import { Button } from '@/shared/ui/Button';
 import { FormField } from '@/shared/ui/FormField';
 import { Select } from '@/shared/ui/Select';
 import { Textarea } from '@/shared/ui/Textarea';
+import type { ReviewStage } from '../model/approval';
 import { REJECT_TYPES, type RejectRequest, type RejectType } from '../model/types';
 
 const REASON_MAX = 200;
@@ -34,12 +35,13 @@ const schema = (canDecide: boolean) =>
 
 export interface RejectFormProps {
   nickname: string | null;
+  stage?: ReviewStage;
   /** `escalated` 는 반려하지 않고 관리자에게 올린 경우 */
   onSubmit: (request: Omit<RejectRequest, 'userUuid'>, escalated: boolean) => Promise<void>;
   onCancel: () => void;
 }
 
-export function RejectForm({ nickname, onSubmit, onCancel }: RejectFormProps) {
+export function RejectForm({ nickname, stage = 'signup', onSubmit, onCancel }: RejectFormProps) {
   const { t } = useTranslation('member');
   const { t: tc } = useTranslation();
   const canDecide = usePermission('member:rejectFinal');
@@ -66,7 +68,9 @@ export function RejectForm({ nickname, onSubmit, onCancel }: RejectFormProps) {
 
   return (
     <form onSubmit={(e) => void submit(e)} noValidate className="flex flex-col gap-4">
-      <p className="break-words">{t(`reject.typeGuide.${type}`, { nickname })}</p>
+      <p className="break-words">
+        {t(`reject.${stage === 'dating' ? 'datingGuide' : 'typeGuide'}.${type}`, { nickname })}
+      </p>
       <FormField label={t('reject.type')} htmlFor="type">
         <Select
           id="type"

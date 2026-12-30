@@ -11,7 +11,7 @@
  */
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { IdleTimeout, RequireAuth, RequirePermission } from '@/features/auth';
-import type { MemberType } from '@/features/member';
+import type { MemberType, ReviewStage } from '@/features/member';
 import ErrorPage from '@/pages/ErrorPage';
 import type { ApprovalListKind } from '@/pages/ApprovalListPage';
 import { PageLoading } from '@/shared/ui/PageLoading';
@@ -114,7 +114,17 @@ export const routes: RouteObject[] = [
                       {
                         path: '/approvals/signup/:userUuid',
                         handle: titled('pageTitle.approval'),
-                        lazy: () => import('@/pages/ApprovalDetailPage').then(toRoute),
+                        lazy: () => approvalDetailOf('signup'),
+                      },
+                      {
+                        path: '/approvals/dating',
+                        handle: titled('nav.datingApprovals'),
+                        lazy: () => approvalListOf('dating'),
+                      },
+                      {
+                        path: '/approvals/dating/:userUuid',
+                        handle: titled('pageTitle.approval'),
+                        lazy: () => approvalDetailOf('dating'),
                       },
                     ],
                   },
@@ -408,6 +418,12 @@ function toRoute(module: { default: React.ComponentType }) {
 async function approvalListOf(kind: ApprovalListKind) {
   const { default: ApprovalListPage } = await import('@/pages/ApprovalListPage');
   return { element: <ApprovalListPage key={kind} kind={kind} /> };
+}
+
+/** 심사 상세. `key` 가 달라 단계를 옮기면 화면을 새로 그린다 */
+async function approvalDetailOf(stage: ReviewStage) {
+  const { default: ApprovalDetailPage } = await import('@/pages/ApprovalDetailPage');
+  return { element: <ApprovalDetailPage key={stage} stage={stage} /> };
 }
 
 /** 회원 구분별 목록. `key` 가 달라 메뉴를 옮기면 화면을 새로 그린다 */

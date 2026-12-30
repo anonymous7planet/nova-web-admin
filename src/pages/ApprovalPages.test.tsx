@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http as mock, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -58,7 +58,9 @@ function renderAt(path: string) {
   const router = createMemoryRouter(
     [
       { path: '/approvals/signup', element: <ApprovalListPage kind="signup" /> },
-      { path: '/approvals/signup/:userUuid', element: <ApprovalDetailPage /> },
+      { path: '/approvals/signup/:userUuid', element: <ApprovalDetailPage stage="signup" /> },
+      { path: '/approvals/dating/:userUuid', element: <ApprovalDetailPage stage="dating" /> },
+      { path: '/approvals/appeals', element: <ApprovalListPage kind="appeals" /> },
     ],
     { initialEntries: [path] },
   );
@@ -126,4 +128,38 @@ it('관리자는 이의를 확인한 뒤 인정한다', async () => {
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '이의 인정' }));
   expect(await screen.findByText('이의를 인정했습니다.')).toBeInTheDocument();
   expect(sent).toEqual([{ accept: true }]);
+});
+
+it('소개팅 심사는 소개팅 API 로 승인한다', async () => {
+  signInAs('ROLE_MANAGER');
+  mockDetail();
+  const sent: string[] = [];
+  server.use(
+    mock.post(`${ADMIN}/members/uuid-1/dating-application/open`, () =>
+      HttpResponse.json(ok({ editable: true, applications: [application()] })),
+    ),
+    mock.post(`${ADMIN}/members/uuid-1/dating-application/approve`, () => {
+      sent.push('dating');
+      return HttpResponse.json(ok(null));
+    }),
+  );
+  const { user } = renderAt('/approvals/dating/uuid-1');
+  await user.click(await screen.findByRole('button', { name: '소개팅 승인' }));
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '소개팅 승인' }));
+  expect(await screen.findByText('소개팅을 승인했습니다.')).toBeInTheDocument();
+  expect(sent).toEqual(['dating']);
+});
+
+it('이의 신청 목록에서 단계를 바꾸면 소개팅 목록을 부른다', async () => {
+  signInAs('ROLE_ADMIN');
+  const calls: string[] = [];
+  const list = (stage: string) =>
+    mock.get(`${ADMIN}/${stage}-applications`, () => {
+      calls.push(stage);
+      return HttpResponse.json(ok({ counts: {}, totalElements: 0, content: [] }));
+    });
+  server.use(list('signup'), list('dating'));
+  const { user } = renderAt('/approvals/appeals');
+  await user.selectOptions(await screen.findByLabelText('단계'), '소개팅');
+  await waitFor(() => expect(calls).toContain('dating'));
 });
