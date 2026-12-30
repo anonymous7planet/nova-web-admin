@@ -5,7 +5,7 @@
   "list": "공통 코드 목록",
   "total": "전체 {{value}}개",
   "empty": "등록된 공통 코드가 없습니다.",
-  "none": "-",
+  "none": "없음",
   "allGroups": "전체 그룹",
   "field": {
     "codeId": "코드 ID",

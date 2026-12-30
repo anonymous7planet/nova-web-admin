@@ -46,22 +46,6 @@ export default function SurveyQuestionDetailPage() {
               <h1 className="text-2xl font-bold break-all">{data.question}</h1>
               <QuestionStatusBadge visible={data.visible} />
             </div>
-            {canEdit && (
-              <div className="flex gap-2">
-                <VisibilityButton question={data} />
-                {data.answered ? (
-                  <Button disabled>{t('action.edit')}</Button>
-                ) : (
-                  <Link
-                    to={`/survey-questions/${data.questionId}/edit`}
-                    state={state}
-                    className={buttonVariants()}
-                  >
-                    {t('action.edit')}
-                  </Link>
-                )}
-              </div>
-            )}
           </div>
           {canEdit && data.answered && (
             <p className="text-sm text-muted-foreground">{t('detail.locked')}</p>
@@ -70,6 +54,22 @@ export default function SurveyQuestionDetailPage() {
             <p className="text-sm text-muted-foreground">{t('detail.hidden')}</p>
           )}
           <QuestionDetailCards question={data} canEdit={canEdit} />
+          {canEdit && (
+            <div className="flex flex-wrap justify-end gap-2">
+              <VisibilityButton question={data} />
+              {data.answered ? (
+                <Button disabled>{t('action.edit')}</Button>
+              ) : (
+                <Link
+                  to={`/survey-questions/${data.questionId}/edit`}
+                  state={state}
+                  className={buttonVariants()}
+                >
+                  {t('action.edit')}
+                </Link>
+              )}
+            </div>
+          )}
         </>
       ) : error ? (
         <ErrorState message={error.message} onRetry={() => void refetch()} />

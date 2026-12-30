@@ -380,7 +380,7 @@ describe('회원 상세', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('가입할 때 받지 않은 항목은 비어 있어도 "-" 로 보여 준다', async () => {
+  it('가입할 때 받지 않은 항목은 비어 있어도 "없음" 으로 보여 준다', async () => {
     const filled = memberDetail();
     const { account, birthDate, gender, nickname } = filled.info;
     const empty = Object.fromEntries(Object.keys(filled.info).map((key) => [key, null]));
@@ -394,7 +394,7 @@ describe('회원 상세', () => {
     await screen.findByRole('heading', { name: '별빛여행자' });
     const valueOf = (label: string) => screen.getByText(label).nextElementSibling;
     for (const label of ['키', 'MBTI', '혈액형', '종교', '최종 학력', '직업군', '흡연', '관심사']) {
-      expect(valueOf(label)).toHaveTextContent(/^-$/);
+      expect(valueOf(label)).toHaveTextContent(/^없음$/);
     }
     expect(screen.queryByText(/null|NaN|undefined/)).not.toBeInTheDocument();
   });
@@ -508,7 +508,7 @@ describe('로그인 기기', () => {
     const sent = mockSessions();
     const { user } = renderAt('/members/uuid-1');
     expect(await screen.findByText('마지막 사용 2026-12-24 10:30')).toBeInTheDocument();
-    expect(screen.getByText('마지막 사용 -')).toBeInTheDocument();
+    expect(screen.getByText('마지막 사용 없음')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'web/2 로그아웃' }));
     const modal = within(screen.getByRole('dialog'));
@@ -780,7 +780,7 @@ describe('개인정보가 삭제된 탈퇴 회원', () => {
     serviceMode: null,
   });
 
-  it('상세에 안내와 삭제 일시를 보여 주고, 빈 값은 "-" 로 보여 준다', async () => {
+  it('상세에 안내와 삭제 일시를 보여 주고, 빈 값은 "없음" 으로 보여 준다', async () => {
     const { info } = memberDetail();
     const empty = Object.fromEntries(Object.keys(info).map((key) => [key, null]));
     mockDetail(
@@ -812,7 +812,7 @@ describe('개인정보가 삭제된 탈퇴 회원', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('(삭제된 회원)');
     for (const label of ['이름', '이메일', '휴대폰', '사는 곳', '생년월일', '키']) {
       expect(screen.getByText(label, { selector: 'dt' }).nextElementSibling).toHaveTextContent(
-        /^-$/,
+        /^없음$/,
       );
     }
     expect(screen.queryByText('소개팅/맞선 안 함')).not.toBeInTheDocument();
@@ -894,7 +894,7 @@ describe('회원 메모', () => {
       'listitem',
     );
     expect(items[0]).toHaveTextContent('<b>첫 줄</b> 둘째 줄manager01 · 2026-12-25 10:00');
-    expect(items[1]).toHaveTextContent('- · 2026-12-25 10:00');
+    expect(items[1]).toHaveTextContent('없음 · 2026-12-25 10:00');
     expect(within(items[0]!).getByRole('button')).toBeInTheDocument();
     expect(within(items[1]!).queryByRole('button')).not.toBeInTheDocument();
   });

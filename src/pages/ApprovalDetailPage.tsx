@@ -79,12 +79,6 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
             <h1 className="min-w-0 text-2xl font-bold break-all">
               {nicknameOf(member.data.summary.nickname)}
             </h1>
-            {/* 올라온 신청은 아래 결정 폼으로만 처리한다 */}
-            {review.data.editable &&
-              !escalated &&
-              (stage === 'signup' || latest?.status === 'WAITING') && (
-                <ApprovalActions member={member.data.summary} stage={stage} />
-              )}
           </div>
           {open && !review.data.editable && (
             <output className="text-sm text-muted-foreground">{t('review.locked')}</output>
@@ -112,6 +106,14 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
           )}
           <ApplicationHistory applications={review.data.applications} />
           <MemberDetailCards member={member.data} />
+          <div className="flex justify-end">
+            {/* 올라온 신청은 아래 결정 폼으로만 처리한다 */}
+            {review.data.editable &&
+              !escalated &&
+              (stage === 'signup' || latest?.status === 'WAITING') && (
+                <ApprovalActions member={member.data.summary} stage={stage} />
+              )}
+          </div>
         </>
       ) : error ? (
         <ErrorState

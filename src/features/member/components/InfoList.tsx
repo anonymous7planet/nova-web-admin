@@ -1,5 +1,5 @@
 /**
- * "이름: 값" 목록. 값이 없으면 "-" 를 보여 준다.
+ * 이름 아래에 값을 두는 목록. 값이 없으면 "없음" 을 보여 준다.
  *
  * @example
  * <InfoList>
@@ -11,7 +11,9 @@ import { useTranslation } from 'react-i18next';
 
 export function InfoList({ children }: { children: ReactNode }) {
   return (
-    <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">{children}</dl>
+    <dl className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-x-4 gap-y-3 text-sm">
+      {children}
+    </dl>
   );
 }
 
@@ -19,9 +21,9 @@ export function InfoItem({ label, children }: { label: string; children?: ReactN
   const { t } = useTranslation('member');
   const empty = children === null || children === undefined || children === '';
   return (
-    <>
+    <div className="min-w-0">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 break-words">{empty ? t('none') : children}</dd>
-    </>
+      <dd className="mt-0.5 break-words">{empty ? t('none') : children}</dd>
+    </div>
   );
 }

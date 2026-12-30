@@ -56,11 +56,6 @@ export default function MemberDetailPage() {
                 </span>
               )}
             </div>
-            <div className="flex flex-wrap gap-2">
-              <ManualMatchingButton userUuid={data.summary.userUuid} status={data.summary.status} />
-              <ApprovalActions member={data.summary} />
-              <SuspensionActions member={data.summary} />
-            </div>
           </div>
           <MemberLinks userUuid={data.summary.userUuid} />
           <MemberDetailCards member={data} />
@@ -70,6 +65,11 @@ export default function MemberDetailPage() {
             writable={data.purgedAt === null}
           />
           <SessionCard member={data.summary} />
+          <div className="flex flex-wrap justify-end gap-2">
+            <ManualMatchingButton userUuid={data.summary.userUuid} status={data.summary.status} />
+            <ApprovalActions member={data.summary} />
+            <SuspensionActions member={data.summary} />
+          </div>
         </>
       ) : error ? (
         <ErrorState message={error.message} onRetry={() => void refetch()} />

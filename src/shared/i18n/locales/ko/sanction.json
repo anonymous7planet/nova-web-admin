@@ -5,7 +5,7 @@
   "total": "전체 {{value}}건",
   "noResult": "조건에 맞는 제재가 없습니다.",
   "all": "전체",
-  "none": "-",
+  "none": "없음",
   "type": {
     "WARNING": "경고",
     "SUSPENSION": "기간 정지",

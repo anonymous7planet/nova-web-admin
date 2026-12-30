@@ -4,7 +4,7 @@
   "list": "활동 기록 목록",
   "total": "전체 {{value}}건",
   "noResult": "조건에 맞는 기록이 없습니다.",
-  "none": "-",
+  "none": "없음",
   "field": {
     "occurredAt": "일시",
     "admin": "관리자",

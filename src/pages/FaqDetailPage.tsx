@@ -46,20 +46,20 @@ export default function FaqDetailPage() {
               <h1 className="text-2xl font-bold break-all">{data.question}</h1>
               <FaqStatusBadge visible={data.visible} />
             </div>
-            {canEdit && (
-              <div className="flex gap-2">
-                <DeleteButton
-                  faq={data}
-                  onDeleted={() => void navigate(listPath, { replace: true })}
-                />
-                <VisibilityButton faq={data} />
-                <Link to={`/faqs/${data.faqId}/edit`} state={state} className={buttonVariants()}>
-                  {t('action.edit')}
-                </Link>
-              </div>
-            )}
           </div>
           <FaqDetailCards faq={data} />
+          {canEdit && (
+            <div className="flex flex-wrap justify-end gap-2">
+              <DeleteButton
+                faq={data}
+                onDeleted={() => void navigate(listPath, { replace: true })}
+              />
+              <VisibilityButton faq={data} />
+              <Link to={`/faqs/${data.faqId}/edit`} state={state} className={buttonVariants()}>
+                {t('action.edit')}
+              </Link>
+            </div>
+          )}
         </>
       ) : error ? (
         <ErrorState message={error.message} onRetry={() => void refetch()} />

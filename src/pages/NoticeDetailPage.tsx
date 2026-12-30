@@ -46,24 +46,24 @@ export default function NoticeDetailPage() {
               <h1 className="text-2xl font-bold break-all">{data.title}</h1>
               <NoticeStatusBadge status={data.status} />
             </div>
-            {canEdit && (
-              <div className="flex gap-2">
-                <DeleteButton
-                  notice={data}
-                  onDeleted={() => void navigate(listPath, { replace: true })}
-                />
-                <VisibilityButton notice={data} />
-                <Link
-                  to={`/notices/${data.noticeId}/edit`}
-                  state={state}
-                  className={buttonVariants()}
-                >
-                  {t('action.edit')}
-                </Link>
-              </div>
-            )}
           </div>
           <NoticeDetailCards notice={data} />
+          {canEdit && (
+            <div className="flex flex-wrap justify-end gap-2">
+              <DeleteButton
+                notice={data}
+                onDeleted={() => void navigate(listPath, { replace: true })}
+              />
+              <VisibilityButton notice={data} />
+              <Link
+                to={`/notices/${data.noticeId}/edit`}
+                state={state}
+                className={buttonVariants()}
+              >
+                {t('action.edit')}
+              </Link>
+            </div>
+          )}
         </>
       ) : error ? (
         <ErrorState message={error.message} onRetry={() => void refetch()} />

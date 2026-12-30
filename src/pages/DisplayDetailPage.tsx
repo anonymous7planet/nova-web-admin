@@ -42,20 +42,20 @@ export default function DisplayDetailPage() {
               <h1 className="text-2xl font-bold break-all">{data.title}</h1>
               <DisplayStatusBadge status={data.status} />
             </div>
-            {canEdit && (
-              <div className="flex gap-2">
-                <VisibilityButton display={data} />
-                <Link
-                  to={`/displays/${data.displayId}/edit`}
-                  state={state}
-                  className={buttonVariants()}
-                >
-                  {t('action.edit')}
-                </Link>
-              </div>
-            )}
           </div>
           <DisplayDetailCards display={data} />
+          {canEdit && (
+            <div className="flex flex-wrap justify-end gap-2">
+              <VisibilityButton display={data} />
+              <Link
+                to={`/displays/${data.displayId}/edit`}
+                state={state}
+                className={buttonVariants()}
+              >
+                {t('action.edit')}
+              </Link>
+            </div>
+          )}
         </>
       ) : error ? (
         <ErrorState message={error.message} onRetry={() => void refetch()} />

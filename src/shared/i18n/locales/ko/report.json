@@ -5,7 +5,7 @@
   "total": "전체 {{value}}건",
   "noResult": "조건에 맞는 신고가 없습니다.",
   "all": "전체",
-  "none": "-",
+  "none": "없음",
   "backToList": "목록으로",
   "detailTitle": "신고 {{id}}번",
   "field": {
