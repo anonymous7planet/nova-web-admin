@@ -21,12 +21,39 @@ function CodeText({ name, value }: { name: string; value: string }) {
   return useEnumCodes(name, { silent: true }).labelOf(value);
 }
 
-export function MemberDetailCards({ member }: { member: MemberDetail }) {
+export function MemberDetailCards({
+  member,
+  compareIdPhoto = false,
+}: {
+  member: MemberDetail;
+  /** 소개팅 심사처럼 증명사진을 따로 두고 비교할 때 */
+  compareIdPhoto?: boolean;
+}) {
   const { t } = useTranslation('member');
   const { t: tc } = useTranslation();
   const f = useFormatter();
   const { summary, info, images } = member;
   const { account } = info;
+  const idPhotos = images.filter((image) => image.isIdPhoto === YesNoCode.YES.code);
+  const otherPhotos = images.filter((image) => image.isIdPhoto !== YesNoCode.YES.code);
+
+  const photoList = (photos: typeof images, className: string) => (
+    <ul className={className}>
+      {photos.map(({ imageId, url, isMain, isIdPhoto, sortOrder }) => (
+        <li key={imageId} className="relative aspect-square overflow-hidden rounded-md bg-muted">
+          <MemberPhoto url={url} alt={t('detail.photo', { number: sortOrder })} />
+          <div className="absolute top-2 left-2 flex flex-wrap gap-1">
+            {isMain === YesNoCode.YES.code && (
+              <Badge variant="solid">{t('detail.mainPhoto')}</Badge>
+            )}
+            {isIdPhoto === YesNoCode.YES.code && (
+              <Badge variant="solid">{t('detail.idPhoto')}</Badge>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
 
   const yesNo = (value: YesNo | null) => value && tc(`code.yesNo.${value}`);
   /** "예 (하루 10개비, 전자담배)" */
@@ -179,24 +206,21 @@ export function MemberDetailCards({ member }: { member: MemberDetail }) {
       )}
       {images.length > 0 && (
         <Card as="section" title={t('detail.photos')} className="lg:col-span-full">
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {images.map(({ imageId, url, isMain, isIdPhoto, sortOrder }) => (
-              <li
-                key={imageId}
-                className="relative aspect-square overflow-hidden rounded-md bg-muted"
-              >
-                <MemberPhoto url={url} alt={t('detail.photo', { number: sortOrder })} />
-                <div className="absolute top-2 left-2 flex flex-wrap gap-1">
-                  {isMain === YesNoCode.YES.code && (
-                    <Badge variant="solid">{t('detail.mainPhoto')}</Badge>
-                  )}
-                  {isIdPhoto === YesNoCode.YES.code && (
-                    <Badge variant="solid">{t('detail.idPhoto')}</Badge>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+          {compareIdPhoto && idPhotos.length > 0 ? (
+            // 증명사진을 따로 두고 다른 사진과 나란히 비교한다
+            <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
+              <div>
+                <h3 className="mb-2 text-sm font-semibold">{t('detail.idPhoto')}</h3>
+                {photoList(idPhotos, 'grid gap-3')}
+              </div>
+              <div>
+                <h3 className="mb-2 text-sm font-semibold">{t('detail.otherPhotos')}</h3>
+                {photoList(otherPhotos, 'grid grid-cols-2 gap-3 lg:grid-cols-3')}
+              </div>
+            </div>
+          ) : (
+            photoList(images, 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5')
+          )}
         </Card>
       )}
     </div>

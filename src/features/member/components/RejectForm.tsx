@@ -115,7 +115,13 @@ export function RejectForm({ nickname, stage = 'signup', onSubmit, onCancel }: R
           {tc('button.cancel')}
         </Button>
         <Button type="submit" variant="danger" loading={isSubmitting}>
-          {t(escalating ? 'reject.escalate' : 'reject.action')}
+          {t(
+            escalating
+              ? 'reject.escalate'
+              : stage === 'dating'
+                ? 'reject.datingAction'
+                : 'reject.action',
+          )}
         </Button>
       </div>
     </form>

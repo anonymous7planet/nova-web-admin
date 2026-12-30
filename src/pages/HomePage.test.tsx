@@ -242,6 +242,19 @@ describe('할 일', () => {
     return called;
   }
 
+  it('소개팅 승인 대기 건수는 신청 목록의 건수로 보여 준다', async () => {
+    mockTodos([0, 0, 0, 0, 0]);
+    server.use(
+      mock.get(API('/api/member/v1/admin/dating-applications'), () =>
+        HttpResponse.json(ok({ counts: { WAITING: 7 }, totalElements: 7, content: [] })),
+      ),
+    );
+    signInAs('ROLE_MANAGER');
+    renderWithProviders(<HomePage />);
+    const link = await screen.findByRole('link', { name: /소개팅 승인.*7건/ });
+    expect(link).toHaveAttribute('href', '/approvals/dating');
+  });
+
   it('개수를 보여 주고, 누르면 조건이 걸린 목록으로 간다', async () => {
     signInAs('ROLE_SYSTEM');
     mockTodos([1234, 1, 5, 0, 2, 3]);

@@ -190,3 +190,29 @@ it('승인하면 다음 심사 대기 신청으로 넘어간다', async () => {
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '가입 승인' }));
   await waitFor(() => expect(opened).toEqual(['uuid-2']));
 });
+
+it('소개팅 심사는 증명사진을 따로 두고 다른 사진과 비교한다', async () => {
+  signInAs('ROLE_MANAGER');
+  mockDetail();
+  server.use(
+    mock.get(`${ADMIN}/members/uuid-1`, () =>
+      HttpResponse.json(
+        ok(
+          memberDetail({
+            images: [
+              { imageId: 1, url: '/a', isMain: 'Y', isIdPhoto: 'N', sortOrder: 1 },
+              { imageId: 2, url: '/b', isMain: 'N', isIdPhoto: 'Y', sortOrder: 2 },
+            ],
+          }),
+        ),
+      ),
+    ),
+    mock.post(`${ADMIN}/members/uuid-1/dating-application/open`, () =>
+      HttpResponse.json(ok({ editable: true, applications: [application()] })),
+    ),
+  );
+  renderAt('/approvals/dating/uuid-1');
+  expect(await screen.findByRole('heading', { name: '다른 사진' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: '증명사진' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '소개팅 반려' })).toBeInTheDocument();
+});
