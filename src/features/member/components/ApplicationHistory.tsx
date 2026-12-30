@@ -1,0 +1,36 @@
+/** 이 회원의 심사 기록 (최근 것이 앞) */
+import { useTranslation } from 'react-i18next';
+import { useFormatter } from '@/shared/hooks/useFormatter';
+import { Card } from '@/shared/ui/Card';
+import { Rows } from '@/shared/ui/Rows';
+import type { Application } from '../model/approval';
+
+export function ApplicationHistory({ applications }: { applications: readonly Application[] }) {
+  const { t } = useTranslation('member');
+  const f = useFormatter();
+
+  return (
+    <Card as="section" title={t('review.history')}>
+      <ul className="flex flex-col gap-4">
+        {applications.map((a) => (
+          <li key={a.attemptNo} className="border-b pb-4 last:border-0 last:pb-0">
+            <Rows
+              items={[
+                [t('review.attempt'), t('review.again', { value: a.attemptNo })],
+                [t('review.statusLabel'), t(`review.status.${a.status}`)],
+                [t('review.appliedAt'), f.dateTime(a.appliedAt)],
+                [t('review.decidedAt'), a.decidedAt && f.dateTime(a.decidedAt)],
+                [t('reject.type'), a.rejectType && t(`reject.types.${a.rejectType}`)],
+                [t('reject.reason'), a.reason],
+                [t('review.managerOpinion'), a.managerOpinion],
+                [t('review.note'), a.decisionNote],
+                [t('review.appealContent'), a.appealContent],
+                [t('review.appeal'), a.appealStatus && t(`review.appealStatus.${a.appealStatus}`)],
+              ]}
+            />
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}

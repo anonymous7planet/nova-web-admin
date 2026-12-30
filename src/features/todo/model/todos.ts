@@ -13,7 +13,7 @@ interface TodoItem {
 const TODOS: readonly TodoItem[] = [
   { key: 'receivedReports', to: '/reports?status=RECEIVED', permission: 'report:review' },
   { key: 'reviewedReports', to: '/reports?status=REVIEWED', permission: 'report:confirm' },
-  { key: 'waitingApprovals', to: '/members?approval=WAITING', permission: 'member:approve' },
+  { key: 'waitingApprovals', to: '/approvals/signup', permission: 'member:approve' },
   {
     key: 'permanentReviews',
     to: '/sanctions?type=PERMANENT_REVIEW',

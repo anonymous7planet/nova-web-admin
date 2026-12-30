@@ -1,0 +1,129 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http as mock, HttpResponse } from 'msw';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { Toaster } from 'sonner';
+import { createQueryClient } from '@/app/queryClient';
+import { DialogHost } from '@/shared/ui/dialog/DialogHost';
+import ApprovalDetailPage from './ApprovalDetailPage';
+import ApprovalListPage from './ApprovalListPage';
+import { tokenStore } from '@/shared/auth/tokenStore';
+import { accessTokenOf, ok, tokenInfo } from '@/test/msw/fixtures';
+import { API } from '@/test/msw/handlers';
+import { memberDetail, memberSummary } from '@/test/msw/members';
+import { server } from '@/test/msw/server';
+
+const ADMIN = API('/api/member/v1/admin');
+const signInAs = (role: string) =>
+  tokenStore.setTokens({ ...tokenInfo(), accessToken: accessTokenOf(role) });
+
+const application = (overrides: Record<string, unknown> = {}) => ({
+  attemptNo: 1,
+  status: 'WAITING',
+  rejectType: null,
+  reason: null,
+  managerOpinion: null,
+  decisionNote: null,
+  appliedAt: '2026-12-24T09:00:00',
+  decidedAt: null,
+  appealContent: null,
+  appealStatus: null,
+  ...overrides,
+});
+
+/** 상세 화면의 API. 결정 요청의 본문을 `sent` 에 쌓는다 */
+function mockDetail(latest = application(), editable = true) {
+  const sent: unknown[] = [];
+  const save = async ({ request }: { request: Request }) => {
+    sent.push(((await request.json()) as { body: unknown }).body);
+    return HttpResponse.json(ok(null));
+  };
+  server.use(
+    mock.get(`${ADMIN}/members/uuid-1`, () =>
+      HttpResponse.json(
+        ok(memberDetail({ summary: memberSummary({ status: 'PENDING', approval: 'WAITING' }) })),
+      ),
+    ),
+    mock.post(`${ADMIN}/members/uuid-1/application/open`, () =>
+      HttpResponse.json(ok({ editable, applications: [latest] })),
+    ),
+    mock.post(`${ADMIN}/members/uuid-1/reject/decision`, save),
+    mock.post(`${ADMIN}/members/uuid-1/appeal`, save),
+  );
+  return sent;
+}
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(
+    [
+      { path: '/approvals/signup', element: <ApprovalListPage kind="signup" /> },
+      { path: '/approvals/signup/:userUuid', element: <ApprovalDetailPage /> },
+    ],
+    { initialEntries: [path] },
+  );
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <RouterProvider router={router} />
+      <DialogHost />
+      <Toaster />
+    </QueryClientProvider>,
+  );
+  return { user: userEvent.setup() };
+}
+
+it('회원가입 승인 목록은 상태별 건수를 보여 주고 상세로 연결한다', async () => {
+  signInAs('ROLE_MANAGER');
+  server.use(
+    mock.get(`${ADMIN}/signup-applications`, () =>
+      HttpResponse.json(
+        ok({
+          counts: { WAITING: 3 },
+          totalElements: 1,
+          content: [{ ...application(), userUuid: 'uuid-1', nickname: '별빛' }],
+        }),
+      ),
+    ),
+  );
+  renderAt('/approvals/signup');
+  expect(await screen.findByRole('tab', { name: '심사 대기 3' })).toBeInTheDocument();
+  expect(await screen.findByRole('link', { name: '별빛' })).toHaveAttribute(
+    'href',
+    '/approvals/signup/uuid-1',
+  );
+});
+
+it('다른 관리자가 심사 중이면 처리 버튼이 없다', async () => {
+  signInAs('ROLE_MANAGER');
+  mockDetail(application(), false);
+  renderAt('/approvals/signup/uuid-1');
+  expect(await screen.findByText(/다른 관리자가 심사 중/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '가입 승인' })).not.toBeInTheDocument();
+});
+
+it('관리자는 올라온 반려를 종류를 바꿔 결정한다', async () => {
+  signInAs('ROLE_ADMIN');
+  const sent = mockDetail(application({ status: 'ESCALATED', rejectType: 'PERMANENT' }));
+  const { user } = renderAt('/approvals/signup/uuid-1');
+  await user.selectOptions(await screen.findByLabelText('결정'), '종류 바꿔 반려');
+  await user.selectOptions(screen.getByLabelText('반려 종류'), '30일 뒤 다시 신청');
+  await user.click(screen.getByRole('button', { name: '결정하기' }));
+  expect(await screen.findByText('필수 입력 항목입니다.')).toBeInTheDocument();
+  await user.type(screen.getByLabelText(/결정 이유/), '근거 부족');
+  await user.click(screen.getByRole('button', { name: '결정하기' }));
+  expect(await screen.findByText('결정했습니다.')).toBeInTheDocument();
+  expect(sent).toEqual([{ decision: 'CHANGE', type: 'DAYS30', note: '근거 부족' }]);
+});
+
+it('관리자는 이의를 확인한 뒤 인정한다', async () => {
+  signInAs('ROLE_ADMIN');
+  const sent = mockDetail(
+    application({ status: 'REJECTED', appealStatus: 'WAITING', appealContent: '본인입니다' }),
+    false,
+  );
+  const { user } = renderAt('/approvals/signup/uuid-1');
+  await user.click(await screen.findByRole('button', { name: '이의 인정' }));
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '이의 인정' }));
+  expect(await screen.findByText('이의를 인정했습니다.')).toBeInTheDocument();
+  expect(sent).toEqual([{ accept: true }]);
+});

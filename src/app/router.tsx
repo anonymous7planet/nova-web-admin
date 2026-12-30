@@ -13,6 +13,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { IdleTimeout, RequireAuth, RequirePermission } from '@/features/auth';
 import type { MemberType } from '@/features/member';
 import ErrorPage from '@/pages/ErrorPage';
+import type { ApprovalListKind } from '@/pages/ApprovalListPage';
 import { PageLoading } from '@/shared/ui/PageLoading';
 import { AdminLayout } from './AdminLayout';
 import { PlainLayout } from './PlainLayout';
@@ -99,6 +100,36 @@ export const routes: RouteObject[] = [
                         path: '/members/:userUuid/matching-candidates',
                         handle: titled('pageTitle.matchingCandidates'),
                         lazy: () => import('@/pages/MatchingCandidatesPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="member:approve" />,
+                    children: [
+                      {
+                        path: '/approvals/signup',
+                        handle: titled('nav.signupApprovals'),
+                        lazy: () => approvalListOf('signup'),
+                      },
+                      {
+                        path: '/approvals/signup/:userUuid',
+                        handle: titled('pageTitle.approval'),
+                        lazy: () => import('@/pages/ApprovalDetailPage').then(toRoute),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="member:rejectFinal" />,
+                    children: [
+                      {
+                        path: '/approvals/escalations',
+                        handle: titled('nav.escalations'),
+                        lazy: () => approvalListOf('escalations'),
+                      },
+                      {
+                        path: '/approvals/appeals',
+                        handle: titled('nav.appeals'),
+                        lazy: () => approvalListOf('appeals'),
                       },
                     ],
                   },
@@ -371,6 +402,12 @@ function titled(title: string): PageHandle {
 /** 페이지 파일의 default export 를 라우트의 Component 로 쓴다 */
 function toRoute(module: { default: React.ComponentType }) {
   return { Component: module.default };
+}
+
+/** 승인 관리 목록. `key` 가 달라 메뉴를 옮기면 화면을 새로 그린다 */
+async function approvalListOf(kind: ApprovalListKind) {
+  const { default: ApprovalListPage } = await import('@/pages/ApprovalListPage');
+  return { element: <ApprovalListPage key={kind} kind={kind} /> };
 }
 
 /** 회원 구분별 목록. `key` 가 달라 메뉴를 옮기면 화면을 새로 그린다 */

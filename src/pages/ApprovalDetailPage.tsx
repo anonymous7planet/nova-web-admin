@@ -1,0 +1,128 @@
+/**
+ * 가입 심사 상세 (`/approvals/signup/:userUuid`, 매니저 이상)
+ *
+ * 열면 30분 동안 담당이 된다. 올라온 반려 결정과 이의 처리는 관리자 이상.
+ */
+import { useTranslation } from 'react-i18next';
+import { Link, useLocation, useParams } from 'react-router';
+import { toast } from 'sonner';
+import {
+  ApplicationHistory,
+  ApprovalActions,
+  DecisionForm,
+  MemberDetailCards,
+  useDecideAppeal,
+  useDecideRejection,
+  useMember,
+  useReview,
+} from '@/features/member';
+import { useNickname } from '@/shared/hooks/useNickname';
+import { usePermission } from '@/shared/auth/usePermission';
+import { Button } from '@/shared/ui/Button';
+import { buttonVariants } from '@/shared/ui/buttonVariants';
+import { Card } from '@/shared/ui/Card';
+import { dialog } from '@/shared/ui/dialog/dialogStore';
+import { ErrorState } from '@/shared/ui/ErrorState';
+import { SkeletonArea, SkeletonText } from '@/shared/ui/Skeleton';
+
+export default function ApprovalDetailPage() {
+  const { t } = useTranslation('member');
+  const nicknameOf = useNickname();
+  const { userUuid = '' } = useParams();
+  const canDecide = usePermission('member:rejectFinal');
+  const member = useMember(userUuid);
+  const review = useReview(userUuid);
+  const decide = useDecideRejection();
+  const appeal = useDecideAppeal();
+  const { listPath = '/approvals/signup', listSearch = '' } = (useLocation().state ?? {}) as {
+    listPath?: string;
+    listSearch?: string;
+  };
+
+  const latest = review.data?.applications[0];
+  const escalated = latest?.status === 'ESCALATED';
+  const appealing = latest?.appealStatus === 'WAITING';
+  const open = latest?.status === 'WAITING' || escalated;
+
+  const handleAppeal = async (accept: boolean) => {
+    const key = accept ? 'accept' : 'decline';
+    const confirmed = await dialog.confirm({
+      title: t(`review.${key}.title`),
+      message: t(`review.${key}.message`),
+      confirmText: t(`review.${key}.action`),
+    });
+    if (!confirmed) return;
+    appeal.mutate(
+      { userUuid, accept },
+      { onSuccess: () => toast.success(t(`review.${key}.done`)) },
+    );
+  };
+
+  const error = member.error ?? review.error;
+
+  return (
+    <div className="flex max-w-6xl flex-col gap-4">
+      <Link
+        to={{ pathname: listPath, search: listSearch }}
+        className={buttonVariants({
+          variant: 'outline',
+          size: 'sm',
+          className: 'self-start max-md:h-10',
+        })}
+      >
+        {t('backToList')}
+      </Link>
+      {member.data && review.data ? (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="min-w-0 text-2xl font-bold break-all">
+              {nicknameOf(member.data.summary.nickname)}
+            </h1>
+            {/* 올라온 신청은 아래 결정 폼으로만 처리한다 */}
+            {review.data.editable && !escalated && <ApprovalActions member={member.data.summary} />}
+          </div>
+          {open && !review.data.editable && (
+            <output className="text-sm text-muted-foreground">{t('review.locked')}</output>
+          )}
+          {escalated && canDecide && review.data.editable && (
+            <Card as="section" title={t('review.decisionTitle')}>
+              <DecisionForm
+                onSubmit={async (request) => {
+                  await decide.mutateAsync({ userUuid, ...request });
+                  toast.success(t('review.decided'));
+                }}
+              />
+            </Card>
+          )}
+          {appealing && canDecide && (
+            <Card as="section" title={t('review.appeal')}>
+              <p className="break-words whitespace-pre-line">{latest.appealContent}</p>
+              <div className="mt-4 flex justify-end gap-2">
+                <Button variant="outline" onClick={() => void handleAppeal(false)}>
+                  {t('review.decline.action')}
+                </Button>
+                <Button onClick={() => void handleAppeal(true)}>{t('review.accept.action')}</Button>
+              </div>
+            </Card>
+          )}
+          <ApplicationHistory applications={review.data.applications} />
+          <MemberDetailCards member={member.data} />
+        </>
+      ) : error ? (
+        <ErrorState
+          message={error.message}
+          onRetry={() => {
+            void member.refetch();
+            void review.refetch();
+          }}
+        />
+      ) : (
+        <Card>
+          <SkeletonArea>
+            <SkeletonText lines={8} />
+          </SkeletonArea>
+        </Card>
+      )}
+    </div>
+  );
+}

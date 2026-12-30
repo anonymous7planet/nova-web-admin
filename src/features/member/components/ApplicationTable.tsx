@@ -1,0 +1,79 @@
+/** 가입 신청 목록 표. 24시간 넘게 기다린 신청은 신청일을 빨갛게 보여 준다 */
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useLocation } from 'react-router';
+import { useFormatter } from '@/shared/hooks/useFormatter';
+import { useNickname } from '@/shared/hooks/useNickname';
+import { DataTable } from '@/shared/ui/DataTable';
+import { cn } from '@/shared/utils/cn';
+import type { ApplicationItem } from '../model/approval';
+
+const LATE_MS = 24 * 60 * 60 * 1000;
+
+export function ApplicationTable({ rows }: { rows: readonly ApplicationItem[] | undefined }) {
+  const { t } = useTranslation('member');
+  const f = useFormatter();
+  const nicknameOf = useNickname();
+  const { pathname, search } = useLocation();
+  const [now] = useState(() => Date.now());
+
+  return (
+    <DataTable
+      caption={t('review.table')}
+      hideCaption
+      rows={rows}
+      isLoading={rows === undefined}
+      rowKey={(row) => row.userUuid}
+      columns={[
+        {
+          key: 'nickname',
+          header: t('review.nickname'),
+          cell: (row) => (
+            <Link
+              to={`/approvals/signup/${row.userUuid}`}
+              state={{ listPath: pathname, listSearch: search }}
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {nicknameOf(row.nickname)}
+            </Link>
+          ),
+        },
+        {
+          key: 'attempt',
+          header: t('review.attempt'),
+          cell: (row) =>
+            row.attemptNo > 1 ? t('review.again', { value: row.attemptNo }) : t('review.first'),
+        },
+        {
+          key: 'status',
+          header: t('review.statusLabel'),
+          cell: (row) =>
+            row.appealStatus
+              ? t(`review.appealStatus.${row.appealStatus}`)
+              : t(`review.status.${row.status}`),
+        },
+        {
+          key: 'rejectType',
+          header: t('reject.type'),
+          cell: (row) => (row.rejectType ? t(`reject.types.${row.rejectType}`) : t('none')),
+        },
+        {
+          key: 'appliedAt',
+          header: t('review.appliedAt'),
+          cell: (row) => (
+            <span
+              className={cn(
+                'whitespace-nowrap',
+                row.status === 'WAITING' &&
+                  now - new Date(row.appliedAt).getTime() > LATE_MS &&
+                  'text-destructive font-semibold',
+              )}
+            >
+              {f.dateTime(row.appliedAt)}
+            </span>
+          ),
+        },
+      ]}
+    />
+  );
+}
