@@ -9,7 +9,7 @@ export type Row = readonly [label: string, value: ReactNode];
 
 export function Rows({ items }: { items: readonly Row[] }) {
   return (
-    <dl className="grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
+    <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
       {items
         .filter(([, value]) => value !== null)
         .map(([label, value]) => (
