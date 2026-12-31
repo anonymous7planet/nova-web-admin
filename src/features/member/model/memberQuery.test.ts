@@ -15,7 +15,7 @@ describe('회원 목록 조건', () => {
       joinedTo: '2026-12-31',
       minAge: '0',
       maxAge: '120',
-      city: '서울특별시',
+      city: '서울',
       reported: 'false',
       lastLoginFrom: '2026-12-01',
       lastLoginTo: '2026-12-31',
@@ -38,7 +38,8 @@ describe('회원 목록 조건', () => {
           joinedTo: 'abc',
           minAge: '-1',
           maxAge: '121',
-          city: '서울',
+          // 예전의 긴 이름은 서버에 없는 값이다
+          city: '서울특별시',
           reported: 'yes',
           lastLoginFrom: 'abc',
           lastLoginTo: '2026-13-01',
