@@ -171,7 +171,7 @@ describe('회원 목록', () => {
     await screen.findByText('전체 1명');
     await user.type(screen.getByLabelText('나이 시작'), '9');
     await user.type(screen.getByLabelText('나이 끝'), '30');
-    await user.selectOptions(screen.getByLabelText('사는 시/도'), '서울특별시');
+    await user.selectOptions(screen.getByLabelText('사는 시/도'), '서울');
     await user.selectOptions(screen.getByLabelText('신고받은 적'), '없음');
     await user.type(screen.getByLabelText('마지막 로그인 시작'), '2026-12-01');
     await user.type(screen.getByLabelText('마지막 로그인 끝'), '2026-12-31');
@@ -181,7 +181,7 @@ describe('회원 목록', () => {
       expect(requests.at(-1)).toEqual({
         minAge: '9',
         maxAge: '30',
-        city: '서울특별시',
+        city: '서울',
         reported: 'false',
         lastLoginFrom: '2026-12-01',
         lastLoginTo: '2026-12-31',
