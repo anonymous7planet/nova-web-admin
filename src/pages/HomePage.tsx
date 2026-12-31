@@ -27,12 +27,17 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="rounded-2xl bg-linear-to-br from-primary to-primary/70 px-5 py-6 text-primary-foreground shadow-sm md:px-8">
-        <p className="text-sm opacity-80">{f.date(today, 'YYYY.MM.DD')}</p>
-        <h1 className="mt-1 text-2xl font-bold">{t('home.welcome', { name: user?.name ?? '' })}</h1>
-      </header>
-      <MemberStatistics>
-        {/* 할 일은 숫자 카드 바로 아래에 전체 폭으로 둔다. 분석가는 할 일이 없어 그래프가 바로 온다 */}
+      <MemberStatistics
+        header={
+          <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h1 className="text-xl font-bold md:text-2xl">
+              {t('home.welcome', { name: user?.name ?? '' })}
+            </h1>
+            <p className="text-sm text-white/60 tabular-nums">{f.date(today, 'YYYY.MM.DD')}</p>
+          </header>
+        }
+      >
+        {/* 할 일은 숫자 띠 바로 아래에 전체 폭으로 둔다. 분석가는 할 일이 없어 그래프가 바로 온다 */}
         <div className="flex flex-col gap-5">
           <TodoCard />
           <SignupTrend

@@ -1,28 +1,25 @@
 /**
- * 회원 현황: 숫자 네 개와 성별·연령대·이용 서비스별 회원 수
+ * 회원 현황: 띠 안의 숫자 네 개와 성별·연령대·이용 서비스별 회원 수
  *
  * @example <MemberStatistics />
  */
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormatter } from '@/shared/hooks/useFormatter';
-import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Skeleton, SkeletonArea } from '@/shared/ui/Skeleton';
+import { cn } from '@/shared/utils/cn';
 import { useMemberStatistics } from '../hooks/useStatistics';
 import { CountBars } from './CountBars';
 
-/** 숫자 카드 아이콘의 선 모양 (24x24) */
-const TILE_ICONS = {
-  todaySignups: 'M15 19a6 6 0 0 0-12 0M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M16 11h6',
-  totalMembers:
-    'M15 19a6 6 0 0 0-12 0M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 19a5 5 0 0 0-4-4.9M16 3.3a4 4 0 0 1 0 7.4',
-  recentLoginMembers: 'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',
-  suspendedMembers: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M5.6 5.6l12.8 12.8',
-} as const;
+export interface MemberStatisticsProps {
+  /** 숫자 네 개 위, 같은 띠 안에 넣을 내용 (날짜·인사말) */
+  header?: ReactNode;
+  /** 띠와 분포 카드 사이에 넣을 내용. 불러오는 중이나 실패해도 보인다 */
+  children?: ReactNode;
+}
 
-/** @param children 숫자 카드와 분포 카드 사이에 넣을 내용. 불러오는 중이나 실패해도 보인다 */
-export function MemberStatistics({ children }: { children?: ReactNode }) {
+export function MemberStatistics({ header, children }: MemberStatisticsProps) {
   const { t } = useTranslation('statistics');
   const { t: tc } = useTranslation();
   const { t: tMember } = useTranslation('member');
@@ -34,9 +31,18 @@ export function MemberStatistics({ children }: { children?: ReactNode }) {
   const serviceModeLabelOf = (code: string) =>
     tMember(`serviceMode.${code}`, { defaultValue: code });
 
+  /** 인사말과 숫자를 담는 밤하늘 띠 */
+  const band = (content?: ReactNode) => (
+    <div className="rounded-2xl bg-ink px-5 py-6 text-white md:px-8 md:py-7">
+      {header}
+      {content}
+    </div>
+  );
+
   if (error && !data) {
     return (
       <>
+        {band()}
         <ErrorState message={error.message} onRetry={() => void refetch()} />
         {children}
       </>
@@ -45,9 +51,11 @@ export function MemberStatistics({ children }: { children?: ReactNode }) {
   if (!data) {
     return (
       <>
-        <SkeletonArea>
-          <Skeleton className="h-72" />
-        </SkeletonArea>
+        {band(
+          <SkeletonArea>
+            <Skeleton className="mt-6 h-24 bg-white/10" />
+          </SkeletonArea>,
+        )}
         {children}
       </>
     );
@@ -67,33 +75,28 @@ export function MemberStatistics({ children }: { children?: ReactNode }) {
 
   return (
     <>
-      <dl aria-label={t('tiles.label')} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {tiles.map(({ key, value, hint }) => (
-          <Card key={key} className="rounded-2xl max-md:p-4">
-            <dt className="flex flex-col-reverse items-start gap-3 text-sm text-muted-foreground">
-              {t(`tiles.${key}`)}
-              <span
-                aria-hidden
-                className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"
+      {band(
+        <dl
+          aria-label={t('tiles.label')}
+          className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 border-t border-white/15 pt-6 lg:grid-cols-4"
+        >
+          {tiles.map(({ key, value, hint }) => (
+            <div key={key} className="min-w-0">
+              <dt className="text-sm text-white/70">{t(`tiles.${key}`)}</dt>
+              <dd
+                className={cn(
+                  'mt-1 text-3xl font-bold tracking-tight tabular-nums md:text-4xl',
+                  // 오늘 늘어난 수만 별색으로 눈에 띄게 한다
+                  key === 'todaySignups' && 'text-star',
+                )}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="size-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d={TILE_ICONS[key]} />
-                </svg>
-              </span>
-            </dt>
-            <dd className="mt-1 text-2xl font-bold tabular-nums md:text-3xl">{people(value)}</dd>
-            <dd className="mt-1 text-xs text-muted-foreground">{hint}</dd>
-          </Card>
-        ))}
-      </dl>
+                {people(value)}
+              </dd>
+              <dd className="mt-1 text-xs text-white/60">{hint}</dd>
+            </div>
+          ))}
+        </dl>,
+      )}
       {children}
       <div className="grid gap-4 lg:grid-cols-3">
         <CountBars title={t('group.genders')} counts={data.genders} labelOf={genderLabelOf} />
