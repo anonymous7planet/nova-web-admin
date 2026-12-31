@@ -53,6 +53,10 @@
   --color-warning: var(--color-amber-700);
   --color-info: var(--color-blue-700);
 
+  /* 홈의 밤하늘 띠와 별색. 밝은·어두운 테마에서 같다 */
+  --color-ink: #1f1a3d;
+  --color-star: #f5c563;
+
   --font-sans:
     'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Noto Sans KR', 'Noto Sans JP',
     'Noto Sans SC', sans-serif;

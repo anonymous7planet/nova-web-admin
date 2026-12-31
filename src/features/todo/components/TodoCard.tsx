@@ -44,19 +44,26 @@ function TodoCounts() {
       {todos.every(({ count }) => count === 0) ? (
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
       ) : (
-        <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-x-8 md:grid-cols-2 xl:grid-cols-3">
           {todos.map(({ key, to, count }) => (
-            <li key={key}>
+            <li key={key} className="border-t border-border">
               <Link
                 to={to}
-                className="grid h-full grid-cols-[1fr_auto] content-center items-center gap-x-3 rounded-xl bg-muted/60 px-4 py-3 transition-colors hover:bg-primary/10"
+                className="group grid h-full grid-cols-[1fr_auto] content-center items-center gap-x-3 py-3 focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <span className="text-sm font-medium">{t(`${key}.label`)}</span>
                 <span
                   className={cn(
-                    'row-span-2 min-w-14 rounded-full px-3 py-1 text-center text-sm font-bold tabular-nums',
-                    // 처리할 일이 있는 줄만 색을 채워 먼저 눈에 띄게 한다
-                    count > 0 ? 'bg-primary text-primary-foreground' : 'text-muted-foreground',
+                    'text-sm group-hover:text-primary group-hover:underline',
+                    count > 0 ? 'font-semibold' : 'text-muted-foreground',
+                  )}
+                >
+                  {t(`${key}.label`)}
+                </span>
+                <span
+                  className={cn(
+                    'row-span-2 text-right tabular-nums',
+                    // 처리할 일이 있는 줄만 크게 보여 먼저 눈에 띄게 한다
+                    count > 0 ? 'text-2xl font-bold text-primary' : 'text-sm text-muted-foreground',
                   )}
                 >
                   {t('count', { value: f.number(count) })}
