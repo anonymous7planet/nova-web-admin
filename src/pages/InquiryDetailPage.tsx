@@ -40,7 +40,7 @@ export default function InquiryDetailPage() {
       </Link>
       {data && summary ? (
         <>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="page-header flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold">{t('detailTitle', { id: summary.inquiryId })}</h1>
             <InquiryStatusBadges status={summary.status} overdue={data.overdue} />
           </div>

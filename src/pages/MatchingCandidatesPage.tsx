@@ -57,7 +57,7 @@ export default function MatchingCandidatesPage() {
       >
         {t('candidates.back')}
       </Link>
-      <div>
+      <div className="page-header">
         <h1 className="text-2xl font-bold break-all">
           {nickname ? t('candidates.title', { name: nickname }) : t('candidates.titleLoading')}
         </h1>

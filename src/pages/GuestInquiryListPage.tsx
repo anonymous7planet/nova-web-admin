@@ -36,7 +36,7 @@ export default function GuestInquiryListPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
+      <div className="page-header">
         <h1 className="text-2xl font-bold">{t('guest.title')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t('guest.description')}</p>
       </div>

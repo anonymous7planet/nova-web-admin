@@ -37,7 +37,7 @@ export default function DisplayDetailPage() {
       </Link>
       {data ? (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="page-header flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold break-all">{data.title}</h1>
               <DisplayStatusBadge status={data.status} />

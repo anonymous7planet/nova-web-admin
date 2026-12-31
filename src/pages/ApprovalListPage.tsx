@@ -63,7 +63,7 @@ export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
+      <div className="page-header">
         <h1 className="text-2xl font-bold">{t(`review.title.${kind}`)}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t(`review.guide.${kind}`)}</p>
       </div>
