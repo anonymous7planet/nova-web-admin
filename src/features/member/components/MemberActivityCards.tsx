@@ -1,4 +1,4 @@
-/** 회원 상세의 활동 정보: 이상형, 승인 기록, 소개·친구, 신고·제재, 문의, 설문 답 */
+/** 회원 상세의 활동 정보: 이상형, 승인 기록, 설문 답, 소개·친구, 신고·제재, 문의. `sections` 로 고른 구역만 그린다 */
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -19,7 +19,16 @@ import { InfoItem, InfoList } from './InfoList';
 
 const WIDE = 'lg:col-span-full';
 
-export function MemberActivityCards({ userUuid }: { userUuid: string }) {
+export type ActivitySection =
+  'preference' | 'approvals' | 'survey' | 'counts' | 'reports' | 'inquiries';
+
+export function MemberActivityCards({
+  userUuid,
+  sections,
+}: {
+  userUuid: string;
+  sections: readonly ActivitySection[];
+}) {
   const { data, error, refetch } = useMemberActivities(userUuid);
   if (error) return <ErrorState message={error.message} onRetry={() => void refetch()} />;
   if (!data) {
@@ -31,10 +40,16 @@ export function MemberActivityCards({ userUuid }: { userUuid: string }) {
       </Card>
     );
   }
-  return <Cards data={data} />;
+  return <Cards data={data} sections={sections} />;
 }
 
-function Cards({ data }: { data: MemberActivities }) {
+function Cards({
+  data,
+  sections,
+}: {
+  data: MemberActivities;
+  sections: readonly ActivitySection[];
+}) {
   const { t } = useTranslation('member');
   const { t: tr } = useTranslation('report');
   const { t: ts } = useTranslation('sanction');
@@ -65,90 +80,108 @@ function Cards({ data }: { data: MemberActivities }) {
 
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-      <PreferenceCard preference={data.preference} required={data.preferenceRequired} />
-      <Card as="section" title={t('activity.counts')}>
-        <InfoList>
-          {(
-            [
-              'recommendations',
-              'friends',
-              'friendRequestsSent',
-              'friendRequestsReceived',
-              'blocks',
-            ] as const
-          ).map((key) => (
-            <InfoItem key={key} label={t(`activity.${key}`)}>
-              {f.number(counts[key])}
-            </InfoItem>
-          ))}
-        </InfoList>
-      </Card>
-      {data.signupApplications.length > 0 && (
-        <ApplicationHistory
-          title={t('activity.signupHistory')}
-          applications={data.signupApplications}
-        />
+      {sections.includes('preference') && (
+        <PreferenceCard preference={data.preference} required={data.preferenceRequired} />
       )}
-      {data.datingApplications.length > 0 && (
-        <ApplicationHistory
-          title={t('activity.datingHistory')}
-          applications={data.datingApplications}
-        />
+      {sections.includes('approvals') && (
+        <>
+          {data.signupApplications.length > 0 && (
+            <ApplicationHistory
+              title={t('activity.signupHistory')}
+              applications={data.signupApplications}
+            />
+          )}
+          {data.datingApplications.length > 0 && (
+            <ApplicationHistory
+              title={t('activity.datingHistory')}
+              applications={data.datingApplications}
+            />
+          )}
+        </>
       )}
-      <Card as="section" title={t('activity.reportsReceived')}>
-        {reports(data.reportsReceived)}
-      </Card>
-      <Card as="section" title={t('activity.reportsMade')}>
-        {reports(data.reportsMade)}
-      </Card>
-      <Card as="section" title={t('activity.sanctions')}>
-        <Items
-          list={data.sanctions}
-          keyOf={(s) => s.sanctionId}
-          render={(s) => (
-            <>
-              <p className="font-medium">
-                {ts(`type.${s.type}`)} · {tr(`reason.${s.violation}`)}
-              </p>
-              <Meta>
-                {f.dateTime(s.startedAt)}
-                {s.endsAt && ` ~ ${f.dateTime(s.endsAt)}`}
-                {s.cancelledAt && ` · ${t('activity.cancelled')}`}
-              </Meta>
-            </>
+      {sections.includes('survey') && (
+        <>
+          {data.surveyAnswers && (
+            <Card as="section" title={t('activity.survey')} className={WIDE}>
+              <Items
+                list={data.surveyAnswers}
+                keyOf={(a) => `${a.answeredOn} ${a.question}`}
+                render={(a) => (
+                  <>
+                    <p className="font-medium">{a.question}</p>
+                    <Meta>
+                      {t('activity.choice', { value: a.choiceNo })} · {f.date(a.answeredOn)}
+                    </Meta>
+                  </>
+                )}
+              />
+            </Card>
           )}
-        />
-      </Card>
-      <Card as="section" title={t('activity.inquiries')}>
-        <Items
-          list={data.inquiries}
-          keyOf={(q) => q.inquiryId}
-          render={(q) => (
-            <>
-              <Link
-                to={`/inquiries/${q.inquiryId}`}
-                className="font-medium text-primary underline-offset-2 hover:underline"
-              >
-                {q.title}
-              </Link>
-              <Meta>
-                {ti(`category.${q.category}`)} · {f.dateTime(q.inquiredAt)} ·{' '}
-                {ti(`status.${q.answeredAt ? 'ANSWERED' : 'RECEIVED'}`)}
-              </Meta>
-            </>
-          )}
-        />
-      </Card>
-      {data.surveyAnswers && (
-        <Card as="section" title={t('activity.survey')} className={WIDE}>
+        </>
+      )}
+      {sections.includes('counts') && (
+        <Card as="section" title={t('activity.counts')}>
+          <InfoList>
+            {(
+              [
+                'recommendations',
+                'friends',
+                'friendRequestsSent',
+                'friendRequestsReceived',
+                'blocks',
+              ] as const
+            ).map((key) => (
+              <InfoItem key={key} label={t(`activity.${key}`)}>
+                {f.number(counts[key])}
+              </InfoItem>
+            ))}
+          </InfoList>
+        </Card>
+      )}
+      {sections.includes('reports') && (
+        <>
+          <Card as="section" title={t('activity.reportsReceived')}>
+            {reports(data.reportsReceived)}
+          </Card>
+          <Card as="section" title={t('activity.reportsMade')}>
+            {reports(data.reportsMade)}
+          </Card>
+          <Card as="section" title={t('activity.sanctions')}>
+            <Items
+              list={data.sanctions}
+              keyOf={(s) => s.sanctionId}
+              render={(s) => (
+                <>
+                  <p className="font-medium">
+                    {ts(`type.${s.type}`)} · {tr(`reason.${s.violation}`)}
+                  </p>
+                  <Meta>
+                    {f.dateTime(s.startedAt)}
+                    {s.endsAt && ` ~ ${f.dateTime(s.endsAt)}`}
+                    {s.cancelledAt && ` · ${t('activity.cancelled')}`}
+                  </Meta>
+                </>
+              )}
+            />
+          </Card>
+        </>
+      )}
+      {sections.includes('inquiries') && (
+        <Card as="section" title={t('activity.inquiries')}>
           <Items
-            list={data.surveyAnswers}
-            keyOf={(a) => `${a.answeredOn} ${a.question}`}
-            render={(a) => (
+            list={data.inquiries}
+            keyOf={(q) => q.inquiryId}
+            render={(q) => (
               <>
-                <p className="font-medium">{a.question}</p>
+                <Link
+                  to={`/inquiries/${q.inquiryId}`}
+                  className="font-medium text-primary underline-offset-2 hover:underline"
+                >
+                  {q.title}
+                </Link>
                 <Meta>
-                  {t('activity.choice', { value: a.choiceNo })} · {f.date(a.answeredOn)}
+                  {ti(`category.${q.category}`)} · {f.dateTime(q.inquiredAt)} ·{' '}
+                  {ti(`status.${q.answeredAt ? 'ANSWERED' : 'RECEIVED'}`)}
                 </Meta>
               </>
             )}

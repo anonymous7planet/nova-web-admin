@@ -337,7 +337,7 @@
     "sanctions": "제재",
     "cancelled": "취소됨",
     "inquiries": "문의",
-    "survey": "설문 답",
+    "survey": "설문",
     "choice": "{{value}}번 선택"
   },
   "password": {
@@ -348,5 +348,27 @@
     "confirmTitle": "비밀번호를 초기화할까요?",
     "confirm": "{{nickname}}님은 '비밀번호 찾기'로 새 비밀번호를 정해야 로그인할 수 있습니다.",
     "done": "비밀번호를 초기화했습니다."
+  },
+  "tabs": {
+    "label": "회원 정보 분류",
+    "all": "전체",
+    "basic": "기본",
+    "preference": "이상형",
+    "approvals": "승인 기록",
+    "history": "상태 이력",
+    "survey": "설문",
+    "counts": "소개·친구",
+    "reports": "신고·제재",
+    "access": "접속 기록",
+    "inquiries": "문의",
+    "memo": "메모"
+  },
+  "history": {
+    "auto": "본인·자동"
+  },
+  "access": {
+    "empty": "접속 기록이 없습니다.",
+    "summary": "{{count}}회 · 마지막 {{last}}",
+    "detail": "{{date}} 접속 기록"
   }
 }

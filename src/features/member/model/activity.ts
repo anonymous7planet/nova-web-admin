@@ -72,3 +72,30 @@ export interface MemberActivities {
   /** 매니저에게는 null */
   surveyAnswers: { question: string; choiceNo: number; answeredOn: string }[] | null;
 }
+
+/** 회원 상태가 바뀐 기록 (nova-api `StatusChangeResponse`) */
+export interface StatusChange {
+  changedAt: string;
+  /** 가입이면 null */
+  from: string | null;
+  to: string;
+  reason: string | null;
+  /** 본인·자동이면 null */
+  actorLoginId: string | null;
+}
+
+export interface AccessDay {
+  /** YYYY-MM-DD */
+  date: string;
+  count: number;
+  lastAt: string;
+}
+
+export interface AccessLog {
+  loggedAt: string;
+  deviceId: string | null;
+  deviceType: string | null;
+  appVersion: string | null;
+  /** 매니저에게는 null */
+  ipAddress: string | null;
+}

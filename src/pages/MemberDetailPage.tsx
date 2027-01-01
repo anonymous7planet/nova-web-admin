@@ -6,14 +6,11 @@ import { Link, useLocation, useParams } from 'react-router';
 import { ManualMatchingButton } from '@/features/manual-matching';
 import {
   ApprovalActions,
-  MemberActivityCards,
-  MemberDetailCards,
   MemberLinks,
   MemberStatusBadge,
-  MemoCard,
+  MemberTabs,
   PasswordResetAction,
   ServiceModeText,
-  SessionCard,
   SuspensionActions,
   useMember,
 } from '@/features/member';
@@ -67,14 +64,7 @@ export default function MemberDetailPage() {
             </div>
           </div>
           <MemberLinks userUuid={data.summary.userUuid} />
-          <MemberDetailCards member={data} />
-          <MemberActivityCards userUuid={data.summary.userUuid} />
-          <MemoCard
-            key={data.summary.userUuid}
-            userUuid={data.summary.userUuid}
-            writable={data.purgedAt === null}
-          />
-          <SessionCard member={data.summary} />
+          <MemberTabs member={data} />
           <div className="flex flex-wrap justify-end gap-2">
             <ManualMatchingButton userUuid={data.summary.userUuid} status={data.summary.status} />
             <ApprovalActions member={data.summary} />
