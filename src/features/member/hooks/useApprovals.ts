@@ -38,6 +38,23 @@ function useDecisionMutation<T>(mutationFn: (request: T) => Promise<void>) {
   });
 }
 
+export function useAssignees(stage: ReviewStage) {
+  return useQuery({
+    queryKey: ['members', 'assignees', stage],
+    queryFn: () => approvalApi.assignees(stage),
+  });
+}
+
+/** 담당자 변경. 오류는 공통 알림으로 보여 준다 */
+export function useChangeAssignee(stage: ReviewStage) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ userUuid, loginId }: { userUuid: string; loginId: string }) =>
+      approvalApi.changeAssignee(stage, userUuid, loginId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['members'] }),
+  });
+}
+
 export const useApproveApplication = (stage: ReviewStage) =>
   useDecisionMutation((userUuid: string) => approvalApi.approve(stage, userUuid));
 export const useRejectApplication = (stage: ReviewStage) =>

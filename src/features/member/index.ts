@@ -26,3 +26,4 @@ export {
 } from './hooks/useApprovals';
 export type { ApplicationStatus, ReviewStage } from './model/approval';
 export { APPLICATION_STATUSES, REVIEW_STAGES } from './model/approval';
+export { AssigneeSelect } from './components/AssigneeSelect';

@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import {
   ApplicationHistory,
   ApprovalActions,
+  AssigneeSelect,
   DecisionForm,
   findNextApplication,
   MemberDetailCards,
@@ -19,6 +20,7 @@ import {
   useReview,
   type ReviewStage,
 } from '@/features/member';
+import { useAuthStore } from '@/features/auth';
 import { useNickname } from '@/shared/hooks/useNickname';
 import { usePermission } from '@/shared/auth/usePermission';
 import { Button } from '@/shared/ui/Button';
@@ -35,6 +37,8 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
   const nicknameOf = useNickname();
   const { userUuid = '' } = useParams();
   const canDecide = usePermission('member:rejectFinal');
+  const canAssign = usePermission('member:assign');
+  const myLoginId = useAuthStore((s) => s.user?.loginId);
   const member = useMember(userUuid);
   const review = useReview(stage, userUuid);
   const decide = useDecideRejection(stage);
@@ -80,6 +84,11 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
     );
   };
 
+  const assignee = review.data?.assignee ?? null;
+  // 올라온 신청은 담당자와 상관없이 관리자 이상이 결정한다
+  const othersApplication =
+    !escalated && !canAssign && assignee !== null && !assignee.endsWith(`(${myLoginId})`);
+
   const error = member.error ?? review.error;
 
   return (
@@ -112,7 +121,19 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
             </h1>
           </div>
           {open && !review.data.editable && (
-            <output className="text-sm text-muted-foreground">{t('review.locked')}</output>
+            <output className="text-sm text-muted-foreground">
+              {othersApplication ? t('review.assignedTo', { value: assignee }) : t('review.locked')}
+            </output>
+          )}
+          {latest && (
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-muted-foreground">{t('review.assignee')}</span>
+              {open && canAssign ? (
+                <AssigneeSelect stage={stage} userUuid={userUuid} assignee={assignee} />
+              ) : (
+                <span className="font-medium">{assignee ?? t('none')}</span>
+              )}
+            </div>
           )}
           {escalated && canDecide && review.data.editable && (
             <Card as="section" title={t('review.decisionTitle')}>

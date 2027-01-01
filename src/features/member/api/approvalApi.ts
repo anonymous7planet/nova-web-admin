@@ -9,12 +9,14 @@
  * | open | POST .../members/{userUuid}/application/open, /dating-application/open (처음 연 관리자만 30분 동안 처리) |
  * | approve·reject | POST .../members/{userUuid}/{단계}approve, {단계}reject (매니저 이상) |
  * | decide | POST .../members/{userUuid}/{단계}reject/decision (관리자 이상) |
+ * | assignees·changeAssignee | 담당자 후보·변경 (최고관리자) |
  * | decideAppeal | POST .../members/{userUuid}/{단계}appeal (관리자 이상) |
  */
 import { http } from '@/shared/api/http';
 import type {
   ApplicationList,
   ApplicationQuery,
+  Assignee,
   DecisionRequest,
   Review,
   ReviewStage,
@@ -41,6 +43,16 @@ export const approvalApi = {
     http.post<void>(`${ofStage(stage, userUuid)}/reject`, body),
   decide: (stage: ReviewStage, { userUuid, ...body }: DecisionRequest) =>
     http.post<void>(`${ofStage(stage, userUuid)}/reject/decision`, body),
+  /** 최고관리자만 */
+  assignees: (stage: ReviewStage) =>
+    http.get<Assignee[]>(`${ADMIN}/${stage}-applications/assignees`),
+  changeAssignee: (stage: ReviewStage, userUuid: string, loginId: string) =>
+    http.put<void>(
+      stage === 'dating'
+        ? `${ofStage(stage, userUuid)}/assignee`
+        : `${ofMember(userUuid)}/application/assignee`,
+      { loginId },
+    ),
   decideAppeal: (stage: ReviewStage, { userUuid, accept }: { userUuid: string; accept: boolean }) =>
     http.post<void>(`${ofStage(stage, userUuid)}/appeal`, { accept }),
 };

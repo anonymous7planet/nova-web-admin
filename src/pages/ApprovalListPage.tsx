@@ -11,6 +11,7 @@ import {
   type ApplicationStatus,
 } from '@/features/member';
 import { useFormatter } from '@/shared/hooks/useFormatter';
+import { usePermission } from '@/shared/auth/usePermission';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
@@ -31,6 +32,7 @@ export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
   const { t } = useTranslation('member');
   const { t: tc } = useTranslation();
   const f = useFormatter();
+  const canAssign = usePermission('member:assign');
   const { params, set, setPage } = useListParams(DEFAULTS);
   const status = APPLICATION_STATUSES.find((s) => s === params.status) ?? 'WAITING';
   // 반려 승인 요청·이의 신청은 한 화면에서 단계를 고른다
@@ -57,7 +59,12 @@ export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
             <p className="text-xs text-muted-foreground">{tc('sortNote.joined')}</p>
           </div>
         )}
-        <ApplicationTable stage={stage} rows={data?.content} />
+        <ApplicationTable
+          stage={stage}
+          rows={data?.content}
+          // 이의 신청은 끝난 신청이라 담당자를 바꿀 수 없다
+          assignee={kind === 'appeals' ? 'none' : canAssign ? 'edit' : 'view'}
+        />
         {data && (
           <Pagination
             page={params.page}

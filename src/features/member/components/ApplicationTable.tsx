@@ -7,15 +7,19 @@ import { useNickname } from '@/shared/hooks/useNickname';
 import { DataTable } from '@/shared/ui/DataTable';
 import { cn } from '@/shared/utils/cn';
 import type { ApplicationItem, ReviewStage } from '../model/approval';
+import { AssigneeSelect } from './AssigneeSelect';
 
 const LATE_MS = 24 * 60 * 60 * 1000;
 
 export function ApplicationTable({
   stage,
   rows,
+  assignee,
 }: {
   stage: ReviewStage;
   rows: readonly ApplicationItem[] | undefined;
+  /** 담당자 칸: `edit` 은 최고관리자의 변경 칸, `view` 는 글자만, `none` 은 칸이 없다 */
+  assignee: 'edit' | 'view' | 'none';
 }) {
   const { t } = useTranslation('member');
   const f = useFormatter();
@@ -64,6 +68,21 @@ export function ApplicationTable({
           header: t('reject.type'),
           cell: (row) => (row.rejectType ? t(`reject.types.${row.rejectType}`) : t('none')),
         },
+        ...(assignee === 'none'
+          ? []
+          : [
+              {
+                key: 'assignee',
+                header: t('review.assignee'),
+                cell: (row: ApplicationItem) =>
+                  assignee === 'edit' &&
+                  (row.status === 'WAITING' || row.status === 'ESCALATED') ? (
+                    <AssigneeSelect stage={stage} userUuid={row.userUuid} assignee={row.assignee} />
+                  ) : (
+                    <span className="whitespace-nowrap">{row.assignee ?? t('none')}</span>
+                  ),
+              },
+            ]),
         {
           key: 'appliedAt',
           header: t('review.appliedAt'),
