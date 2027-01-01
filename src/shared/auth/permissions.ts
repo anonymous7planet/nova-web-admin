@@ -33,6 +33,7 @@ const PERMISSIONS = {
   'member:assign': SYSTEM_ONLY,
   'member:logout': MANAGER_UP,
   'member:suspend': ADMIN_UP,
+  'member:resetPassword': ADMIN_UP,
   'manualMatching:use': ADMIN_UP,
   'report:view': MANAGER_UP,
   'report:review': MANAGER_UP,

@@ -7,6 +7,8 @@
  * | search | POST /api/member/v1/admin/members/search |
  * | get | GET /api/member/v1/admin/members/{userUuid} |
  * | suspend | POST /api/member/v1/admin/members/{userUuid}/suspend |
+ * | activities | GET /api/member/v1/admin/members/{userUuid}/activities |
+ * | resetPassword | POST /api/auth/v1/admin/users/{userUuid}/password/reset |
  * | resume | POST /api/member/v1/admin/members/{userUuid}/resume |
  * | approve | POST /api/member/v1/admin/members/{userUuid}/approve |
  * | reject | POST /api/member/v1/admin/members/{userUuid}/reject |
@@ -19,6 +21,7 @@
  */
 import { http } from '@/shared/api/http';
 import type { NovaPagingResponse } from '@/shared/api/types';
+import type { MemberActivities } from '../model/activity';
 import { toRequestParams, type MemberQuery } from '../model/memberQuery';
 import type {
   MemberDetail,
@@ -51,6 +54,13 @@ export const memberApi = {
   get: (userUuid: string) => http.get<MemberDetail>(ofMember(userUuid)),
   suspend: ({ userUuid, reason }: { userUuid: string; reason: string }) =>
     http.post<void>(`${ofMember(userUuid)}/suspend`, { reason }),
+  /** 활동 정보. 볼 때마다 활동 기록이 남는다 */
+  activities: (userUuid: string) => http.get<MemberActivities>(`${ofMember(userUuid)}/activities`),
+  resetPassword: ({ userUuid, reason }: { userUuid: string; reason: string }) =>
+    http.post<void, { reason: string }>(
+      `/api/auth/v1/admin/users/${encodeURIComponent(userUuid)}/password/reset`,
+      { reason },
+    ),
   resume: (userUuid: string) => http.post<void>(`${ofMember(userUuid)}/resume`),
   /** 가입 승인. 반려한 회원도 승인할 수 있고, 승인하면 모든 기기에서 로그아웃된다 */
   approve: (userUuid: string) => http.post<void>(`${ofMember(userUuid)}/approve`),
