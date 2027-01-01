@@ -105,7 +105,7 @@ describe('수동 매칭 버튼', () => {
     signInAs(role);
     mockDetail(status);
     renderPage('/members/uuid-1');
-    await screen.findByRole('heading', { name: '별빛여행자' });
+    await screen.findByRole('heading', { name: '별빛여행자 (홍*동)' });
     expect(screen.queryAllByRole('link', { name: '수동 매칭' })).toHaveLength(count);
   });
 });

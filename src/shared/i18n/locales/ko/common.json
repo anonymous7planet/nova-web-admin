@@ -108,6 +108,7 @@
   },
   "settings": {
     "title": "설정",
+    "description": "화면 테마와 내 비밀번호를 바꿉니다.",
     "theme": {
       "title": "화면 테마",
       "light": "밝게",

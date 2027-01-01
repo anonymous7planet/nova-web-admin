@@ -48,7 +48,10 @@ export default function MemberDetailPage() {
         <>
           <div className="page-header flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold break-all">{nicknameOf(data.summary.nickname)}</h1>
+              <h1 className="text-2xl font-bold break-all">
+                {nicknameOf(data.summary.nickname)}
+                {data.summary.name && ` (${data.summary.name})`}
+              </h1>
               <MemberStatusBadge status={data.summary.status} approval={data.summary.approval} />
               {data.purgedAt === null && (
                 <span className="text-sm text-muted-foreground">

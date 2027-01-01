@@ -63,6 +63,7 @@ export default function MemberListPage({ type }: MemberListPageProps) {
     <div className="flex flex-col gap-4">
       <div className="page-header">
         <h1 className="text-2xl font-bold">{t(`title.${type ?? 'ALL'}`)}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t(`description.${type ?? 'ALL'}`)}</p>
         {!type && !canViewMatch && (
           <p className="mt-1 text-sm text-muted-foreground">{t('matchHidden')}</p>
         )}
