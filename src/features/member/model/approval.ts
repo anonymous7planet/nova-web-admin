@@ -18,6 +18,14 @@ export interface ApplicationItem {
   rejectType: RejectType | null;
   appealStatus: AppealStatus | null;
   appliedAt: string;
+  /** 담당자 "이름(아이디)". 없으면 null */
+  assignee: string | null;
+}
+
+/** 담당자로 고를 수 있는 계정 */
+export interface Assignee {
+  loginId: string;
+  name: string;
 }
 
 export interface ApplicationList {
@@ -47,9 +55,10 @@ export interface Application {
   appealStatus: AppealStatus | null;
 }
 
-/** `editable` 이 false 면 다른 관리자가 심사 중이거나 끝난 신청이다 */
+/** `editable` 이 false 면 담당자가 아니거나, 다른 관리자가 심사 중이거나, 끝난 신청이다 */
 export interface Review {
   editable: boolean;
+  assignee: string | null;
   applications: Application[];
 }
 

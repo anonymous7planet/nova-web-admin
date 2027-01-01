@@ -30,6 +30,7 @@ const PERMISSIONS = {
   'member:approve': MANAGER_UP,
   // 30일·영구 반려를 바로 정한다. 매니저는 관리자에게 올린다
   'member:rejectFinal': ADMIN_UP,
+  'member:assign': SYSTEM_ONLY,
   'member:logout': MANAGER_UP,
   'member:suspend': ADMIN_UP,
   'manualMatching:use': ADMIN_UP,

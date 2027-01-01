@@ -33,7 +33,7 @@ const application = (overrides: Record<string, unknown> = {}) => ({
 });
 
 /** 상세 화면의 API. 결정 요청의 본문을 `sent` 에 쌓는다 */
-function mockDetail(latest = application(), editable = true) {
+function mockDetail(latest = application(), editable = true, assignee: string | null = null) {
   const sent: unknown[] = [];
   const save = async ({ request }: { request: Request }) => {
     sent.push(((await request.json()) as { body: unknown }).body);
@@ -46,7 +46,7 @@ function mockDetail(latest = application(), editable = true) {
       ),
     ),
     mock.post(`${ADMIN}/members/uuid-1/application/open`, () =>
-      HttpResponse.json(ok({ editable, applications: [latest] })),
+      HttpResponse.json(ok({ editable, assignee, applications: [latest] })),
     ),
     mock.post(`${ADMIN}/members/uuid-1/reject/decision`, save),
     mock.post(`${ADMIN}/members/uuid-1/appeal`, save),
@@ -244,4 +244,54 @@ it('심사 상세에서 같은 상태의 이전·다음 신청으로 바로 넘�
     'href',
     '/approvals/signup/uuid-2',
   );
+});
+
+function mockAssigneeList(assignee: string) {
+  const sent: unknown[] = [];
+  server.use(
+    mock.get(`${ADMIN}/signup-applications`, () =>
+      HttpResponse.json(
+        ok({
+          counts: { WAITING: 1 },
+          totalElements: 1,
+          content: [{ ...application(), userUuid: 'uuid-1', nickname: '별빛', assignee }],
+        }),
+      ),
+    ),
+    mock.get(`${ADMIN}/signup-applications/assignees`, () =>
+      HttpResponse.json(ok([{ loginId: 'manager02', name: '이매니저', role: 'ROLE_MANAGER' }])),
+    ),
+    mock.put(`${ADMIN}/members/uuid-1/application/assignee`, async ({ request }) => {
+      sent.push(((await request.json()) as { body: unknown }).body);
+      return HttpResponse.json(ok(null));
+    }),
+  );
+  return sent;
+}
+
+it('최고관리자는 목록에서 담당자를 바로 바꾸고 상세로 넘어가지 않는다', async () => {
+  signInAs('ROLE_SYSTEM');
+  const sent = mockAssigneeList('김매니저(manager01)');
+  const { user } = renderAt('/approvals/signup');
+  const input = await screen.findByLabelText('담당자 변경');
+  await user.type(input, '이매니저(manager02)');
+  expect(await screen.findByText('담당자를 바꿨습니다.')).toBeInTheDocument();
+  expect(sent).toEqual([{ loginId: 'manager02' }]);
+  expect(screen.getByRole('tab', { name: '심사 대기 1' })).toBeInTheDocument();
+});
+
+it('다른 등급에게 담당자는 글자로만 보인다', async () => {
+  signInAs('ROLE_ADMIN');
+  mockAssigneeList('김매니저(manager01)');
+  renderAt('/approvals/signup');
+  expect(await screen.findByText('김매니저(manager01)')).toBeInTheDocument();
+  expect(screen.queryByLabelText('담당자 변경')).not.toBeInTheDocument();
+});
+
+it('담당자가 아니면 누구 담당인지 알려 주고 처리 버튼이 없다', async () => {
+  signInAs('ROLE_MANAGER');
+  mockDetail(application(), false, '김매니저(manager01)');
+  renderAt('/approvals/signup/uuid-1');
+  expect(await screen.findByText(/김매니저\(manager01\) 관리자 담당/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '가입 승인' })).not.toBeInTheDocument();
 });
