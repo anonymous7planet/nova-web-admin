@@ -71,7 +71,7 @@ const button = (name: string) => screen.findByRole('button', { name });
 const inDialog = () => within(screen.getByRole('dialog'));
 const rowOf = async (codeId: string) => within((await screen.findByText(codeId)).closest('tr')!);
 
-beforeEach(() => signInAs('ROLE_ADMIN'));
+beforeEach(() => signInAs('ROLE_SYSTEM'));
 
 describe('공통 코드 조회', () => {
   it('하위 코드까지 보여 주고, 숨긴 코드와 상위가 숨겨진 코드를 구분한다', async () => {

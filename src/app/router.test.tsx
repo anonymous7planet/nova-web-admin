@@ -66,7 +66,7 @@ describe('역할별 메뉴 권한', () => {
     ['ROLE_MANAGER', true],
     ['ROLE_ANALYST', false],
   ])(
-    '%s 의 전체 회원·일반회원·소개팅 회원·가입 인원 제한·신고·제재·문의·비회원 문의·FAQ·공지사항·팝업·배너·맞선 설문·소개 점수 비율·공통 코드 메뉴 표시: %s',
+    '%s 의 전체 회원·일반회원·소개팅 회원·신고·제재·문의·비회원 문의·FAQ·공지사항·팝업·배너·맞선 설문·소개 점수 비율 메뉴 표시: %s',
     async (role, visible) => {
       signedInAs(role);
       renderApp('/');
@@ -77,15 +77,9 @@ describe('역할별 메뉴 권한', () => {
       expect(screen.queryAllByRole('link', { name: '소개 점수 비율', hidden: true })).toHaveLength(
         visible ? 1 : 0,
       );
-      expect(screen.queryAllByRole('link', { name: '가입 인원 제한', hidden: true })).toHaveLength(
-        visible ? 1 : 0,
-      );
       for (const name of ['전체 회원', '일반회원', '소개팅 회원']) {
         expect(screen.queryAllByRole('link', { name, hidden: true })).toHaveLength(visible ? 1 : 0);
       }
-      expect(screen.queryAllByRole('link', { name: '공통 코드', hidden: true })).toHaveLength(
-        visible ? 1 : 0,
-      );
       expect(screen.queryAllByRole('link', { name: '팝업·배너', hidden: true })).toHaveLength(
         visible ? 1 : 0,
       );
@@ -138,18 +132,26 @@ describe('역할별 메뉴 권한', () => {
     ['ROLE_SYSTEM', 1],
     ['ROLE_ADMIN', 0],
     ['ROLE_MANAGER', 0],
-  ])('%s 의 관리자 계정·인원 제한·활동 기록 메뉴 개수: %s', async (role, count) => {
-    signedInAs(role);
-    renderApp('/');
-    await screen.findByRole('link', { name: '설정' });
-    expect(screen.queryAllByRole('link', { name: '관리자 계정', hidden: true })).toHaveLength(
-      count,
-    );
-    expect(screen.queryAllByRole('link', { name: '활동 기록', hidden: true })).toHaveLength(count);
-    expect(screen.queryAllByRole('link', { name: '관리자 인원 제한', hidden: true })).toHaveLength(
-      count,
-    );
-  });
+  ])(
+    '%s 의 시스템 메뉴(가입 인원 제한·공통 코드·관리자 계정·인원 제한·활동 기록) 개수: %s',
+    async (role, count) => {
+      signedInAs(role);
+      renderApp('/');
+      await screen.findByRole('link', { name: '설정' });
+      expect(screen.queryAllByRole('link', { name: '관리자 계정', hidden: true })).toHaveLength(
+        count,
+      );
+      expect(screen.queryAllByRole('link', { name: '활동 기록', hidden: true })).toHaveLength(
+        count,
+      );
+      for (const name of ['가입 인원 제한', '공통 코드']) {
+        expect(screen.queryAllByRole('link', { name, hidden: true })).toHaveLength(count);
+      }
+      expect(
+        screen.queryAllByRole('link', { name: '관리자 인원 제한', hidden: true }),
+      ).toHaveLength(count);
+    },
+  );
 
   it('매니저는 공지사항·FAQ·팝업·배너·맞선 설문 등록·수정 화면을 주소로도 열 수 없다', async () => {
     signedInAs('ROLE_MANAGER');
@@ -177,6 +179,15 @@ describe('역할별 메뉴 권한', () => {
     expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
   });
 
+  it.each(['/signup-limit', '/codes'])(
+    '관리자가 시스템 메뉴 주소(%s)로 바로 들어오면 권한 안내를 보여 준다',
+    async (path) => {
+      signedInAs('ROLE_ADMIN');
+      renderApp(path);
+      expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
+    },
+  );
+
   it('권한이 없으면 주소를 직접 입력해도 막고, 서버에 요청하지 않는다', async () => {
     const called = vi.fn();
     server.use(
@@ -192,7 +203,7 @@ describe('역할별 메뉴 권한', () => {
   });
 
   it('토큰이 재발급되어 역할이 바뀌면 메뉴도 바로 바뀐다', async () => {
-    signedInAs('ROLE_MANAGER');
+    signedInAs('ROLE_SYSTEM');
     renderApp('/');
     expect(
       await screen.findByRole('link', { name: '가입 인원 제한', hidden: true }),
