@@ -6,6 +6,7 @@
  * 브랜드 색을 바꾸려면 --color-primary 만 바꾸면 된다.
  */
 @import 'tailwindcss';
+@import '@fontsource/gowun-dodum/400.css';
 
 /*
  * 다크 모드: <html class="dark"> 일 때 dark: 접두어가 붙은 클래스가 적용된다.
@@ -57,6 +58,9 @@
   --color-ink: #1f1a3d;
   --color-star: #f5c563;
 
+  /* 화면 제목 띠 (기획서 색) */
+  --color-band: #e4defb;
+
   --font-sans:
     'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Noto Sans KR', 'Noto Sans JP',
     'Noto Sans SC', sans-serif;
@@ -68,6 +72,7 @@
  */
 .dark {
   --color-primary: #b3a7f7;
+  --color-band: #332c5c;
   --color-primary-foreground: oklch(0.2 0.04 285);
   --color-background: oklch(0.16 0.01 285);
   --color-foreground: oklch(0.96 0 0);
@@ -96,33 +101,17 @@
 }
 
 /*
- * 화면 제목 머리띠. 대시보드의 남색 띠와 같은 모양이다.
+ * 목록·등록·수정 화면의 제목 띠: 제목과 설명을 연보라 바탕에 함께 담고, 설명만 고운돋움.
  * 레이어 밖에 두어야 안쪽 글의 text-muted-foreground 보다 우선한다.
  */
 .page-header {
-  border-radius: 1rem;
-  background: var(--color-ink);
-  color: white;
-  padding: 1.25rem;
+  border-radius: 0.625rem;
+  background: var(--color-band);
+  padding: 0.875rem 1.25rem;
 }
-.page-header p,
-.page-header span.text-muted-foreground {
-  color: rgb(255 255 255 / 0.7);
-}
-.page-header p a {
-  color: var(--color-star);
-}
-/* 배지의 옅은 바탕색은 남색 위에서 글자가 안 보인다 */
-.page-header [data-badge] {
-  background: var(--color-card);
-}
-.page-header select {
-  color: var(--color-foreground);
-}
-@media (width >= 48rem) {
-  .page-header {
-    padding: 1.5rem 2rem;
-  }
+.page-header p {
+  font-family: 'Gowun Dodum', var(--font-sans);
+  color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
 }
 
 /* 상세 화면: 맨 위는 왼쪽에 보라색 선이 있는 흰 카드, 구역 제목은 연한 보라색 띠 */
@@ -133,13 +122,13 @@
   box-shadow: var(--shadow-sm);
   padding: 1rem 1.25rem;
 }
-/* Card(기본 여백 1.25rem)의 제목 줄을 카드 폭 전체의 띠로 */
-.detail-bands section > div:first-child:has(> div > h2) {
-  margin: -1.25rem -1.25rem 0.75rem;
+/* Card 의 제목 줄을 카드 폭 전체의 띠로. 카드 여백(--card-pad)만큼 밖으로 낸다 */
+.detail-bands [data-card-header]:has(h2) {
+  margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) 0.75rem;
   border-radius: 0.75rem 0.75rem 0 0;
   background: color-mix(in srgb, var(--color-primary) 12%, var(--color-card));
-  padding: 0.75rem 1.25rem;
+  padding: 0.75rem var(--card-pad);
 }
-.detail-bands section > div:first-child > div > h2 {
+.detail-bands [data-card-header] h2 {
   color: var(--color-foreground);
 }

@@ -111,8 +111,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     labelKey: 'nav.guestInquiries',
     permission: 'inquiry:view',
   },
-  { to: '/faqs', group: 'support', labelKey: 'nav.faqs', permission: 'faq:view' },
   { to: '/notices', group: 'contents', labelKey: 'nav.notices', permission: 'notice:view' },
+  { to: '/faqs', group: 'contents', labelKey: 'nav.faqs', permission: 'faq:view' },
   { to: '/displays', group: 'contents', labelKey: 'nav.displays', permission: 'display:view' },
   {
     to: '/signup-limit',

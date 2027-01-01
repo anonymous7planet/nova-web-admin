@@ -338,7 +338,7 @@ describe('메뉴 묶음', () => {
     await user.click(await group('신고·제재'));
     expect(linksOf('신고·제재')).toEqual(['신고 관리', '제재 관리']);
     await user.click(await group('콘텐츠'));
-    expect(linksOf('콘텐츠')).toEqual(['공지사항', '팝업·배너']);
+    expect(linksOf('콘텐츠')).toEqual(['공지사항', 'FAQ', '팝업·배너']);
     await user.click(await group('시스템'));
     expect(linksOf('시스템')[0]).toBe('가입 인원 제한');
   });

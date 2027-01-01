@@ -27,7 +27,7 @@ export default function InquiryDetailPage() {
   const { listSearch = '' } = (useLocation().state ?? {}) as { listSearch?: string };
 
   return (
-    <div className="flex max-w-6xl flex-col gap-4">
+    <div className="detail-bands flex max-w-6xl flex-col gap-4">
       <Link
         to={{ pathname: '/inquiries', search: listSearch }}
         className={buttonVariants({
@@ -40,7 +40,7 @@ export default function InquiryDetailPage() {
       </Link>
       {data && summary ? (
         <>
-          <div className="page-header flex flex-wrap items-center gap-2">
+          <div className="detail-head flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold">{t('detailTitle', { id: summary.inquiryId })}</h1>
             <InquiryStatusBadges status={summary.status} overdue={data.overdue} />
           </div>
