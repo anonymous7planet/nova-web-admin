@@ -28,13 +28,14 @@ describe('hasPermission', () => {
     ['ROLE_MANAGER', true, false],
     ['ROLE_ANALYST', false, false],
     [null, false, false],
-  ] as const)('%s: 가입 인원 제한·회원 조회 %s, 변경·정지 %s', (role, view, edit) => {
-    expect(hasPermission(role, 'signupLimit:view')).toBe(view);
-    expect(hasPermission(role, 'signupLimit:edit')).toBe(edit);
+  ] as const)('%s: 회원 조회 %s, 변경·정지 %s', (role, view, edit) => {
+    // 시스템 메뉴는 최고관리자만
+    expect(hasPermission(role, 'signupLimit:view')).toBe(role === 'ROLE_SYSTEM');
+    expect(hasPermission(role, 'signupLimit:edit')).toBe(role === 'ROLE_SYSTEM');
     expect(hasPermission(role, 'adminAccount:manage')).toBe(role === 'ROLE_SYSTEM');
     expect(hasPermission(role, 'activityLog:view')).toBe(role === 'ROLE_SYSTEM');
-    expect(hasPermission(role, 'commonCode:view')).toBe(view);
-    expect(hasPermission(role, 'commonCode:edit')).toBe(edit);
+    expect(hasPermission(role, 'commonCode:view')).toBe(role === 'ROLE_SYSTEM');
+    expect(hasPermission(role, 'commonCode:edit')).toBe(role === 'ROLE_SYSTEM');
     expect(hasPermission(role, 'notice:view')).toBe(view);
     expect(hasPermission(role, 'notice:edit')).toBe(edit);
     expect(hasPermission(role, 'display:view')).toBe(view);

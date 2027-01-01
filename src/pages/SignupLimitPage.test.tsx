@@ -52,7 +52,7 @@ const saveButton = () => screen.getByRole('button', { name: '저장' });
 const confirmSave = async () => within(await screen.findByRole('dialog'));
 
 describe('SignupLimitPage', () => {
-  beforeEach(() => signInAs('ROLE_ADMIN'));
+  beforeEach(() => signInAs('ROLE_SYSTEM'));
 
   it.each(['ROLE_ADMIN', 'ROLE_MANAGER'])(
     '%s 에게 지금 인원이 회원 목록과 다를 수 있다고 알린다',
