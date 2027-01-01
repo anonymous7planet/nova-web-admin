@@ -21,12 +21,15 @@ export function ApprovalActions({
   member,
   stage = 'signup',
   onDone,
+  priorRejections,
 }: {
   member: MemberSummary;
   /** 소개팅은 심사 대기인 신청에만 그린다 (회원 상태는 정상) */
   stage?: ReviewStage;
   /** 승인·반려(올리기 포함)를 마친 뒤 */
   onDone?: () => void;
+  /** 이 단계에서 전에 반려된 횟수 (3번째 반려는 30일) */
+  priorRejections?: number;
 }) {
   const { t } = useTranslation('member');
   const canApprove = usePermission('member:approve');
@@ -76,7 +79,7 @@ export function ApprovalActions({
           // 이미 반려한 신청은 종류는 두고 사유만 바꾼다
           <ReasonForm
             description={t('reject.againDescription', { nickname })}
-            label={t('reject.reason')}
+            label={t('reject.description')}
             hint={t('reject.hint')}
             submitText={rejectText}
             onSubmit={async (reason) => {
@@ -91,6 +94,7 @@ export function ApprovalActions({
           <RejectForm
             nickname={nickname}
             stage={stage}
+            priorRejections={priorRejections}
             onSubmit={async (request, escalated) => {
               await reject.mutateAsync({ userUuid, ...request });
               toast.success(
