@@ -5,7 +5,13 @@ import {
   INPUT_DATE_TIME_REGEX,
   toInputDateTime,
 } from '@/shared/utils/siteContent';
-import { DISPLAY_AUDIENCES, DISPLAY_SHAPES, type DisplayResponse, type SaveRequest } from './types';
+import {
+  DISPLAY_AUDIENCES,
+  DISPLAY_CONTENT_TYPES,
+  DISPLAY_SHAPES,
+  type DisplayResponse,
+  type SaveRequest,
+} from './types';
 
 export const TITLE_MAX = 100;
 export const CONTENT_MAX = 1000;
@@ -25,6 +31,7 @@ const dateTime = z
 
 export const displaySchema = z
   .object({
+    contentType: z.enum(DISPLAY_CONTENT_TYPES),
     site: z.string().min(1, 'validation.select'),
     shape: z.enum(DISPLAY_SHAPES),
     audience: z.enum(DISPLAY_AUDIENCES),
@@ -69,6 +76,8 @@ export const displaySchema = z
     if (form.startAt !== '' && form.endAt !== '' && form.startAt >= form.endAt) {
       context.addIssue({ code: 'custom', path: ['endAt'], message: 'display:form.periodOrder' });
     }
+    // 이미지 종류는 본문·버튼 없이 링크만 쓴다
+    if (form.contentType === 'IMAGE') return;
     if (form.shape !== 'TOP_BANNER') {
       requireAll(['content', 'contentEn'], 'display:form.contentRequired');
     }
@@ -80,6 +89,7 @@ export const displaySchema = z
 export type DisplayFormValues = z.infer<typeof displaySchema>;
 
 export const EMPTY_FORM: DisplayFormValues = {
+  contentType: 'TEXT',
   // 어느 사이트에 나갈지 직접 고르게 한다
   site: '',
   shape: 'CENTER_POPUP',
@@ -104,6 +114,7 @@ export const EMPTY_FORM: DisplayFormValues = {
 
 /** 서버 값 → 폼 */
 export const toFormValues = (display: DisplayResponse): DisplayFormValues => ({
+  contentType: display.contentType,
   site: display.site,
   shape: display.shape,
   audience: display.audience,
@@ -126,20 +137,37 @@ export const toFormValues = (display: DisplayResponse): DisplayFormValues => ({
 });
 
 /** 폼 → 등록·수정 요청. 빈 글자는 null 로 보낸다 */
-export const toSaveRequest = (form: DisplayFormValues): SaveRequest => ({
-  ...form,
-  titleJa: form.titleJa || null,
-  titleZh: form.titleZh || null,
-  content: form.content || null,
-  contentEn: form.contentEn || null,
-  contentJa: form.contentJa || null,
-  contentZh: form.contentZh || null,
-  buttonText: form.buttonText || null,
-  buttonTextEn: form.buttonTextEn || null,
-  buttonTextJa: form.buttonTextJa || null,
-  buttonTextZh: form.buttonTextZh || null,
-  linkUrl: form.linkUrl || null,
-  startAt: fromInputDateTime(form.startAt),
-  endAt: fromInputDateTime(form.endAt),
-  sortOrder: Number(form.sortOrder),
-});
+export const toSaveRequest = (values: DisplayFormValues): SaveRequest => {
+  // 이미지 종류는 숨긴 본문·버튼 칸의 값을 보내지 않는다
+  const form =
+    values.contentType === 'IMAGE'
+      ? {
+          ...values,
+          content: '',
+          contentEn: '',
+          contentJa: '',
+          contentZh: '',
+          buttonText: '',
+          buttonTextEn: '',
+          buttonTextJa: '',
+          buttonTextZh: '',
+        }
+      : values;
+  return {
+    ...form,
+    titleJa: form.titleJa || null,
+    titleZh: form.titleZh || null,
+    content: form.content || null,
+    contentEn: form.contentEn || null,
+    contentJa: form.contentJa || null,
+    contentZh: form.contentZh || null,
+    buttonText: form.buttonText || null,
+    buttonTextEn: form.buttonTextEn || null,
+    buttonTextJa: form.buttonTextJa || null,
+    buttonTextZh: form.buttonTextZh || null,
+    linkUrl: form.linkUrl || null,
+    startAt: fromInputDateTime(form.startAt),
+    endAt: fromInputDateTime(form.endAt),
+    sortOrder: Number(form.sortOrder),
+  };
+};

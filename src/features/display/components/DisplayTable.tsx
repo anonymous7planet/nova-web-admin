@@ -9,6 +9,7 @@ import { Link, useLocation } from 'react-router';
 import { DataTable, type DataTableColumn } from '@/shared/ui/DataTable';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import type { DisplayResponse } from '../model/types';
+import { DisplayImage } from './DisplayImage';
 import { DisplayStatusBadge } from './DisplayStatusBadge';
 import { VisibilityButton } from './VisibilityButton';
 
@@ -39,6 +40,19 @@ function columnsOf(
       header: t('field.status'),
       className: nowrap,
       cell: ({ status }) => <DisplayStatusBadge status={status} />,
+    },
+    {
+      key: 'contentType',
+      header: t('field.contentType'),
+      className: nowrap,
+      cell: ({ contentType, imageUrl }) => (
+        <span className="flex items-center gap-2">
+          {t(`contentType.${contentType}`)}
+          {contentType === 'IMAGE' && imageUrl && (
+            <DisplayImage src={imageUrl} alt="" className="size-10" />
+          )}
+        </span>
+      ),
     },
     {
       key: 'title',
