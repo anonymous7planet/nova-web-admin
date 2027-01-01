@@ -11,7 +11,6 @@ import { FormField } from '@/shared/ui/FormField';
 import { Input } from '@/shared/ui/Input';
 import { Select } from '@/shared/ui/Select';
 import { UUID_MAX, type ReportFilters } from '../model/reportQuery';
-import { REPORT_STATUSES } from '../model/types';
 
 export interface ReportFilterFormProps {
   /** 지금 적용된 조건 */
@@ -24,10 +23,6 @@ export function ReportFilterForm({ filters, onSubmit, onReset }: ReportFilterFor
   const { t } = useTranslation('report');
   const selects = [
     {
-      name: 'status',
-      options: REPORT_STATUSES.map((value) => ({ value, label: t(`status.${value}`) })),
-    },
-    {
       name: 'reasonCode',
       options: VIOLATION_CODES.map((value) => ({ value, label: t(`reason.${value}`) })),
     },
@@ -38,7 +33,8 @@ export function ReportFilterForm({ filters, onSubmit, onReset }: ReportFilterFor
     const form = new FormData(event.currentTarget);
     const value = (name: keyof ReportFilters) => String(form.get(name) ?? '').trim();
     onSubmit({
-      status: value('status'),
+      // 상태는 목록 위의 탭에서 고른다
+      status: filters.status,
       reasonCode: value('reasonCode'),
       reportedUserUuid: value('reportedUserUuid'),
     });

@@ -104,16 +104,27 @@ describe('신고 목록', () => {
     expect(row.getByText('달토끼')).toBeInTheDocument();
     expect(row.getByRole('link', { name: '욕설·비속어' })).toHaveAttribute('href', '/reports/7');
 
-    await user.selectOptions(screen.getByLabelText('상태'), 'RECEIVED');
+    // 상태는 검색 칸이 아니라 탭에서 고른다
+    expect(screen.queryByRole('combobox', { name: '상태' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /^접수/ }));
+    await waitFor(() => expect(queries).toHaveLength(2));
     await user.selectOptions(screen.getByLabelText('신고 사유'), 'ABUSE');
     await user.type(screen.getByLabelText('신고당한 회원 UUID'), ' uuid-bad ');
     await user.click(screen.getByRole('button', { name: '검색' }));
     await waitFor(() =>
       expect(queries).toEqual([
         { page: '0' },
+        { page: '0', status: 'RECEIVED' },
         { page: '0', status: 'RECEIVED', reasonCode: 'ABUSE', reportedUserUuid: 'uuid-bad' },
       ]),
     );
+  });
+
+  it('링크가 아닌 칸을 눌러도 상세로 간다', async () => {
+    mockApi();
+    const { user } = renderPage('/reports');
+    await user.click(await screen.findByText('달토끼'));
+    expect(await screen.findByText('채팅에서 <b>욕설</b> & 비방')).toBeInTheDocument();
   });
 });
 

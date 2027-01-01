@@ -18,6 +18,7 @@ import { buttonVariants } from '@/shared/ui/buttonVariants';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Pagination } from '@/shared/ui/Pagination';
+import { SortNote } from '@/shared/ui/SortNote';
 
 export default function FaqListPage() {
   const { t } = useTranslation('faq');
@@ -68,6 +69,7 @@ export default function FaqListPage() {
           <p aria-live="polite" className="text-sm text-muted-foreground">
             {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
           </p>
+          <SortNote order="screen" />
           <FaqTable
             rows={page?.content}
             canEdit={canEdit}

@@ -15,6 +15,7 @@ import {
   useDecideAppeal,
   useDecideRejection,
   useMember,
+  useNeighbors,
   useReview,
   type ReviewStage,
 } from '@/features/member';
@@ -26,6 +27,8 @@ import { Card } from '@/shared/ui/Card';
 import { dialog } from '@/shared/ui/dialog/dialogStore';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { SkeletonArea, SkeletonText } from '@/shared/ui/Skeleton';
+
+const navButton = buttonVariants({ variant: 'outline', size: 'sm', className: 'max-md:h-10' });
 
 export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
   const { t } = useTranslation('member');
@@ -57,6 +60,12 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
   const appealing = latest?.appealStatus === 'WAITING';
   const open = latest?.status === 'WAITING' || escalated;
 
+  const neighbors = useNeighbors(
+    stage,
+    userUuid,
+    latest && (appealing ? { appealOnly: true } : { status: latest.status }),
+  );
+
   const handleAppeal = async (accept: boolean) => {
     const key = accept ? 'accept' : 'decline';
     const confirmed = await dialog.confirm({
@@ -74,17 +83,26 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
   const error = member.error ?? review.error;
 
   return (
-    <div className="flex max-w-6xl flex-col gap-4">
-      <Link
-        to={{ pathname: listPath, search: listSearch }}
-        className={buttonVariants({
-          variant: 'outline',
-          size: 'sm',
-          className: 'self-start max-md:h-10',
-        })}
-      >
-        {t('backToList')}
-      </Link>
+    <div key={userUuid} className="flex max-w-6xl flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link to={{ pathname: listPath, search: listSearch }} className={navButton}>
+          {t('backToList')}
+        </Link>
+        <div className="flex gap-2">
+          {(['previous', 'next'] as const).map((side) =>
+            neighbors[side] ? (
+              <Link
+                key={side}
+                to={`/approvals/${stage}/${neighbors[side]}`}
+                state={location.state}
+                className={navButton}
+              >
+                {t(`review.${side}`)}
+              </Link>
+            ) : null,
+          )}
+        </div>
+      </div>
       {member.data && review.data ? (
         <>
           <div className="page-header flex flex-wrap items-center justify-between gap-3">

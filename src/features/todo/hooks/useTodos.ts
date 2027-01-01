@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useAdminRole, usePermission } from '@/shared/auth/usePermission';
 import { TODOS_KEY } from '@/shared/hooks/useRefreshTodos';
 import { todoApi } from '../api/todoApi';
-import { countByMenu } from '../model/todos';
+import { countByMenu, todosOf } from '../model/todos';
 
 const QUERY = {
   queryKey: TODOS_KEY,
@@ -33,4 +33,18 @@ export function useMenuTodoCounts(atHome: boolean): Record<string, number> {
   const canView = usePermission('todo:view');
   const { data } = useQuery({ ...QUERY, staleTime: Infinity, enabled: canView && !atHome });
   return data && canView ? countByMenu(data, role) : {};
+}
+
+/** 신고 상태별 처리할 일의 수. 이 역할이 처리할 수 없는 상태는 없다 */
+export function useReportTodoCounts(): Partial<Record<string, number>> {
+  const role = useAdminRole();
+  const canView = usePermission('todo:view');
+  const { data } = useQuery({ ...QUERY, staleTime: Infinity, enabled: canView });
+  if (!data || !canView) return {};
+  return Object.fromEntries(
+    todosOf(data, role).flatMap(({ to, count }) => {
+      const [menu, status] = to.split('?status=');
+      return menu === '/reports' && status ? [[status, count]] : [];
+    }),
+  );
 }

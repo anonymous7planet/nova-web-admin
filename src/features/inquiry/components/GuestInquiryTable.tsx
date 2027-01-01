@@ -85,6 +85,7 @@ export function GuestInquiryTable({ rows, className }: GuestInquiryTableProps) {
   const { search } = useLocation();
   return (
     <DataTable
+      rowLink
       caption={t('guest.list')}
       hideCaption
       columns={columnsOf(t, f, search)}

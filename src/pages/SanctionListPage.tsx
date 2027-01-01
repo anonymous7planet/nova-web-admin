@@ -15,6 +15,7 @@ import { useListParams } from '@/shared/hooks/useListParams';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Pagination } from '@/shared/ui/Pagination';
+import { SortNote } from '@/shared/ui/SortNote';
 
 export default function SanctionListPage() {
   const { t } = useTranslation('sanction');
@@ -55,6 +56,7 @@ export default function SanctionListPage() {
           <p aria-live="polite" className="text-sm text-muted-foreground">
             {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
           </p>
+          <SortNote order="recent" />
           <SanctionTable
             rows={page?.content}
             className={isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}

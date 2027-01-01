@@ -7,3 +7,4 @@ export { ReviewActions } from './components/ReviewActions';
 export { ReportTable } from './components/ReportTable';
 export { useReport, useReports } from './hooks/useReports';
 export { REPORT_QUERY_DEFAULTS, sanitizeReportQuery } from './model/reportQuery';
+export { REPORT_STATUSES } from './model/types';
