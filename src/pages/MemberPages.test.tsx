@@ -351,7 +351,7 @@ describe('회원 상세', () => {
     const { router, user } = renderAt('/members?status=NORMAL');
     await user.click(await screen.findByRole('link', { name: '별빛여행자' }));
 
-    expect(await screen.findByRole('heading', { name: '별빛여행자' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '별빛여행자 (홍*동)' })).toBeInTheDocument();
     for (const text of ['us**@example.com', '010****5678', '서울 강남구', '카카오', '175.5cm']) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
@@ -391,7 +391,7 @@ describe('회원 상세', () => {
       }),
     );
     renderAt('/members/uuid-1');
-    await screen.findByRole('heading', { name: '별빛여행자' });
+    await screen.findByRole('heading', { name: '별빛여행자 (홍*동)' });
     const valueOf = (label: string) => screen.getByText(label).nextElementSibling;
     for (const label of ['키', 'MBTI', '혈액형', '종교', '최종 학력', '직업군', '흡연', '관심사']) {
       expect(valueOf(label)).toHaveTextContent(/^없음$/);
@@ -548,7 +548,7 @@ describe('로그인 기기', () => {
     );
     renderAt('/members/uuid-1');
     expect(await screen.findByText('기기 조회 실패')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '별빛여행자' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '별빛여행자 (홍*동)' })).toBeInTheDocument();
   });
 });
 
@@ -767,7 +767,7 @@ describe('이용 서비스', () => {
     mockDetail(memberDetail({ summary: off }));
     renderAt('/members/uuid-1');
     expect(await screen.findByText('소개팅/맞선 안 함')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '별빛여행자' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '별빛여행자 (홍*동)' })).toBeInTheDocument();
   });
 });
 

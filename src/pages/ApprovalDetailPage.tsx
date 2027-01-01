@@ -90,6 +90,7 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
           <div className="page-header flex flex-wrap items-center justify-between gap-3">
             <h1 className="min-w-0 text-2xl font-bold break-all">
               {nicknameOf(member.data.summary.nickname)}
+              {member.data.summary.name && ` (${member.data.summary.name})`}
             </h1>
           </div>
           {open && !review.data.editable && (

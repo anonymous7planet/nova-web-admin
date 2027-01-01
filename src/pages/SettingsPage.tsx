@@ -19,6 +19,7 @@ export default function SettingsPage() {
     <div className="flex max-w-3xl flex-col gap-4">
       <div className="page-header">
         <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t('settings.description')}</p>
       </div>
       <Card as="section" title={t('settings.theme.title')}>
         <ThemeSettings />

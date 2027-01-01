@@ -112,6 +112,10 @@
 .page-header p a {
   color: var(--color-star);
 }
+/* 배지의 옅은 바탕색은 남색 위에서 글자가 안 보인다 */
+.page-header [data-badge] {
+  background: var(--color-card);
+}
 .page-header select {
   color: var(--color-foreground);
 }
