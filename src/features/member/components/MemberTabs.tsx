@@ -2,6 +2,7 @@
  * 회원 상세의 요약 칸과 탭. 열린 탭은 주소의 `?tab=` 에 둔다.
  * "전체" 탭은 모든 구역을 탭 순서대로 보여 준다.
  */
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useSearchParams } from 'react-router';
 import { usePermission } from '@/shared/auth/usePermission';
@@ -30,7 +31,14 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number];
 
-export function MemberTabs({ member }: { member: MemberDetail }) {
+export function MemberTabs({
+  member,
+  countsAction,
+}: {
+  member: MemberDetail;
+  /** 소개·친구 구역 아래에 둘 버튼 (수동 매칭) */
+  countsAction?: ReactNode;
+}) {
   const { t } = useTranslation('member');
   const f = useFormatter();
   // 설문 답은 관리자 이상만 본다
@@ -57,19 +65,24 @@ export function MemberTabs({ member }: { member: MemberDetail }) {
     </>
   );
 
-  const contentOf: Record<Exclude<Tab, 'all'>, React.ReactNode> = {
-    basic: <MemberDetailCards member={member} />,
+  const contentOf: Record<Exclude<Tab, 'all'>, ReactNode> = {
+    basic: <MemberDetailCards member={member} revealName />,
     preference: activity(['preference']),
     approvals: activity(['approvals']),
     history: <StatusHistoryCard userUuid={userUuid} />,
     survey: activity(['survey']),
-    counts: activity(['counts']),
+    counts: (
+      <>
+        {activity(['counts'])}
+        <div className="flex justify-end empty:hidden">{countsAction}</div>
+      </>
+    ),
     reports: activity(['reports']),
     access,
     inquiries: activity(['inquiries']),
     memo,
   };
-  const stack = (content: React.ReactNode) => <div className="flex flex-col gap-4">{content}</div>;
+  const stack = (content: ReactNode) => <div className="flex flex-col gap-4">{content}</div>;
 
   const boxes = [
     {

@@ -45,6 +45,12 @@ export const handlers = [
       }),
     ),
   ),
+  http.get(API('/api/member/v1/admin/members/:userUuid/status-history'), () =>
+    HttpResponse.json(ok([])),
+  ),
+  http.get(API('/api/member/v1/admin/members/:userUuid/access-days'), () =>
+    HttpResponse.json(ok({ content: [], page: 0, size: 5, totalElements: 0, totalPages: 0 })),
+  ),
   http.get(API('/api/member/v1/admin/statistics/members'), () =>
     HttpResponse.json(
       ok({
