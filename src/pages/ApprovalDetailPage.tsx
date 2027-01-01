@@ -21,7 +21,7 @@ import {
   type ReviewStage,
 } from '@/features/member';
 import { useAuthStore } from '@/features/auth';
-import { useNickname } from '@/shared/hooks/useNickname';
+import { MemberName } from '@/shared/ui/MemberName';
 import { usePermission } from '@/shared/auth/usePermission';
 import { Button } from '@/shared/ui/Button';
 import { buttonVariants } from '@/shared/ui/buttonVariants';
@@ -34,7 +34,6 @@ const navButton = buttonVariants({ variant: 'outline', size: 'sm', className: 'm
 
 export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
   const { t } = useTranslation('member');
-  const nicknameOf = useNickname();
   const { userUuid = '' } = useParams();
   const canDecide = usePermission('member:rejectFinal');
   const canAssign = usePermission('member:assign');
@@ -115,10 +114,14 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
       {member.data && review.data ? (
         <>
           <div className="page-header flex flex-wrap items-center justify-between gap-3">
-            <h1 className="min-w-0 text-2xl font-bold break-all">
-              {nicknameOf(member.data.summary.nickname)}
-              {member.data.summary.name && ` (${member.data.summary.name})`}
-            </h1>
+            <MemberName {...member.data.summary}>
+              {(text, button) => (
+                <>
+                  <h1 className="min-w-0 text-2xl font-bold break-all">{text}</h1>
+                  {button}
+                </>
+              )}
+            </MemberName>
           </div>
           {open && !review.data.editable && (
             <output className="text-sm text-muted-foreground">

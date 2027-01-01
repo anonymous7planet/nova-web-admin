@@ -61,9 +61,10 @@ function columnsOf(
       key: 'nickname',
       header: t('field.nickname'),
       className: 'min-w-28',
-      cell: ({ userUuid, nickname }) => (
+      cell: ({ userUuid, nickname, name }) => (
         <Link to={`/members/${userUuid}`} className={LINK_CLASS}>
           {nicknameOf(nickname)}
+          {name && ` (${name})`}
         </Link>
       ),
     },

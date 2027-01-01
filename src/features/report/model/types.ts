@@ -11,6 +11,8 @@ export interface ReportMember {
   userUuid: string;
   /** 개인정보가 지워진 탈퇴 회원은 null */
   nickname: string | null;
+  /** 가린 이름. 개인정보를 지운 회원이면 null */
+  name: string | null;
   /** `UserStatusCode` */
   status: 'PENDING' | 'NORMAL' | 'SUSPENDED' | 'WITHDRAWN';
   /** 누적 신고 횟수 (기각된 것도 센다) */

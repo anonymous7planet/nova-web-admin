@@ -165,7 +165,8 @@ describe('신고 상세', () => {
       'href',
       '/sanctions?userUuid=uuid-bad',
     );
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    // 이름 보기 말고는 처리 버튼이 없다
+    expect(screen.queryByRole('button', { name: /^(?!.*이름 보기)/ })).not.toBeInTheDocument();
   });
 
   it('보관 기간이 지나 증거를 지웠으면 안내하고, 처리 결과와 회원은 그대로 보여 준다', async () => {
@@ -188,7 +189,7 @@ describe('신고 상세', () => {
     expect(screen.queryByText('적은 내용이 없습니다.')).not.toBeInTheDocument();
     expect(screen.queryByText('첨부한 파일이 없습니다.')).not.toBeInTheDocument();
     expect(screen.getByText('증거 부족')).toBeInTheDocument();
-    expect(screen.getByText('별빛여행자')).toBeInTheDocument();
+    expect(screen.getByText('별빛여행자 (홍*동)')).toBeInTheDocument();
   });
 
   it('없는 번호면 서버 문구를 보여 준다', async () => {
@@ -460,6 +461,7 @@ describe('개인정보가 삭제된 탈퇴 회원의 신고', () => {
   const purged = {
     userUuid: 'uuid-bad',
     nickname: null,
+    name: null,
     status: 'WITHDRAWN' as const,
     reportCount: 3,
   };
@@ -474,4 +476,28 @@ describe('개인정보가 삭제된 탈퇴 회원의 신고', () => {
     const member = await screen.findByRole('region', { name: '신고당한 회원' });
     expect(member).toHaveTextContent('닉네임(삭제된 회원)');
   });
+});
+
+it('이유를 적고 "이름 보기"를 누르면 가린 이름 대신 전체 이름을 보여 준다', async () => {
+  mockApi(report());
+  const sent: unknown[] = [];
+  server.use(
+    mock.post(API('/api/member/v1/admin/members/uuid-bad/name'), async ({ request }) => {
+      sent.push(((await request.json()) as { body: unknown }).body);
+      return HttpResponse.json(ok({ name: '홍길동' }));
+    }),
+  );
+  const { user } = renderPage('/reports/7');
+  expect(await screen.findByText('별빛여행자 (홍*동)')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '별빛여행자 이름 보기' }));
+  await user.type(screen.getByLabelText(/^이름을 보는 이유/), '본인 확인');
+  await user.click(
+    within(screen.getByRole('dialog', { name: '이름 보기' })).getByRole('button', {
+      name: '이름 보기',
+    }),
+  );
+  expect(await screen.findByText('별빛여행자 (홍길동)')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '별빛여행자 이름 보기' })).not.toBeInTheDocument();
+  expect(screen.getByText('달토끼 (김*수)')).toBeInTheDocument();
+  expect(sent).toEqual([{ reason: '본인 확인' }]);
 });

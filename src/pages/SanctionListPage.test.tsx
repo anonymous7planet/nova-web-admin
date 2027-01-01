@@ -170,7 +170,7 @@ it('다른 관리자가 먼저 바꿨으면 서버 문구를 알린다', async (
 
 describe('개인정보가 삭제된 탈퇴 회원의 제재', () => {
   it('닉네임 대신 "(삭제된 회원)" 을 보여 주고, 취소할 때도 그렇게 부른다', async () => {
-    mockApi([sanction({ nickname: null })]);
+    mockApi([sanction({ nickname: null, name: null })]);
     const { user } = renderPage('ROLE_ADMIN');
     expect(await screen.findByRole('link', { name: '(삭제된 회원)' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /번 제재 취소$/ }));

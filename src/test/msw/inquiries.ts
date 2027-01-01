@@ -22,7 +22,7 @@ export const inquiry = (
     answer: null,
     ...content,
   },
-  member: { userUuid: 'uuid-1', nickname: '별빛여행자', status: 'NORMAL' },
+  member: { userUuid: 'uuid-1', nickname: '별빛여행자', name: '홍*동', status: 'NORMAL' },
   overdue: false,
   answeredBy: null,
   ...overrides,
