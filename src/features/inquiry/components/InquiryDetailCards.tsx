@@ -5,8 +5,8 @@
  */
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { MemberName } from '@/shared/ui/MemberName';
 import { useFormatter } from '@/shared/hooks/useFormatter';
-import { useNickname } from '@/shared/hooks/useNickname';
 import { AttachmentCard } from '@/shared/ui/AttachmentCard';
 import { buttonVariants } from '@/shared/ui/buttonVariants';
 import { Card } from '@/shared/ui/Card';
@@ -17,7 +17,6 @@ export function InquiryDetailCards({ detail }: { detail: InquiryDetail }) {
   const { t } = useTranslation('inquiry');
   const { t: tm } = useTranslation('member');
   const f = useFormatter();
-  const nicknameOf = useNickname();
   const { inquiry, member, answeredBy } = detail;
   const { summary, content, files, answer } = inquiry;
 
@@ -48,7 +47,7 @@ export function InquiryDetailCards({ detail }: { detail: InquiryDetail }) {
       >
         <Rows
           items={[
-            [t('field.nickname'), nicknameOf(member.nickname)],
+            [t('field.nickname'), <MemberName key="name" {...member} />],
             [t('field.memberStatus'), tm(`status.${member.status}`)],
           ]}
         />

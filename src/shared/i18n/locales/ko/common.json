@@ -193,5 +193,12 @@
     "downloadOf": "{{name}} 다운로드",
     "enlarge": "{{name}} 크게 보기",
     "failed": "이미지를 불러오지 못했습니다."
+  },
+  "nameReveal": {
+    "action": "이름 보기",
+    "of": "{{nickname}} 이름 보기",
+    "description": "{{nickname}}님의 전체 이름을 봅니다.",
+    "reason": "이름을 보는 이유",
+    "hint": "활동 기록에 남습니다."
   }
 }
