@@ -166,6 +166,9 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
                 <ApprovalActions
                   member={member.data.summary}
                   stage={stage}
+                  priorRejections={
+                    review.data.applications.filter((a) => a.status === 'REJECTED').length
+                  }
                   onDone={() => void goNext()}
                 />
               )}

@@ -100,7 +100,10 @@ export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
           onChange={(value) => set({ status: value })}
           items={APPLICATION_STATUSES.map((value) => ({
             value,
-            label: `${t(`review.status.${value}`)} ${countOf(value)}`,
+            // 받지 못했으면 0 으로 보이지 않게 건수를 뺀다
+            label: data
+              ? `${t(`review.status.${value}`)} ${countOf(value)}`
+              : t(`review.status.${value}`),
             content: list,
           }))}
         />

@@ -40,12 +40,12 @@ export function AdminLayout() {
           >
             <MenuIcon />
           </button>
-          <Link to="/" className="truncate text-lg font-bold text-primary">
+          <Link to="/" className="truncate text-lg font-bold text-primary max-sm:text-base">
             {t('app.name')}
           </Link>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
-          {user && <span className="max-w-28 truncate text-sm">{user.name}</span>}
+        <div className="flex shrink-0 items-center gap-3 max-sm:gap-2">
+          {user && <span className="max-w-28 truncate text-sm max-sm:max-w-14">{user.name}</span>}
           <Button
             variant="outline"
             size="sm"

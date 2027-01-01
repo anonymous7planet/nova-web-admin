@@ -16,32 +16,48 @@ import { FormField } from '@/shared/ui/FormField';
 import { Select } from '@/shared/ui/Select';
 import { Textarea } from '@/shared/ui/Textarea';
 import type { ReviewStage } from '../model/approval';
+import { REJECT_REASONS, rejectTypeOf } from '../model/rejectReasons';
 import { REJECT_TYPES, type RejectRequest, type RejectType } from '../model/types';
 
 const REASON_MAX = 200;
 const OPINION_MAX = 500;
 
-const schema = (canDecide: boolean) =>
+const schema = (canDecide: boolean, priorRejections: number) =>
   z
     .object({
+      category: z.string().min(1, 'validation.required'),
       type: z.enum(REJECT_TYPES),
       reason: z.string().trim().min(1, 'validation.required').max(REASON_MAX, 'validation.tooLong'),
       opinion: z.string().trim().max(OPINION_MAX, 'validation.tooLong'),
     })
-    .refine((v) => canDecide || v.type === 'RETRY' || v.opinion !== '', {
-      path: ['opinion'],
-      message: 'validation.required',
-    });
+    .refine(
+      (v) =>
+        canDecide ||
+        rejectTypeOf(v.category, priorRejections, v.type) === 'RETRY' ||
+        v.opinion !== '',
+      {
+        path: ['opinion'],
+        message: 'validation.required',
+      },
+    );
 
 export interface RejectFormProps {
   nickname: string | null;
   stage?: ReviewStage;
+  /** 이 단계에서 전에 반려된 횟수 */
+  priorRejections?: number;
   /** `escalated` 는 반려하지 않고 관리자에게 올린 경우 */
   onSubmit: (request: Omit<RejectRequest, 'userUuid'>, escalated: boolean) => Promise<void>;
   onCancel: () => void;
 }
 
-export function RejectForm({ nickname, stage = 'signup', onSubmit, onCancel }: RejectFormProps) {
+export function RejectForm({
+  nickname,
+  stage = 'signup',
+  priorRejections = 0,
+  onSubmit,
+  onCancel,
+}: RejectFormProps) {
   const { t } = useTranslation('member');
   const { t: tc } = useTranslation();
   const canDecide = usePermission('member:rejectFinal');
@@ -52,13 +68,16 @@ export function RejectForm({ nickname, stage = 'signup', onSubmit, onCancel }: R
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
-    resolver: zodResolver(schema(canDecide)),
-    defaultValues: { type: 'RETRY' as RejectType, reason: '', opinion: '' },
+    resolver: zodResolver(schema(canDecide, priorRejections)),
+    defaultValues: { category: '', type: 'RETRY' as RejectType, reason: '', opinion: '' },
   });
-  const type = useWatch({ control, name: 'type' });
-  const escalating = !canDecide && type !== 'RETRY';
+  const category = useWatch({ control, name: 'category' });
+  const chosen = useWatch({ control, name: 'type' });
+  const type = rejectTypeOf(category, priorRejections, chosen);
+  const escalating = !canDecide && category !== '' && type !== 'RETRY';
+  const typeOptions = REJECT_TYPES.map((value) => ({ value, label: t(`reject.types.${value}`) }));
 
-  const submit = handleSubmit(async ({ type, reason, opinion }) => {
+  const submit = handleSubmit(async ({ reason, opinion }) => {
     try {
       await onSubmit({ type, reason, ...(escalating && { opinion }) }, escalating);
     } catch (error) {
@@ -68,18 +87,49 @@ export function RejectForm({ nickname, stage = 'signup', onSubmit, onCancel }: R
 
   return (
     <form onSubmit={(e) => void submit(e)} noValidate className="flex flex-col gap-4">
-      <p className="break-words">
-        {t(`reject.${stage === 'dating' ? 'datingGuide' : 'typeGuide'}.${type}`, { nickname })}
-      </p>
-      <FormField label={t('reject.type')} htmlFor="type">
-        <Select
-          id="type"
-          options={REJECT_TYPES.map((value) => ({ value, label: t(`reject.types.${value}`) }))}
-          {...register('type')}
-        />
-      </FormField>
       <FormField
         label={t('reject.reason')}
+        htmlFor="category"
+        error={errors.category?.message}
+        required
+      >
+        <Select
+          id="category"
+          placeholder={t('reject.choose')}
+          invalid={!!errors.category}
+          options={REJECT_REASONS.filter((r) => r.stages.includes(stage)).map(({ code }) => ({
+            value: code,
+            label: t(`reject.reasons.${code}`),
+          }))}
+          {...register('category')}
+        />
+      </FormField>
+      <FormField label={t('reject.type')} htmlFor="type">
+        {category === 'OTHER' && priorRejections < 2 ? (
+          <Select id="type" options={typeOptions} {...register('type')} />
+        ) : category === 'OTHER' ? (
+          // 3번째부터는 바로 재신청을 고를 수 없다
+          <Select id="type" options={typeOptions.slice(1)} {...register('type')} />
+        ) : (
+          <Select
+            key="auto"
+            id="type"
+            disabled
+            value={category ? type : ''}
+            placeholder={t('reject.autoType')}
+            options={typeOptions}
+            onChange={() => {}}
+          />
+        )}
+      </FormField>
+      {category && (
+        <p className="break-words">
+          {t(`reject.${stage === 'dating' ? 'datingGuide' : 'typeGuide'}.${type}`, { nickname })}
+          {priorRejections >= 2 && ` ${t('reject.third')}`}
+        </p>
+      )}
+      <FormField
+        label={t('reject.description')}
         htmlFor="reason"
         error={errors.reason?.message}
         required

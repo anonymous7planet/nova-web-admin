@@ -21,7 +21,6 @@ import { Card } from '@/shared/ui/Card';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Pagination } from '@/shared/ui/Pagination';
-import { SortNote } from '@/shared/ui/SortNote';
 
 export default function ActivityLogPage() {
   const { t } = useTranslation('activityLog');
@@ -61,10 +60,12 @@ export default function ActivityLogPage() {
       ) : (
         <>
           <div className="flex items-center justify-between gap-2">
-            <p aria-live="polite" className="text-sm text-muted-foreground">
-              {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
-            </p>
-            <SortNote order="recent" />
+            <div>
+              <p aria-live="polite" className="text-sm text-muted-foreground">
+                {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
+              </p>
+              <p className="text-xs text-muted-foreground">{tc('sortNote.recent')}</p>
+            </div>
             <Button
               variant="outline"
               size="sm"

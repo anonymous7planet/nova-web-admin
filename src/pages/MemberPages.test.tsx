@@ -611,10 +611,12 @@ describe('가입 승인·반려', () => {
     expect(modal.getByText(/회원에게 그대로 보입니다/)).toBeInTheDocument();
     expect(modal.queryByText(/회원에게는 보이지 않습니다/)).not.toBeInTheDocument();
     await user.click(modal.getByRole('button', { name: '가입 반려' }));
-    expect(await modal.findByText('필수 입력 항목입니다.')).toBeInTheDocument();
+    // 사유와 설명을 모두 채워야 한다
+    expect(await modal.findAllByText('필수 입력 항목입니다.')).toHaveLength(2);
     expect(sent).toHaveLength(0);
 
-    await user.type(modal.getByLabelText(/반려 사유/), '사진을 바꿔 주세요');
+    await user.selectOptions(modal.getByLabelText(/^반려 사유/), '얼굴이 안 보임');
+    await user.type(modal.getByLabelText(/회원에게 보일 설명/), '사진을 바꿔 주세요');
     await user.click(modal.getByRole('button', { name: '가입 반려' }));
     expect(await screen.findByText('가입을 반려했습니다.')).toBeInTheDocument();
     expect(await screen.findByText('사진을 바꿔 주세요')).toBeInTheDocument();
@@ -628,9 +630,10 @@ describe('가입 승인·반려', () => {
     const { user } = renderAt('/members/uuid-1');
     await user.click(await screen.findByRole('button', { name: '가입 반려' }));
     const modal = within(screen.getByRole('dialog'));
-    await user.selectOptions(modal.getByLabelText('반려 종류'), '영구 반려');
+    await user.selectOptions(modal.getByLabelText(/^반려 사유/), '다른 사람의 사진 사용');
+    expect(modal.getByLabelText('반려 종류')).toHaveValue('PERMANENT');
     expect(modal.queryByLabelText(/관리자에게 전할 의견/)).not.toBeInTheDocument();
-    await user.type(modal.getByLabelText(/반려 사유/), '도용');
+    await user.type(modal.getByLabelText(/회원에게 보일 설명/), '도용');
     await user.click(modal.getByRole('button', { name: '가입 반려' }));
     expect(await screen.findByText('가입을 반려했습니다.')).toBeInTheDocument();
     expect(sent.at(-1)).toMatchObject({ type: 'PERMANENT', reason: '도용' });
@@ -642,8 +645,9 @@ describe('가입 승인·반려', () => {
     const { user } = renderAt('/members/uuid-1');
     await user.click(await screen.findByRole('button', { name: '가입 반려' }));
     const modal = within(screen.getByRole('dialog'));
+    await user.selectOptions(modal.getByLabelText(/^반려 사유/), '기타 (직접 씀)');
     await user.selectOptions(modal.getByLabelText('반려 종류'), '30일 뒤 다시 신청');
-    await user.type(modal.getByLabelText(/반려 사유/), '사진 도용 의심');
+    await user.type(modal.getByLabelText(/회원에게 보일 설명/), '사진 도용 의심');
     await user.click(modal.getByRole('button', { name: '관리자에게 올리기' }));
     expect(await modal.findByText('필수 입력 항목입니다.')).toBeInTheDocument();
     await user.type(modal.getByLabelText(/관리자에게 전할 의견/), '확인 부탁드립니다');

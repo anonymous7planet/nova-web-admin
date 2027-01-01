@@ -295,3 +295,29 @@ it('담당자가 아니면 누구 담당인지 알려 주고 처리 버튼이 �
   expect(await screen.findByText(/김매니저\(manager01\) 관리자 담당/)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: '가입 승인' })).not.toBeInTheDocument();
 });
+
+it('같은 단계의 3번째 반려는 바로 재신청 사유여도 30일이 된다', async () => {
+  signInAs('ROLE_ADMIN');
+  mockDetail();
+  server.use(
+    mock.post(`${ADMIN}/members/uuid-1/application/open`, () =>
+      HttpResponse.json(
+        ok({
+          editable: true,
+          assignee: null,
+          applications: [
+            application({ attemptNo: 3 }),
+            application({ attemptNo: 2, status: 'REJECTED' }),
+            application({ status: 'REJECTED' }),
+          ],
+        }),
+      ),
+    ),
+  );
+  const { user } = renderAt('/approvals/signup/uuid-1');
+  await user.click(await screen.findByRole('button', { name: '가입 반려' }));
+  const modal = within(screen.getByRole('dialog'));
+  await user.selectOptions(modal.getByLabelText(/^반려 사유/), '얼굴이 안 보임');
+  expect(modal.getByLabelText('반려 종류')).toHaveValue('DAYS30');
+  expect(modal.getByText(/3번째 반려부터/)).toBeInTheDocument();
+});
