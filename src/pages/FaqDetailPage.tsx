@@ -41,7 +41,7 @@ export default function FaqDetailPage() {
       </Link>
       {data ? (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="page-header flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold break-all">{data.question}</h1>
               <FaqStatusBadge visible={data.visible} />

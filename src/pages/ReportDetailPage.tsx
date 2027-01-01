@@ -40,7 +40,7 @@ export default function ReportDetailPage() {
       </Link>
       {data ? (
         <>
-          <div className="flex items-center gap-2">
+          <div className="page-header flex items-center gap-2">
             <h1 className="text-2xl font-bold">
               {t('detailTitle', { id: data.summary.reportId })}
             </h1>

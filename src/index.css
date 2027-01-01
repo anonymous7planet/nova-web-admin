@@ -94,3 +94,29 @@
     overflow-wrap: anywhere;
   }
 }
+
+/*
+ * 화면 제목 머리띠. 대시보드의 남색 띠와 같은 모양이다.
+ * 레이어 밖에 두어야 안쪽 글의 text-muted-foreground 보다 우선한다.
+ */
+.page-header {
+  border-radius: 1rem;
+  background: var(--color-ink);
+  color: white;
+  padding: 1.25rem;
+}
+.page-header p,
+.page-header span.text-muted-foreground {
+  color: rgb(255 255 255 / 0.7);
+}
+.page-header p a {
+  color: var(--color-star);
+}
+.page-header select {
+  color: var(--color-foreground);
+}
+@media (width >= 48rem) {
+  .page-header {
+    padding: 1.5rem 2rem;
+  }
+}

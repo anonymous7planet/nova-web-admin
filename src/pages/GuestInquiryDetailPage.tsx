@@ -39,7 +39,7 @@ export default function GuestInquiryDetailPage() {
       </Link>
       {data ? (
         <>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="page-header flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold">{t('guest.detailTitle', { no: data.inquiryNo })}</h1>
             <InquiryStatusBadges status={data.status} overdue={data.overdue} />
           </div>

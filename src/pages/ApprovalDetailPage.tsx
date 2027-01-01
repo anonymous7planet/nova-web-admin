@@ -87,7 +87,7 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
       </Link>
       {member.data && review.data ? (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="page-header flex flex-wrap items-center justify-between gap-3">
             <h1 className="min-w-0 text-2xl font-bold break-all">
               {nicknameOf(member.data.summary.nickname)}
             </h1>
