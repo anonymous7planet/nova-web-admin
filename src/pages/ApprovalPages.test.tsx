@@ -216,3 +216,32 @@ it('소개팅 심사는 증명사진을 따로 두고 다른 사진과 비교한
   expect(screen.getByRole('heading', { name: '증명사진' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: '소개팅 반려' })).toBeInTheDocument();
 });
+
+it('심사 상세에서 같은 상태의 이전·다음 신청으로 바로 넘어간다', async () => {
+  signInAs('ROLE_MANAGER');
+  mockDetail();
+  server.use(
+    mock.get(`${ADMIN}/signup-applications`, () =>
+      HttpResponse.json(
+        ok({
+          counts: {},
+          totalElements: 3,
+          content: ['uuid-0', 'uuid-1', 'uuid-2'].map((userUuid) => ({
+            ...application(),
+            userUuid,
+            nickname: userUuid,
+          })),
+        }),
+      ),
+    ),
+  );
+  renderAt('/approvals/signup/uuid-1');
+  expect(await screen.findByRole('link', { name: '이전 신청' })).toHaveAttribute(
+    'href',
+    '/approvals/signup/uuid-0',
+  );
+  expect(screen.getByRole('link', { name: '다음 신청' })).toHaveAttribute(
+    'href',
+    '/approvals/signup/uuid-2',
+  );
+});

@@ -49,6 +49,24 @@ export const useDecideAppeal = (stage: ReviewStage) =>
     approvalApi.decideAppeal(stage, request),
   );
 
+/** 같은 목록(상태 또는 이의)에서 앞뒤 신청의 회원. 목록의 앞 100건 안에서 찾는다 */
+export function useNeighbors(
+  stage: ReviewStage,
+  userUuid: string,
+  filter: Pick<ApplicationQuery, 'status' | 'appealOnly'> | undefined,
+) {
+  const query = { ...filter, page: 0, size: 100 };
+  const { data } = useQuery({
+    queryKey: ['members', 'applications', stage, query],
+    queryFn: () => approvalApi.list(stage, query),
+    enabled: filter !== undefined,
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+  const uuids = data?.content.map((item) => item.userUuid) ?? [];
+  const index = uuids.indexOf(userUuid);
+  return index < 0 ? {} : { previous: uuids[index - 1], next: uuids[index + 1] };
+}
+
 /** 다음에 심사할 신청의 회원. 없거나 목록을 못 받으면 `undefined` (이미 처리는 끝났으므로 알리지 않는다) */
 export const findNextApplication = (stage: ReviewStage, currentUuid: string) =>
   approvalApi

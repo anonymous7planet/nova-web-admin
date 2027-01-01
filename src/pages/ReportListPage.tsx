@@ -6,21 +6,26 @@ import { useTranslation } from 'react-i18next';
 import {
   REPORT_QUERY_DEFAULTS,
   ReportFilterForm,
+  REPORT_STATUSES,
   ReportTable,
   sanitizeReportQuery,
   useReports,
 } from '@/features/report';
+import { useReportTodoCounts } from '@/features/todo';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Pagination } from '@/shared/ui/Pagination';
+import { Tabs } from '@/shared/ui/Tabs';
+import { SortNote } from '@/shared/ui/SortNote';
 
 export default function ReportListPage() {
   const { t } = useTranslation('report');
   const { t: tc } = useTranslation();
   const f = useFormatter();
   const { params, set, setPage, reset } = useListParams(REPORT_QUERY_DEFAULTS);
+  const todoCounts = useReportTodoCounts();
   const query = useMemo(() => sanitizeReportQuery(params), [params]);
   const { data: page, error, refetch, isPlaceholderData } = useReports(query);
 
@@ -32,6 +37,30 @@ export default function ReportListPage() {
   }, [page, query.page, setPage]);
 
   const { page: _page, ...filters } = query;
+
+  const list =
+    error && !page ? (
+      <ErrorState message={error.message} onRetry={() => void refetch()} />
+    ) : (
+      <>
+        <p aria-live="polite" className="text-sm text-muted-foreground">
+          {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
+        </p>
+        <SortNote order="recent" />
+        <ReportTable
+          rows={page?.content}
+          className={isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
+        />
+        {page && (
+          <Pagination
+            page={page.page}
+            totalPages={page.totalPages}
+            onChange={(next) => setPage(next)}
+            className="justify-center"
+          />
+        )}
+      </>
+    );
 
   return (
     <div className="flex flex-col gap-4">
@@ -48,27 +77,19 @@ export default function ReportListPage() {
           onReset={reset}
         />
       </Card>
-      {error && !page ? (
-        <ErrorState message={error.message} onRetry={() => void refetch()} />
-      ) : (
-        <>
-          <p aria-live="polite" className="text-sm text-muted-foreground">
-            {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
-          </p>
-          <ReportTable
-            rows={page?.content}
-            className={isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
-          />
-          {page && (
-            <Pagination
-              page={page.page}
-              totalPages={page.totalPages}
-              onChange={(next) => setPage(next)}
-              className="justify-center"
-            />
-          )}
-        </>
-      )}
+      <Tabs
+        label={t('field.status')}
+        value={query.status || 'ALL'}
+        onChange={(status) => set({ status: status === 'ALL' ? '' : status })}
+        items={['ALL', ...REPORT_STATUSES].map((value) => ({
+          value,
+          label:
+            value === 'ALL'
+              ? t('all')
+              : `${t(`status.${value}`)}${todoCounts[value] ? ` ${f.number(todoCounts[value])}` : ''}`,
+          content: <div className="flex flex-col gap-4">{list}</div>,
+        }))}
+      />
     </div>
   );
 }

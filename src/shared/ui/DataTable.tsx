@@ -16,7 +16,7 @@
  * <DataTable caption="회원 목록" columns={columns} rows={data?.content}
  *   rowKey={(m) => m.userUuid} isLoading={isPending} />
  */
-import type { Key, ReactNode } from 'react';
+import type { Key, MouseEvent, ReactNode } from 'react';
 import { cn } from '@/shared/utils/cn';
 import { EmptyState } from './EmptyState';
 import { Skeleton } from './Skeleton';
@@ -44,9 +44,18 @@ export interface DataTableProps<T> {
   isLoading?: boolean;
   /** 로딩 중 회색 줄 수 (기본 5) */
   loadingRows?: number;
+  /** 한 줄 아무 곳이나 누르면 그 줄의 첫 링크(상세)로 간다 */
+  rowLink?: boolean;
   /** 빈 목록 안내 (기본 EmptyState) */
   empty?: ReactNode;
   className?: string;
+}
+
+/** 링크·버튼을 직접 눌렀거나 글자를 드래그해 고르는 중이면 그대로 둔다 */
+function openRowLink({ target, currentTarget }: MouseEvent<HTMLTableRowElement>) {
+  if ((target as Element).closest('a, button, input, select, label')) return;
+  if (window.getSelection()?.toString()) return;
+  currentTarget.querySelector('a')?.click();
 }
 
 const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' } as const;
@@ -61,6 +70,7 @@ export function DataTable<T>({
   loadingRows = 5,
   empty,
   className,
+  rowLink,
 }: DataTableProps<T>) {
   const loading = isLoading || rows === undefined;
   const isEmpty = !loading && rows.length === 0;
@@ -120,7 +130,11 @@ export function DataTable<T>({
           )}
           {!loading &&
             rows.map((row, rowIndex) => (
-              <tr key={rowKey(row)} className="hover:bg-muted">
+              <tr
+                key={rowKey(row)}
+                className={cn('hover:bg-muted', rowLink && 'cursor-pointer')}
+                onClick={rowLink ? openRowLink : undefined}
+              >
                 {columns.map((column) => (
                   <td
                     key={column.key}

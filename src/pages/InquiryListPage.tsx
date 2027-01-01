@@ -16,6 +16,7 @@ import { useListParams } from '@/shared/hooks/useListParams';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Pagination } from '@/shared/ui/Pagination';
+import { SortNote } from '@/shared/ui/SortNote';
 
 export default function InquiryListPage() {
   const { t } = useTranslation('inquiry');
@@ -57,6 +58,7 @@ export default function InquiryListPage() {
           <p aria-live="polite" className="text-sm text-muted-foreground">
             {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
           </p>
+          <SortNote order="unanswered" />
           <InquiryTable
             rows={page?.content}
             className={isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}

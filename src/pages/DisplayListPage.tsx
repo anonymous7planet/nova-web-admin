@@ -18,6 +18,7 @@ import { buttonVariants } from '@/shared/ui/buttonVariants';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Pagination } from '@/shared/ui/Pagination';
+import { SortNote } from '@/shared/ui/SortNote';
 
 export default function DisplayListPage() {
   const { t } = useTranslation('display');
@@ -68,6 +69,7 @@ export default function DisplayListPage() {
           <p aria-live="polite" className="text-sm text-muted-foreground">
             {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
           </p>
+          <SortNote order="registered" />
           <DisplayTable
             rows={page?.content}
             canEdit={canEdit}

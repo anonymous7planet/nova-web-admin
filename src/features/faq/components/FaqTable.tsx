@@ -92,6 +92,7 @@ export function FaqTable({ rows, canEdit, className }: FaqTableProps) {
   const { search } = useLocation();
   return (
     <DataTable
+      rowLink
       caption={t('list')}
       hideCaption
       columns={columnsOf(t, search, canEdit)}

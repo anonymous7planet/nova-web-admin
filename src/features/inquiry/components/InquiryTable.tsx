@@ -90,6 +90,7 @@ export function InquiryTable({ rows, className }: InquiryTableProps) {
   const { search } = useLocation();
   return (
     <DataTable
+      rowLink
       caption={t('list')}
       hideCaption
       columns={columnsOf(t, f, nicknameOf, search)}

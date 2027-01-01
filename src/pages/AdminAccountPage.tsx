@@ -18,6 +18,7 @@ import { useAuthStore } from '@/features/auth';
 import { Button } from '@/shared/ui/Button';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Modal } from '@/shared/ui/Modal';
+import { SortNote } from '@/shared/ui/SortNote';
 
 export default function AdminAccountPage() {
   const { t } = useTranslation('adminAccount');
@@ -40,12 +41,20 @@ export default function AdminAccountPage() {
       {error && !data ? (
         <ErrorState message={error.message} onRetry={() => void refetch()} />
       ) : (
-        <AccountTable
-          rows={data}
-          myLoginId={myLoginId}
-          onPasswordReset={setIssued}
-          onChangeRole={setChanging}
-        />
+        <>
+          {data && (
+            <>
+              <p className="text-sm text-muted-foreground">{t('total', { value: data.length })}</p>
+              <SortNote order="oldest" />
+            </>
+          )}
+          <AccountTable
+            rows={data}
+            myLoginId={myLoginId}
+            onPasswordReset={setIssued}
+            onChangeRole={setChanging}
+          />
+        </>
       )}
       <Modal
         open={creating}

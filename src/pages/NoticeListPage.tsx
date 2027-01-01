@@ -18,6 +18,7 @@ import { buttonVariants } from '@/shared/ui/buttonVariants';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Pagination } from '@/shared/ui/Pagination';
+import { SortNote } from '@/shared/ui/SortNote';
 
 export default function NoticeListPage() {
   const { t } = useTranslation('notice');
@@ -68,6 +69,7 @@ export default function NoticeListPage() {
           <p aria-live="polite" className="text-sm text-muted-foreground">
             {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
           </p>
+          <SortNote order="registered" />
           <NoticeTable
             rows={page?.content}
             canEdit={canEdit}

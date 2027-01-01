@@ -29,6 +29,7 @@ const PAGE_SIZE = 20;
 
 export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
   const { t } = useTranslation('member');
+  const { t: tc } = useTranslation();
   const f = useFormatter();
   const { params, set, setPage } = useListParams(DEFAULTS);
   const status = APPLICATION_STATUSES.find((s) => s === params.status) ?? 'WAITING';
@@ -48,6 +49,14 @@ export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
       <ErrorState message={error.message} onRetry={() => void refetch()} />
     ) : (
       <Card>
+        {data && (
+          <div className="mb-3">
+            <p className="text-sm text-muted-foreground">
+              {t('review.total', { value: f.number(data.totalElements) })}
+            </p>
+            <p className="text-xs text-muted-foreground">{tc('sortNote.joined')}</p>
+          </div>
+        )}
         <ApplicationTable stage={stage} rows={data?.content} />
         {data && (
           <Pagination

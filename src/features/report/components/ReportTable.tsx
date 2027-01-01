@@ -95,6 +95,7 @@ export function ReportTable({ rows, className }: ReportTableProps) {
   const { search } = useLocation();
   return (
     <DataTable
+      rowLink
       caption={t('list')}
       hideCaption
       columns={columnsOf(t, f, nicknameOf, search)}

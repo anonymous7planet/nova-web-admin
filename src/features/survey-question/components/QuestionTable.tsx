@@ -104,6 +104,7 @@ export function QuestionTable({ rows, canEdit, className }: QuestionTableProps) 
   const { search } = useLocation();
   return (
     <DataTable
+      rowLink
       caption={t('list')}
       hideCaption
       columns={columnsOf(t, search, canEdit)}

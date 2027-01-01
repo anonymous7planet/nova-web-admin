@@ -98,6 +98,7 @@ export function MemberTable({ rows, empty, hideServiceMode, className }: MemberT
   const columns = columnsOf(t, tc, f, nicknameOf, { listPath: pathname, listSearch: search });
   return (
     <DataTable
+      rowLink
       caption={t('list')}
       hideCaption
       columns={columns

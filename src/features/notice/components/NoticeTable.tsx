@@ -89,6 +89,7 @@ export function NoticeTable({ rows, canEdit, className }: NoticeTableProps) {
   const { search } = useLocation();
   return (
     <DataTable
+      rowLink
       caption={t('list')}
       hideCaption
       columns={columnsOf(t, search, canEdit)}

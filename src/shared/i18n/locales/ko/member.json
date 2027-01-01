@@ -222,6 +222,9 @@
     "REPORT_COUNT": "신고 많은 순"
   },
   "review": {
+    "previous": "이전 신청",
+    "next": "다음 신청",
+    "total": "전체 {{value}}건",
     "table": "가입 신청 목록",
     "nickname": "닉네임",
     "attempt": "신청 횟수",
@@ -251,8 +254,8 @@
     },
     "appealStatus": {
       "WAITING": "확인 대기",
-      "ACCEPTED": "받아들임",
-      "DECLINED": "받아들이지 않음"
+      "ACCEPTED": "인정",
+      "DECLINED": "기각"
     },
     "history": "심사 기록",
     "managerOpinion": "매니저 의견",

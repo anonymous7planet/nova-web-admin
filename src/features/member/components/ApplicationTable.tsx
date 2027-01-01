@@ -25,6 +25,7 @@ export function ApplicationTable({
 
   return (
     <DataTable
+      rowLink
       caption={t('review.table')}
       hideCaption
       rows={rows}

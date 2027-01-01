@@ -18,6 +18,7 @@ export { ApplicationTable } from './components/ApplicationTable';
 export { DecisionForm } from './components/DecisionForm';
 export {
   findNextApplication,
+  useNeighbors,
   useApplications,
   useDecideAppeal,
   useDecideRejection,

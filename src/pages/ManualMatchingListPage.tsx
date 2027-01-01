@@ -10,6 +10,7 @@ import { ErrorState } from '@/shared/ui/ErrorState';
 import { Pagination } from '@/shared/ui/Pagination';
 
 const QUERY_DEFAULTS: { page: number } = { page: 0 };
+import { SortNote } from '@/shared/ui/SortNote';
 
 export default function ManualMatchingListPage() {
   const { t } = useTranslation('manualMatching');
@@ -38,6 +39,7 @@ export default function ManualMatchingListPage() {
           <p aria-live="polite" className="text-sm text-muted-foreground">
             {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
           </p>
+          <SortNote order="recent" />
           <ManualMatchingTable
             rows={page?.content}
             className={isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}

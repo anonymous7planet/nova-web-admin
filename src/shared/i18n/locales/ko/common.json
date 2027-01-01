@@ -1,4 +1,12 @@
 {
+  "sortNote": {
+    "recent": "정렬: 최근 것부터",
+    "registered": "정렬: 최근에 등록한 것부터",
+    "screen": "정렬: 순서가 작은 것부터",
+    "joined": "정렬: 먼저 들어온 것부터",
+    "oldest": "정렬: 먼저 등록한 것부터",
+    "unanswered": "정렬: 답변 안 한 오래된 문의부터"
+  },
   "app": {
     "name": "Nova Admin",
     "description": "Nova 관리자 사이트"
