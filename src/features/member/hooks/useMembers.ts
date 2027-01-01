@@ -46,6 +46,30 @@ export function useMemberActivities(userUuid: string) {
   });
 }
 
+export function useStatusHistory(userUuid: string) {
+  return useQuery({
+    queryKey: [...MEMBERS_KEY, 'statusHistory', userUuid],
+    queryFn: () => memberApi.statusHistory(userUuid),
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+}
+
+export function useAccessDays(userUuid: string, page: number) {
+  return useQuery({
+    queryKey: [...MEMBERS_KEY, 'accessDays', userUuid, page],
+    queryFn: () => memberApi.accessDays(userUuid, page),
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+}
+
+export function useAccessLogs(userUuid: string, date: string) {
+  return useQuery({
+    queryKey: [...MEMBERS_KEY, 'accessLogs', userUuid, date],
+    queryFn: () => memberApi.accessLogs(userUuid, date),
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+}
+
 export function useResetPassword() {
   return useMutation({
     mutationFn: memberApi.resetPassword,

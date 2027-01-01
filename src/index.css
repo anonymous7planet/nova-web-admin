@@ -124,3 +124,22 @@
     padding: 1.5rem 2rem;
   }
 }
+
+/* 상세 화면: 맨 위는 왼쪽에 보라색 선이 있는 흰 카드, 구역 제목은 연한 보라색 띠 */
+.detail-head {
+  border-radius: 0.75rem;
+  border-left: 0.375rem solid var(--color-primary);
+  background: var(--color-card);
+  box-shadow: var(--shadow-sm);
+  padding: 1rem 1.25rem;
+}
+/* Card(기본 여백 1.25rem)의 제목 줄을 카드 폭 전체의 띠로 */
+.detail-bands section > div:first-child:has(> div > h2) {
+  margin: -1.25rem -1.25rem 0.75rem;
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-card));
+  padding: 0.75rem 1.25rem;
+}
+.detail-bands section > div:first-child > div > h2 {
+  color: var(--color-foreground);
+}

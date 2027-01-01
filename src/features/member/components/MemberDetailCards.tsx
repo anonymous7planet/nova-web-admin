@@ -11,6 +11,7 @@ import { useEnumCodes } from '@/shared/hooks/useEnumCodes';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { Badge } from '@/shared/ui/Badge';
 import { Card } from '@/shared/ui/Card';
+import { MemberName } from '@/shared/ui/MemberName';
 import { getAge } from '@/shared/utils/date';
 import type { MemberDetail } from '../model/types';
 import { InfoItem, InfoList } from './InfoList';
@@ -24,10 +25,13 @@ function CodeText({ name, value }: { name: string; value: string }) {
 export function MemberDetailCards({
   member,
   compareIdPhoto = false,
+  revealName = false,
 }: {
   member: MemberDetail;
   /** 소개팅 심사처럼 증명사진을 따로 두고 비교할 때 */
   compareIdPhoto?: boolean;
+  /** 이름 항목에 "이름 보기"를 둘 때 (회원 상세) */
+  revealName?: boolean;
 }) {
   const { t } = useTranslation('member');
   const { t: tc } = useTranslation();
@@ -107,7 +111,20 @@ export function MemberDetailCards({
       )}
       <Card as="section" title={t('detail.account')}>
         <InfoList>
-          <InfoItem label={t('field.name')}>{account.name}</InfoItem>
+          <InfoItem label={t('field.name')}>
+            {revealName && summary.name ? (
+              <MemberName {...summary}>
+                {(_, button, shownName) => (
+                  <span className="flex flex-wrap items-center gap-2">
+                    {shownName ?? account.name}
+                    {button}
+                  </span>
+                )}
+              </MemberName>
+            ) : (
+              account.name
+            )}
+          </InfoItem>
           <InfoItem label={t('detail.email')}>{account.email}</InfoItem>
           <InfoItem label={t('detail.phoneNumber')}>{account.phoneNumber}</InfoItem>
           <InfoItem label={t('detail.region')}>

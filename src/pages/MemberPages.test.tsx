@@ -351,7 +351,7 @@ describe('회원 상세', () => {
     const { router, user } = renderAt('/members?status=NORMAL');
     await user.click(await screen.findByRole('link', { name: '별빛여행자' }));
 
-    expect(await screen.findByRole('heading', { name: '별빛여행자 (홍*동)' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '별빛여행자' })).toBeInTheDocument();
     for (const text of ['us**@example.com', '010****5678', '서울 강남구', '카카오', '175.5cm']) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
@@ -391,7 +391,7 @@ describe('회원 상세', () => {
       }),
     );
     renderAt('/members/uuid-1');
-    await screen.findByRole('heading', { name: '별빛여행자 (홍*동)' });
+    await screen.findByRole('heading', { name: '별빛여행자' });
     const valueOf = (label: string) => screen.getByText(label).nextElementSibling;
     for (const label of ['키', 'MBTI', '혈액형', '종교', '최종 학력', '직업군', '흡연', '관심사']) {
       expect(valueOf(label)).toHaveTextContent(/^없음$/);
@@ -548,7 +548,7 @@ describe('로그인 기기', () => {
     );
     renderAt('/members/uuid-1');
     expect(await screen.findByText('기기 조회 실패')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '별빛여행자 (홍*동)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '별빛여행자' })).toBeInTheDocument();
   });
 });
 
@@ -771,7 +771,7 @@ describe('이용 서비스', () => {
     mockDetail(memberDetail({ summary: off }));
     renderAt('/members/uuid-1');
     expect(await screen.findByText('소개팅/맞선 안 함')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '별빛여행자 (홍*동)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '별빛여행자' })).toBeInTheDocument();
   });
 });
 
@@ -1074,5 +1074,72 @@ describe('회원 상세의 활동 정보와 비밀번호 초기화', () => {
     expect(
       await screen.findByText('맞선 회원의 상세는 관리자 이상만 볼 수 있습니다.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('회원 상세의 탭', () => {
+  it('처음에는 전체를 보여 주고, 탭을 고르면 그 구역만 보여 준다', async () => {
+    signInAs('ROLE_MANAGER');
+    mockDetail();
+    server.use(
+      mock.get(`${MEMBERS}/uuid-1/status-history`, () =>
+        HttpResponse.json(
+          ok([
+            {
+              changedAt: '2026-12-02T09:00:00',
+              from: 'PENDING',
+              to: 'NORMAL',
+              reason: null,
+              actorLoginId: 'admin01',
+            },
+          ]),
+        ),
+      ),
+    );
+    const { user, router } = renderAt('/members/uuid-1');
+    expect(await screen.findByText('가입 대기 → 정상')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: '전체' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('region', { name: '계정' })).toBeInTheDocument();
+    // 설문 답은 관리자 이상만 본다
+    expect(screen.queryByRole('tab', { name: '설문' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: '상태 이력' }));
+    expect(router.state.location.search).toBe('?tab=history');
+    expect(screen.queryByRole('region', { name: '계정' })).not.toBeInTheDocument();
+  });
+
+  it('접속 기록은 날짜를 누르면 그날의 기록을 창으로 보여 준다', async () => {
+    signInAs('ROLE_ADMIN');
+    mockDetail();
+    server.use(
+      mock.get(`${MEMBERS}/uuid-1/access-days`, () =>
+        HttpResponse.json(
+          ok({
+            content: [{ date: '2026-12-20', count: 2, lastAt: '2026-12-20T18:00:00' }],
+            page: 0,
+            size: 5,
+            totalElements: 1,
+            totalPages: 1,
+          }),
+        ),
+      ),
+      mock.get(`${MEMBERS}/uuid-1/access-days/2026-12-20`, () =>
+        HttpResponse.json(
+          ok([
+            {
+              loggedAt: '2026-12-20T18:00:00',
+              deviceId: 'phone-9',
+              deviceType: 'ANDROID',
+              appVersion: '1.0.0',
+              ipAddress: '10.0.0.1',
+            },
+          ]),
+        ),
+      ),
+    );
+    const { user } = renderAt('/members/uuid-1?tab=access');
+    await user.click(await screen.findByRole('button', { name: /2026.*2회/ }));
+    const dialog = await screen.findByRole('dialog', { name: /접속 기록$/ });
+    expect(await within(dialog).findByText('IP 10.0.0.1')).toBeInTheDocument();
   });
 });

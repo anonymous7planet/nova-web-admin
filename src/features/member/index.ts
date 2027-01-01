@@ -27,5 +27,5 @@ export {
 export type { ApplicationStatus, ReviewStage } from './model/approval';
 export { APPLICATION_STATUSES, REVIEW_STAGES } from './model/approval';
 export { AssigneeSelect } from './components/AssigneeSelect';
-export { MemberActivityCards } from './components/MemberActivityCards';
+export { MemberTabs } from './components/MemberTabs';
 export { PasswordResetAction } from './components/PasswordResetAction';

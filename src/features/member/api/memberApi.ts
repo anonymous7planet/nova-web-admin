@@ -8,6 +8,8 @@
  * | get | GET /api/member/v1/admin/members/{userUuid} |
  * | suspend | POST /api/member/v1/admin/members/{userUuid}/suspend |
  * | activities | GET /api/member/v1/admin/members/{userUuid}/activities |
+ * | statusHistory | GET /api/member/v1/admin/members/{userUuid}/status-history |
+ * | accessDays·accessLogs | GET /api/member/v1/admin/members/{userUuid}/access-days[/{date}] |
  * | resetPassword | POST /api/auth/v1/admin/users/{userUuid}/password/reset |
  * | resume | POST /api/member/v1/admin/members/{userUuid}/resume |
  * | approve | POST /api/member/v1/admin/members/{userUuid}/approve |
@@ -21,7 +23,7 @@
  */
 import { http } from '@/shared/api/http';
 import type { NovaPagingResponse } from '@/shared/api/types';
-import type { MemberActivities } from '../model/activity';
+import type { AccessDay, AccessLog, MemberActivities, StatusChange } from '../model/activity';
 import { toRequestParams, type MemberQuery } from '../model/memberQuery';
 import type {
   MemberDetail,
@@ -56,6 +58,14 @@ export const memberApi = {
     http.post<void>(`${ofMember(userUuid)}/suspend`, { reason }),
   /** 활동 정보. 볼 때마다 활동 기록이 남는다 */
   activities: (userUuid: string) => http.get<MemberActivities>(`${ofMember(userUuid)}/activities`),
+  statusHistory: (userUuid: string) =>
+    http.get<StatusChange[]>(`${ofMember(userUuid)}/status-history`),
+  accessDays: (userUuid: string, page: number) =>
+    http.get<NovaPagingResponse<AccessDay>>(`${ofMember(userUuid)}/access-days`, {
+      params: { page },
+    }),
+  accessLogs: (userUuid: string, date: string) =>
+    http.get<AccessLog[]>(`${ofMember(userUuid)}/access-days/${encodeURIComponent(date)}`),
   resetPassword: ({ userUuid, reason }: { userUuid: string; reason: string }) =>
     http.post<void, { reason: string }>(
       `/api/auth/v1/admin/users/${encodeURIComponent(userUuid)}/password/reset`,

@@ -23,7 +23,7 @@ interface MemberNameProps {
   /** 가린 이름. 개인정보를 지운 회원이면 null */
   name: string | null | undefined;
   /** 글자와 버튼을 따로 놓을 때 */
-  children?: (text: string, button: ReactNode) => ReactNode;
+  children?: (text: string, button: ReactNode, shownName: string | null) => ReactNode;
 }
 
 export function MemberName(props: MemberNameProps) {
@@ -83,7 +83,7 @@ function Reveal({ userUuid, nickname, name, children }: MemberNameProps) {
     </>
   );
 
-  if (children) return children(text, button);
+  if (children) return children(text, button, shown ?? null);
   return (
     <span className="flex flex-wrap items-center gap-2">
       {text}
