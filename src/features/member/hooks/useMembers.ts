@@ -38,6 +38,22 @@ export function useMember(userUuid: string) {
   });
 }
 
+export function useMemberActivities(userUuid: string) {
+  return useQuery({
+    queryKey: [...MEMBERS_KEY, 'activities', userUuid],
+    queryFn: () => memberApi.activities(userUuid),
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+}
+
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: memberApi.resetPassword,
+    // 입력 오류는 사유 폼에서 보여 준다
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+}
+
 export function useMemberPhoto(url: string) {
   return useQuery({
     queryKey: ['memberPhoto', url],

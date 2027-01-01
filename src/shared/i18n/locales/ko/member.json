@@ -318,5 +318,35 @@
     "WAITING": "승인 대기",
     "REJECTED": "반려",
     "APPROVED": "승인"
+  },
+  "forbidden": "맞선 회원의 상세는 관리자 이상만 볼 수 있습니다.",
+  "activity": {
+    "preference": "이상형",
+    "preferenceOptional": "이상형이 필수가 아닌 회원입니다.",
+    "ageUnit": "세",
+    "counts": "소개·친구",
+    "recommendations": "소개받은 수",
+    "friends": "지금 친구",
+    "friendRequestsSent": "보낸 친구 요청",
+    "friendRequestsReceived": "받은 친구 요청",
+    "blocks": "차단한 수",
+    "signupHistory": "가입 승인 기록",
+    "datingHistory": "소개팅 승인 기록",
+    "reportsReceived": "받은 신고",
+    "reportsMade": "한 신고",
+    "sanctions": "제재",
+    "cancelled": "취소됨",
+    "inquiries": "문의",
+    "survey": "설문 답",
+    "choice": "{{value}}번 선택"
+  },
+  "password": {
+    "action": "비밀번호 초기화",
+    "description": "{{nickname}}님의 지금 비밀번호를 쓸 수 없게 하고 모든 기기에서 로그아웃시킵니다. 로그인 잠금은 풀립니다. 회원은 안내 메일을 받고 '비밀번호 찾기'로 새로 정합니다.",
+    "reason": "초기화 이유",
+    "hint": "활동 기록에 남습니다.",
+    "confirmTitle": "비밀번호를 초기화할까요?",
+    "confirm": "{{nickname}}님은 '비밀번호 찾기'로 새 비밀번호를 정해야 로그인할 수 있습니다.",
+    "done": "비밀번호를 초기화했습니다."
   }
 }

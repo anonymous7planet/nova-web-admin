@@ -1,20 +1,23 @@
 /**
- * 회원 상세 화면 (`/members/:userUuid`, 매니저 이상). 가입 승인·반려, 메모, 강제 로그아웃은 매니저도, 정지·해제는 관리자 이상만 할 수 있다.
+ * 회원 상세 화면 (`/members/:userUuid`, 매니저 이상. 맞선 회원은 관리자 이상). 가입 승인·반려, 메모, 강제 로그아웃은 매니저도, 정지·해제는 관리자 이상만 할 수 있다.
  */
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router';
 import { ManualMatchingButton } from '@/features/manual-matching';
 import {
   ApprovalActions,
+  MemberActivityCards,
   MemberDetailCards,
   MemberLinks,
   MemberStatusBadge,
   MemoCard,
+  PasswordResetAction,
   ServiceModeText,
   SessionCard,
   SuspensionActions,
   useMember,
 } from '@/features/member';
+import { isNovaApiError } from '@/shared/api/NovaApiError';
 import { useNickname } from '@/shared/hooks/useNickname';
 import { buttonVariants } from '@/shared/ui/buttonVariants';
 import { Card } from '@/shared/ui/Card';
@@ -62,6 +65,7 @@ export default function MemberDetailPage() {
           </div>
           <MemberLinks userUuid={data.summary.userUuid} />
           <MemberDetailCards member={data} />
+          <MemberActivityCards userUuid={data.summary.userUuid} />
           <MemoCard
             key={data.summary.userUuid}
             userUuid={data.summary.userUuid}
@@ -71,11 +75,18 @@ export default function MemberDetailPage() {
           <div className="flex flex-wrap justify-end gap-2">
             <ManualMatchingButton userUuid={data.summary.userUuid} status={data.summary.status} />
             <ApprovalActions member={data.summary} />
+            <PasswordResetAction member={data} />
             <SuspensionActions member={data.summary} />
           </div>
         </>
       ) : error ? (
-        <ErrorState message={error.message} onRetry={() => void refetch()} />
+        <ErrorState
+          message={
+            // 매니저는 맞선 회원의 상세를 볼 수 없다
+            isNovaApiError(error) && error.status === 403 ? t('forbidden') : error.message
+          }
+          onRetry={() => void refetch()}
+        />
       ) : (
         <Card>
           <SkeletonArea>

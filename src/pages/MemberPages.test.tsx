@@ -975,3 +975,104 @@ describe('회원 메모', () => {
     expect(await screen.findByText('메모가 없습니다.')).toBeInTheDocument();
   });
 });
+
+describe('회원 상세의 활동 정보와 비밀번호 초기화', () => {
+  const activities = {
+    preference: { minAge: 24, maxAge: 30, cities: ['서울'] },
+    preferenceRequired: true,
+    signupApplications: [],
+    datingApplications: [],
+    counts: {
+      recommendations: 3,
+      friendRequestsSent: 1,
+      friendRequestsReceived: 2,
+      friends: 1,
+      blocks: 0,
+    },
+    reportsMade: [],
+    reportsReceived: [
+      {
+        reportId: 5,
+        reason: 'SPAM',
+        description: '<b>광고</b>',
+        status: 'RECEIVED',
+        reportedAt: '2026-12-01T10:00:00',
+      },
+    ],
+    sanctions: [],
+    inquiries: [],
+    surveyAnswers: null,
+  };
+  const withProvider = (loginProvider: string) => {
+    const detail = memberDetail();
+    return {
+      ...detail,
+      info: { ...detail.info, account: { ...detail.info.account, loginProvider } },
+    };
+  };
+  const mockActivities = () =>
+    server.use(mock.get(`${MEMBERS}/uuid-1/activities`, () => HttpResponse.json(ok(activities))));
+
+  it('활동 정보를 보여 주고, 매니저에게는 설문과 초기화 버튼이 없다', async () => {
+    signInAs('ROLE_MANAGER');
+    mockDetail(withProvider('LOCAL'));
+    mockActivities();
+    renderAt('/members/uuid-1');
+    expect(await screen.findByRole('link', { name: '스팸·광고' })).toHaveAttribute(
+      'href',
+      '/reports/5',
+    );
+    expect(screen.getByText('<b>광고</b>')).toBeInTheDocument();
+    expect(screen.getByText('24~30세')).toBeInTheDocument();
+    expect(screen.queryByText('설문 답')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '비밀번호 초기화' })).not.toBeInTheDocument();
+  });
+
+  it('관리자는 이유를 적고 확인하면 비밀번호를 초기화한다', async () => {
+    signInAs('ROLE_ADMIN');
+    mockDetail(withProvider('LOCAL'));
+    mockActivities();
+    const sent: unknown[] = [];
+    server.use(
+      mock.post(API('/api/auth/v1/admin/users/uuid-1/password/reset'), async ({ request }) => {
+        sent.push(((await request.json()) as { body: unknown }).body);
+        return HttpResponse.json(ok(null));
+      }),
+    );
+    const { user } = renderAt('/members/uuid-1');
+    await user.click(await screen.findByRole('button', { name: '비밀번호 초기화' }));
+    await user.type(screen.getByLabelText(/^초기화 이유/), '도용 의심');
+    await user.click(
+      within(screen.getByRole('dialog', { name: '비밀번호 초기화' })).getByRole('button', {
+        name: '비밀번호 초기화',
+      }),
+    );
+    expect(sent).toHaveLength(0);
+    const confirm = await screen.findByRole('dialog', { name: '비밀번호를 초기화할까요?' });
+    await user.click(within(confirm).getByRole('button', { name: '비밀번호 초기화' }));
+    expect(await screen.findByText('비밀번호를 초기화했습니다.')).toBeInTheDocument();
+    expect(sent).toEqual([{ reason: '도용 의심' }]);
+  });
+
+  it('소셜 로그인 회원은 초기화 버튼이 없다', async () => {
+    signInAs('ROLE_ADMIN');
+    mockDetail(withProvider('KAKAO'));
+    mockActivities();
+    renderAt('/members/uuid-1');
+    await screen.findByRole('link', { name: '스팸·광고' });
+    expect(screen.queryByRole('button', { name: '비밀번호 초기화' })).not.toBeInTheDocument();
+  });
+
+  it('매니저가 맞선 회원을 열면 안내한다', async () => {
+    signInAs('ROLE_MANAGER');
+    server.use(
+      mock.get(`${MEMBERS}/uuid-1`, () =>
+        HttpResponse.json(fail({ code: 'COMMON-403-01' }), { status: 403 }),
+      ),
+    );
+    renderAt('/members/uuid-1');
+    expect(
+      await screen.findByText('맞선 회원의 상세는 관리자 이상만 볼 수 있습니다.'),
+    ).toBeInTheDocument();
+  });
+});

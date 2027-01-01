@@ -5,12 +5,19 @@ import { Card } from '@/shared/ui/Card';
 import { Rows } from '@/shared/ui/Rows';
 import type { Application } from '../model/approval';
 
-export function ApplicationHistory({ applications }: { applications: readonly Application[] }) {
+export function ApplicationHistory({
+  applications,
+  title,
+}: {
+  applications: readonly Application[];
+  /** 없으면 "심사 기록" */
+  title?: string;
+}) {
   const { t } = useTranslation('member');
   const f = useFormatter();
 
   return (
-    <Card as="section" title={t('review.history')}>
+    <Card as="section" title={title ?? t('review.history')}>
       <ul className="flex flex-col gap-4">
         {applications.map((a) => (
           <li key={a.attemptNo} className="border-b pb-4 last:border-0 last:pb-0">
