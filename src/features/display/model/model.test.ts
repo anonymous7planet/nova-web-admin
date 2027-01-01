@@ -98,6 +98,10 @@ it('일시는 시간대를 바꾸지 않고 서버 형식으로, 빈 글자는 n
     siteName: 'Nova앱',
     status: 'HIDDEN',
     visible: false,
+    imageUrl: null,
+    imageUrlEn: null,
+    imageUrlJa: null,
+    imageUrlZh: null,
   };
   expect(toFormValues(response)).toEqual(VALID);
 });

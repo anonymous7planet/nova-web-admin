@@ -17,6 +17,11 @@ const DISPLAYS = API('/api/system/v1/admin/displays');
 
 const display = (overrides: Record<string, unknown> = {}) => ({
   displayId: 7,
+  contentType: 'TEXT',
+  imageUrl: null,
+  imageUrlEn: null,
+  imageUrlJa: null,
+  imageUrlZh: null,
   site: 'NOVA_APP',
   siteName: 'Nova앱',
   shape: 'CENTER_POPUP',
@@ -211,6 +216,7 @@ describe('팝업·배너 등록', () => {
       [
         'create',
         {
+          contentType: 'TEXT',
           site: 'NOVA_WEB',
           shape: 'CENTER_POPUP',
           audience: 'ALL',
@@ -285,8 +291,53 @@ describe('팝업·배너 수정', () => {
     await user.click(screen.getByRole('button', { name: '저장' }));
     expect(await screen.findByText('수정했습니다.')).toBeInTheDocument();
     expect(await screen.findByRole('table', { name: '언어별 내용' })).toBeInTheDocument();
-    const { displayId, siteName, status, visible, ...values } = display();
+    const { displayId, siteName, status, visible, ...rest } = display();
+    // 이미지 주소는 저장 요청에 담지 않는다
+    const { imageUrl: _ko, imageUrlEn: _en, imageUrlJa: _ja, imageUrlZh: _zh, ...values } = rest;
     expect([siteName, status, visible]).toEqual(['Nova앱', 'HIDDEN', false]);
     expect(sent).toEqual([['update', String(displayId), { ...values, titleJa: null }]]);
   });
+});
+
+it('이미지 종류는 한국어 이미지를 골라야 하고, 등록한 뒤 이미지를 올린다', async () => {
+  tokenStore.setTokens({ ...tokenInfo(), accessToken: accessTokenOf('ROLE_ADMIN') });
+  const { sent } = mockApi(display({ contentType: 'IMAGE' }));
+  server.use(
+    mock.put(`${DISPLAYS}/:id/images/:lang`, ({ params }) => {
+      sent.push(['image', params.id, params.lang]);
+      return HttpResponse.json(ok(display({ contentType: 'IMAGE' })));
+    }),
+  );
+  const { user } = renderWithProviders(
+    <>
+      <Routes>
+        <Route path="/displays/new" element={<DisplayCreatePage />} />
+        <Route path="/displays/:displayId" element={<p>상세</p>} />
+      </Routes>
+      <Toaster />
+    </>,
+    { route: '/displays/new' },
+  );
+  await user.selectOptions(screen.getByLabelText('종류'), '이미지');
+  expect(screen.queryByLabelText('한국어 본문')).not.toBeInTheDocument();
+  await user.selectOptions(screen.getByLabelText(/^사이트/), 'NOVA_APP');
+  await user.type(screen.getByLabelText(/^한국어 제목/), '안내');
+  await user.type(screen.getByLabelText(/^영어 제목/), 'Notice');
+  fireEvent.change(screen.getByLabelText(/^시작 일시/), { target: { value: '2027-01-02T10:00' } });
+  fireEvent.change(screen.getByLabelText(/^종료 일시/), { target: { value: '2027-01-03T10:00' } });
+  await user.click(screen.getByRole('button', { name: '등록' }));
+  expect(await screen.findByText('한국어 이미지를 골라 주세요.')).toBeInTheDocument();
+  expect(sent).toHaveLength(0);
+  expect(screen.getByLabelText(/^영어 이미지/)).toHaveAccessibleName('영어 이미지');
+
+  await user.upload(
+    screen.getByLabelText(/^한국어 이미지/),
+    new File(['x'], 'a.png', { type: 'image/png' }),
+  );
+  await user.click(screen.getByRole('button', { name: '등록' }));
+  expect(await screen.findByText('상세')).toBeInTheDocument();
+  expect(sent).toEqual([
+    ['create', expect.objectContaining({ contentType: 'IMAGE', content: null, linkUrl: null })],
+    ['image', '7', 'ko'],
+  ]);
 });

@@ -7,12 +7,17 @@ export type DisplayShape = (typeof DISPLAY_SHAPES)[number];
 export const DISPLAY_AUDIENCES = ['ALL', 'GUEST', 'MEMBER'] as const;
 export type DisplayAudience = (typeof DISPLAY_AUDIENCES)[number];
 
+/** 종류: 글, 이미지. 등록한 뒤에는 바꿀 수 없다 */
+export const DISPLAY_CONTENT_TYPES = ['TEXT', 'IMAGE'] as const;
+export type DisplayContentType = (typeof DISPLAY_CONTENT_TYPES)[number];
+
 /** 서버가 켜짐 여부와 기간으로 계산한다: 꺼짐, 예약, 노출 중, 종료 */
 export const DISPLAY_STATUSES = ['HIDDEN', 'SCHEDULED', 'ACTIVE', 'ENDED'] as const;
 export type DisplayStatus = (typeof DISPLAY_STATUSES)[number];
 
 /** `AdminDisplayDto.SaveRequest`: 수정은 통째로 바뀐다. null 을 보낸 글자는 지워진다 */
 export interface SaveRequest {
+  contentType: DisplayContentType;
   site: string;
   shape: DisplayShape;
   audience: DisplayAudience;
@@ -44,4 +49,9 @@ export interface DisplayResponse extends SaveRequest {
   siteName: string;
   status: DisplayStatus;
   visible: boolean;
+  /** 한국어 이미지 주소. 없으면 null. 로그인 헤더가 필요해 `<img src>` 로 바로 못 부른다 */
+  imageUrl: string | null;
+  imageUrlEn: string | null;
+  imageUrlJa: string | null;
+  imageUrlZh: string | null;
 }

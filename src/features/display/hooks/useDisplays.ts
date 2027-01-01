@@ -1,6 +1,7 @@
 /** 팝업·배너 조회·변경 훅 (TanStack Query) */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { displayApi } from '../api/displayApi';
+import type { ImageChanges } from '../model/displayImage';
 import type { DisplayQuery } from '../model/displayQuery';
 
 const DISPLAYS_KEY = ['displays'];
@@ -46,6 +47,20 @@ export function useCreateDisplay() {
 export function useUpdateDisplay() {
   return useMutation({
     mutationFn: displayApi.update,
+    onSettled: useRefreshDisplays(),
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+}
+
+/** 언어별 이미지를 차례로 올리거나 지운다. 실패는 부른 쪽에서 알린다 */
+export function useSaveDisplayImages() {
+  return useMutation({
+    mutationFn: async ({ displayId, changes }: { displayId: number; changes: ImageChanges }) => {
+      for (const [lang, file] of Object.entries(changes)) {
+        if (file) await displayApi.uploadImage(displayId, lang, file);
+        else if (file === null) await displayApi.deleteImage(displayId, lang);
+      }
+    },
     onSettled: useRefreshDisplays(),
     meta: SHOW_ERROR_ON_PAGE,
   });

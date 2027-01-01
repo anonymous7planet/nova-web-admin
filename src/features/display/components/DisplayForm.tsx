@@ -7,6 +7,7 @@
  * @example <DisplayForm display={display} onDone={back} onCancel={back} />
  */
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -22,7 +23,7 @@ import { Input } from '@/shared/ui/Input';
 import { Select } from '@/shared/ui/Select';
 import { Textarea } from '@/shared/ui/Textarea';
 import { LANGUAGES, SITES, type Language } from '@/shared/utils/siteContent';
-import { useCreateDisplay, useUpdateDisplay } from '../hooks/useDisplays';
+import { useCreateDisplay, useSaveDisplayImages, useUpdateDisplay } from '../hooks/useDisplays';
 import {
   BUTTON_MAX,
   CONTENT_MAX,
@@ -34,7 +35,14 @@ import {
   toSaveRequest,
   type DisplayFormValues,
 } from '../model/displayForm';
-import { DISPLAY_AUDIENCES, DISPLAY_SHAPES, type DisplayResponse } from '../model/types';
+import type { ImageChanges } from '../model/displayImage';
+import {
+  DISPLAY_AUDIENCES,
+  DISPLAY_CONTENT_TYPES,
+  DISPLAY_SHAPES,
+  type DisplayResponse,
+} from '../model/types';
+import { DisplayImageFields } from './DisplayImageFields';
 
 export interface DisplayFormProps {
   /** 수정할 팝업·배너. 없으면 등록 */
@@ -55,6 +63,9 @@ export function DisplayForm({ display, onDone, onCancel }: DisplayFormProps) {
   const { t: tc } = useTranslation();
   const create = useCreateDisplay();
   const update = useUpdateDisplay();
+  const saveImages = useSaveDisplayImages();
+  const [images, setImages] = useState<ImageChanges>({});
+  const [imageErrors, setImageErrors] = useState<Partial<Record<string, string>>>({});
   const defaultValues = display ? toFormValues(display) : EMPTY_FORM;
   const {
     register,
@@ -63,8 +74,11 @@ export function DisplayForm({ display, onDone, onCancel }: DisplayFormProps) {
     setError,
     formState: { errors, isDirty },
   } = useForm<DisplayFormValues>({ resolver: zodResolver(displaySchema), defaultValues });
-  const allowLeave = useUnsavedChanges(isDirty);
-  const isPopup = useWatch({ control, name: 'shape' }) !== 'TOP_BANNER';
+  const isImage = useWatch({ control, name: 'contentType' }) === 'IMAGE';
+  const shape = useWatch({ control, name: 'shape' });
+  const isPopup = shape !== 'TOP_BANNER';
+  const imagesChanged = isImage && Object.keys(images).length > 0;
+  const allowLeave = useUnsavedChanges(isDirty || imagesChanged);
 
   const sites: { value: string; label: string }[] = SITES.map((value) => ({
     value,
@@ -76,12 +90,27 @@ export function DisplayForm({ display, onDone, onCancel }: DisplayFormProps) {
   }
 
   const onSubmit = handleSubmit(async (values) => {
+    if (values.contentType === 'IMAGE' && !images.ko && !display?.imageUrl) {
+      setImageErrors((current) => ({ ...current, ko: t('image.required') }));
+      return;
+    }
     const request = toSaveRequest(values);
     try {
       const saved = display
         ? await update.mutateAsync({ displayId: display.displayId, request })
         : await create.mutateAsync(request);
-      toast.success(t(display ? 'form.updated' : 'form.created'));
+      let imagesSaved = true;
+      if (values.contentType === 'IMAGE') {
+        try {
+          await saveImages.mutateAsync({ displayId: saved.displayId, changes: images });
+        } catch (error) {
+          // 글자는 이미 저장됐으므로 상세로 가고, 이미지는 수정에서 다시 올린다
+          imagesSaved = false;
+          handleApiError(error);
+        }
+      }
+      if (imagesSaved) toast.success(t(display ? 'form.updated' : 'form.created'));
+      else toast.error(t('image.failed'));
       allowLeave();
       onDone(saved);
     } catch (error) {
@@ -101,6 +130,19 @@ export function DisplayForm({ display, onDone, onCancel }: DisplayFormProps) {
     <form onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-4">
       <Card as="section" title={t('detail.settings')}>
         <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <FormField label={t('field.contentType')} htmlFor="contentType">
+            {/* 등록한 뒤에는 바꿀 수 없다. 값은 폼의 처음 값 그대로 보낸다 */}
+            <Select
+              id="contentType"
+              options={DISPLAY_CONTENT_TYPES.map((value) => ({
+                value,
+                label: t(`contentType.${value}`),
+              }))}
+              {...(display
+                ? { disabled: true, value: display.contentType }
+                : register('contentType'))}
+            />
+          </FormField>
           <FormField label={t('field.site')} htmlFor="site" error={errors.site?.message} required>
             <Select
               id="site"
@@ -217,55 +259,75 @@ export function DisplayForm({ display, onDone, onCancel }: DisplayFormProps) {
         </div>
       </Card>
 
-      <Card as="section" title={t('form.contents')} description={t('form.contentsHint')}>
-        <div className="grid items-start gap-4 sm:grid-cols-2">
-          {LANGUAGES.map(({ code, suffix, main }) => {
-            const name = `content${suffix}` as const;
-            return (
-              <FormField
-                key={name}
-                label={labelOf(code, t('field.content'))}
-                htmlFor={name}
-                error={errors[name]?.message}
-                required={main && isPopup}
-              >
-                <Textarea
-                  id={name}
-                  maxLength={CONTENT_MAX}
-                  // 처음 글자 수를 세는 데 쓴다
-                  defaultValue={defaultValues[name]}
-                  invalid={!!errors[name]}
-                  {...register(name)}
-                />
-              </FormField>
-            );
-          })}
-        </div>
-      </Card>
+      {isImage ? (
+        <Card as="section" title={t('form.images')} description={t(`image.size.${shape}`)}>
+          <DisplayImageFields
+            display={display}
+            shape={shape}
+            changes={images}
+            errors={imageErrors}
+            onChange={(next, nextErrors) => {
+              setImages(next);
+              setImageErrors(nextErrors);
+            }}
+          />
+        </Card>
+      ) : (
+        <Card as="section" title={t('form.contents')} description={t('form.contentsHint')}>
+          <div className="grid items-start gap-4 sm:grid-cols-2">
+            {LANGUAGES.map(({ code, suffix, main }) => {
+              const name = `content${suffix}` as const;
+              return (
+                <FormField
+                  key={name}
+                  label={labelOf(code, t('field.content'))}
+                  htmlFor={name}
+                  error={errors[name]?.message}
+                  required={main && isPopup}
+                >
+                  <Textarea
+                    id={name}
+                    maxLength={CONTENT_MAX}
+                    // 처음 글자 수를 세는 데 쓴다
+                    defaultValue={defaultValues[name]}
+                    invalid={!!errors[name]}
+                    {...register(name)}
+                  />
+                </FormField>
+              );
+            })}
+          </div>
+        </Card>
+      )}
 
-      <Card as="section" title={t('form.button')} description={t('form.buttonHint')}>
+      <Card
+        as="section"
+        title={t(isImage ? 'form.linkOnly' : 'form.button')}
+        description={t(isImage ? 'form.imageLinkHint' : 'form.buttonHint')}
+      >
         <div className="grid items-start gap-4 sm:grid-cols-2">
-          {LANGUAGES.map(({ code, suffix }) => {
-            const name = `buttonText${suffix}` as const;
-            return (
-              <FormField
-                key={name}
-                label={labelOf(code, t('field.buttonText'))}
-                htmlFor={name}
-                error={errors[name]?.message}
-              >
-                <Input
-                  id={name}
-                  autoComplete="off"
-                  maxLength={BUTTON_MAX}
-                  invalid={!!errors[name]}
-                  {...register(name)}
-                />
-              </FormField>
-            );
-          })}
+          {!isImage &&
+            LANGUAGES.map(({ code, suffix }) => {
+              const name = `buttonText${suffix}` as const;
+              return (
+                <FormField
+                  key={name}
+                  label={labelOf(code, t('field.buttonText'))}
+                  htmlFor={name}
+                  error={errors[name]?.message}
+                >
+                  <Input
+                    id={name}
+                    autoComplete="off"
+                    maxLength={BUTTON_MAX}
+                    invalid={!!errors[name]}
+                    {...register(name)}
+                  />
+                </FormField>
+              );
+            })}
           <FormField
-            label={t('field.linkUrl')}
+            label={t(isImage ? 'field.imageLink' : 'field.linkUrl')}
             htmlFor="linkUrl"
             error={errors.linkUrl?.message}
             className="sm:col-span-2"
@@ -293,8 +355,8 @@ export function DisplayForm({ display, onDone, onCancel }: DisplayFormProps) {
         </Button>
         <Button
           type="submit"
-          disabled={!!display && !isDirty}
-          loading={create.isPending || update.isPending}
+          disabled={!!display && !isDirty && !imagesChanged}
+          loading={create.isPending || update.isPending || saveImages.isPending}
         >
           {display ? tc('button.save') : t('form.create')}
         </Button>
