@@ -22,6 +22,10 @@ export type SurveyCompare = (typeof COMPARES)[number];
 /** 소개 점수에 반영하는 중요도. 클수록 크게 반영한다 */
 export const IMPORTANCES = [1, 2, 3] as const;
 
+/** `SurveyTypeCode`. CHOICE: 객관식, TEXT: 주관식 */
+export const SURVEY_TYPES = ['CHOICE', 'TEXT'] as const;
+export type SurveyType = (typeof SURVEY_TYPES)[number];
+
 /** `SurveyQuestionDto.Choice`: 보기. 일본어·중국어가 없으면 한국어로 보인다 */
 export interface Choice {
   text: string;
@@ -37,7 +41,8 @@ export interface SaveRequest {
   questionEn: string;
   questionJa: string | null;
   questionZh: string | null;
-  /** 2~4개. 회원에게 보여 줄 순서대로 */
+  type: SurveyType;
+  /** 객관식은 2~4개를 회원에게 보여 줄 순서대로. 주관식은 빈 목록 */
   choices: Choice[];
 }
 
@@ -69,6 +74,8 @@ export interface SurveyQuestionStatistics {
   answers: number;
   /** 답변한 회원이 5명보다 적어 보기별 수를 가렸는지. 가렸으면 count 와 rate 가 null */
   hidden: boolean;
+  type: SurveyType;
+  /** 주관식은 빈 목록이고 답은 따로 조회한다 */
   choices: {
     /** 1부터 */
     choiceNo: number;
@@ -77,4 +84,9 @@ export interface SurveyQuestionStatistics {
     /** 퍼센트 (40.0) */
     rate: number | null;
   }[];
+}
+
+/** 주관식 답 하나. 누가 썼는지는 없다 */
+export interface SurveyTextAnswer {
+  text: string;
 }

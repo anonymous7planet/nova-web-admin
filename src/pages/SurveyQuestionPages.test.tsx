@@ -20,11 +20,12 @@ const values = {
   category: 'MONEY',
   question: '돈은 <b>어떻게</b> 쓰나요?',
   questionEn: 'How do you spend?',
-  questionJa: null,
-  questionZh: null,
+  questionJa: 'お金',
+  questionZh: '花钱',
+  type: 'CHOICE',
   choices: [
-    { text: '아낀다', textEn: 'Save', textJa: '節約', textZh: null },
-    { text: '쓴다', textEn: 'Spend', textJa: null, textZh: null },
+    { text: '아낀다', textEn: 'Save', textJa: '節約', textZh: '节省' },
+    { text: '쓴다', textEn: 'Spend', textJa: '使う', textZh: '花' },
   ],
 };
 const HIDDEN = {
@@ -212,8 +213,8 @@ describe('설문 문항 등록·수정', () => {
     const { sent } = mockApi();
     const { user } = renderPage('/survey-questions/new');
     await user.click(screen.getByRole('button', { name: '등록' }));
-    // 질문 2칸 + 보기 2개의 한국어와 영어
-    expect(await screen.findAllByText('필수 입력 항목입니다.')).toHaveLength(6);
+    // 질문 4칸 + 보기 2개의 4개 언어
+    expect(await screen.findAllByText('필수 입력 항목입니다.')).toHaveLength(12);
     expect(screen.queryByRole('button', { name: '보기 1 삭제' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '보기 추가' }));
     await user.click(screen.getByRole('button', { name: '보기 추가' }));
@@ -224,16 +225,19 @@ describe('설문 문항 등록·수정', () => {
     await user.selectOptions(screen.getByLabelText('분류*'), '연애');
     fill('한국어 질문*', '질문');
     fill('영어 질문*', 'Q');
+    fill('일본어 질문*', 'J');
+    fill('중국어 질문*', 'Z');
     ['가', '나', '가'].forEach((text, i) => {
       fill(`한국어 보기 ${i + 1}*`, text);
       fill(`영어 보기 ${i + 1}*`, `E${i}`);
+      fill(`일본어 보기 ${i + 1}*`, `J${i}`);
+      fill(`중국어 보기 ${i + 1}*`, `Z${i}`);
     });
     await user.click(screen.getByRole('button', { name: '등록' }));
     expect(await screen.findByText('같은 보기가 있습니다.')).toBeInTheDocument();
     expect(sent).toHaveLength(0);
 
     await user.click(screen.getByRole('button', { name: '보기 1 삭제' }));
-    fill('일본어 보기 2', 'ジャ');
     await user.click(screen.getByRole('button', { name: '등록' }));
     expect(
       await screen.findByText('숨긴 상태로 등록했습니다. 확인한 뒤 공개해 주세요.'),
@@ -246,15 +250,31 @@ describe('설문 문항 등록·수정', () => {
           category: 'DATING',
           question: '질문',
           questionEn: 'Q',
-          questionJa: null,
-          questionZh: null,
+          type: 'CHOICE',
+          questionJa: 'J',
+          questionZh: 'Z',
           choices: [
-            { text: '나', textEn: 'E1', textJa: null, textZh: null },
-            { text: '가', textEn: 'E2', textJa: 'ジャ', textZh: null },
+            { text: '나', textEn: 'E1', textJa: 'J1', textZh: 'Z1' },
+            { text: '가', textEn: 'E2', textJa: 'J2', textZh: 'Z2' },
           ],
         },
       ],
     ]);
+  });
+
+  it('주관식은 보기 없이 등록한다', async () => {
+    const { sent } = mockApi();
+    const { user } = renderPage('/survey-questions/new');
+    await user.selectOptions(screen.getByLabelText('분류*'), '연애');
+    await user.selectOptions(screen.getByLabelText('유형*'), '주관식');
+    expect(screen.queryByLabelText('한국어 보기 1*')).not.toBeInTheDocument();
+    expect(screen.getByText('200자까지 글로 답합니다.')).toBeInTheDocument();
+    for (const language of ['한국어', '영어', '일본어', '중국어']) {
+      fill(`${language} 질문*`, language);
+    }
+    await user.click(screen.getByRole('button', { name: '등록' }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toEqual(['create', expect.objectContaining({ type: 'TEXT', choices: [] })]);
   });
 
   it('수정은 바꾸지 않은 값까지 모두 보내고 상세로 돌아간다', async () => {

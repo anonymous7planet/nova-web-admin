@@ -109,8 +109,12 @@ function Cards({
                 render={(a) => (
                   <>
                     <p className="font-medium">{a.question}</p>
+                    {a.answerText && (
+                      <p className="break-words whitespace-pre-wrap">{a.answerText}</p>
+                    )}
                     <Meta>
-                      {t('activity.choice', { value: a.choiceNo })} · {f.date(a.answeredOn)}
+                      {a.choiceNo != null && `${t('activity.choice', { value: a.choiceNo })} · `}
+                      {f.date(a.answeredOn)}
                     </Meta>
                   </>
                 )}

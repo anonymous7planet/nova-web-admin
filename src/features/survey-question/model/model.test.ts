@@ -9,7 +9,13 @@ import {
 } from './surveyQuestionForm';
 import { sanitizeSurveyQuestionQuery, toRequestParams } from './surveyQuestionQuery';
 
-const choice = (text: string, textEn: string) => ({ ...EMPTY_CHOICE, text, textEn });
+const choice = (text: string, textEn: string) => ({
+  ...EMPTY_CHOICE,
+  text,
+  textEn,
+  textJa: 'ja',
+  textZh: 'zh',
+});
 const REST = choice('집에서 쉬기', 'Resting');
 const TRIP = choice('여행', 'Trip');
 const VALID: SurveyQuestionFormValues = {
@@ -17,6 +23,8 @@ const VALID: SurveyQuestionFormValues = {
   category: 'LEISURE',
   question: '주말은 어떻게 보내나요?',
   questionEn: 'How do you spend weekends?',
+  questionJa: '週末',
+  questionZh: '周末',
   choices: [REST, TRIP],
 };
 
@@ -24,8 +32,10 @@ it.each<[string, Partial<SurveyQuestionFormValues>, [string, string][]]>([
   ['모두 맞음', {}, []],
   ['분류를 고르지 않음', { category: '' }, [['category', 'validation.select']]],
   ['영어 질문 없음', { questionEn: ' ' }, [['questionEn', 'validation.required']]],
-  ['질문 200자', { question: '가'.repeat(200) }, []],
-  ['질문 201자', { questionZh: '가'.repeat(201) }, [['questionZh', 'validation.tooLong']]],
+  ['질문 50자', { question: '가'.repeat(50) }, []],
+  ['질문 51자', { questionZh: '가'.repeat(51) }, [['questionZh', 'validation.tooLong']]],
+  ['일본어 질문 없음', { questionJa: '' }, [['questionJa', 'validation.required']]],
+  ['주관식은 보기를 검사하지 않음', { type: 'TEXT', choices: [EMPTY_CHOICE, EMPTY_CHOICE] }, []],
   [
     '보기 51자',
     { choices: [REST, choice('가'.repeat(51), 'a')] },
@@ -62,9 +72,13 @@ it.each([
   expect(orderSchema.safeParse({ sortOrder }).error?.issues[0]?.message).toBe(message);
 });
 
-it('빈 글자는 null 로 보내고, 받은 값은 폼으로 되돌린다', () => {
+it('주관식은 보기를 보내지 않는다', () => {
+  const form = surveyQuestionSchema.parse({ ...VALID, type: 'TEXT' });
+  expect(toSaveRequest(form)).toMatchObject({ type: 'TEXT', choices: [] });
+});
+
+it('받은 값은 폼으로 되돌린다', () => {
   const request = toSaveRequest(surveyQuestionSchema.parse(VALID));
-  expect(request).toMatchObject({ questionJa: null, choices: [{ textZh: null }, {}] });
   expect(
     toFormValues({
       ...request,

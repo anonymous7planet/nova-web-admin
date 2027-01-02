@@ -70,7 +70,15 @@ export interface MemberActivities {
   sanctions: ActivitySanction[];
   inquiries: ActivityInquiry[];
   /** 매니저에게는 null */
-  surveyAnswers: { question: string; choiceNo: number; answeredOn: string }[] | null;
+  surveyAnswers:
+    | {
+        question: string;
+        /** 주관식은 null */
+        choiceNo: number | null;
+        answerText?: string | null;
+        answeredOn: string;
+      }[]
+    | null;
 }
 
 /** 회원 상태가 바뀐 기록 (nova-api `StatusChangeResponse`) */

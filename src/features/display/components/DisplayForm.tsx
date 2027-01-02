@@ -8,7 +8,7 @@
  */
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ErrorCode } from '@/shared/api/errorCodes';
@@ -34,6 +34,7 @@ import {
   toFormValues,
   toSaveRequest,
   type DisplayFormValues,
+  SORT_ORDERS,
 } from '../model/displayForm';
 import type { ImageChanges } from '../model/displayImage';
 import {
@@ -42,6 +43,7 @@ import {
   DISPLAY_SHAPES,
   type DisplayResponse,
 } from '../model/types';
+import { DateTimeFields } from './DateTimeFields';
 import { DisplayImageFields } from './DisplayImageFields';
 
 export interface DisplayFormProps {
@@ -181,48 +183,35 @@ export function DisplayForm({ display, onDone, onCancel }: DisplayFormProps) {
               {...register('audience')}
             />
           </FormField>
-          <FormField
-            label={t('field.startAt')}
-            htmlFor="startAt"
-            error={errors.startAt?.message}
-            required
-          >
-            <Input
-              id="startAt"
-              type="datetime-local"
-              max="9999-12-31T23:59"
-              invalid={!!errors.startAt}
-              {...register('startAt')}
+          {(['startAt', 'endAt'] as const).map((name) => (
+            <Controller
+              key={name}
+              control={control}
+              name={name}
+              render={({ field }) => (
+                <DateTimeFields
+                  id={name}
+                  label={t(`field.${name}`)}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  inputRef={field.ref}
+                  error={errors[name]?.message}
+                  hint={name === 'endAt' ? t('form.endHint') : undefined}
+                />
+              )}
             />
-          </FormField>
-          <FormField
-            label={t('field.endAt')}
-            htmlFor="endAt"
-            error={errors.endAt?.message}
-            required
-          >
-            <Input
-              id="endAt"
-              type="datetime-local"
-              max="9999-12-31T23:59"
-              aria-describedby="endAt-hint"
-              invalid={!!errors.endAt}
-              {...register('endAt')}
-            />
-            <p id="endAt-hint" className="text-sm text-muted-foreground">
-              {t('form.endHint')}
-            </p>
-          </FormField>
+          ))}
           <FormField
             label={t('field.sortOrder')}
             htmlFor="sortOrder"
             error={errors.sortOrder?.message}
             required
           >
-            <Input
+            <Select
               id="sortOrder"
-              inputMode="numeric"
-              autoComplete="off"
+              placeholder={t('form.selectSort')}
+              options={SORT_ORDERS.map((value) => ({ value, label: value }))}
               aria-describedby="sortOrder-hint"
               invalid={!!errors.sortOrder}
               {...register('sortOrder')}

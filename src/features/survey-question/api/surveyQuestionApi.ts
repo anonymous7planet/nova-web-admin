@@ -13,6 +13,7 @@
  * | changeMatching | PUT /api/member/v1/admin/survey-questions/{questionId}/matching |
  * | changeVisibility | PUT /api/member/v1/admin/survey-questions/{questionId}/visibility |
  * | statistics | GET /api/member/v1/admin/statistics/surveys |
+ * | texts | GET /api/member/v1/admin/statistics/surveys/{questionId}/texts (관리자 이상) |
  */
 import { http } from '@/shared/api/http';
 import type { NovaPagingResponse } from '@/shared/api/types';
@@ -22,6 +23,7 @@ import type {
   SaveRequest,
   SurveyQuestion,
   SurveyQuestionStatistics,
+  SurveyTextAnswer,
 } from '../model/types';
 
 const QUESTIONS = '/api/member/v1/admin/survey-questions';
@@ -54,5 +56,10 @@ export const surveyQuestionApi = {
   statistics: (query: SurveyQuestionQuery) =>
     http.get<NovaPagingResponse<SurveyQuestionStatistics>>(STATISTICS, {
       params: toRequestParams(query),
+    }),
+  /** 누가 썼는지 없는 주관식 답 */
+  texts: (questionId: number, page: number) =>
+    http.get<NovaPagingResponse<SurveyTextAnswer>>(`${STATISTICS}/${questionId}/texts`, {
+      params: { page, size: 20 },
     }),
 };

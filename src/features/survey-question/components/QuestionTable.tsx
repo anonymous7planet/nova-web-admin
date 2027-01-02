@@ -63,16 +63,23 @@ function columnsOf(
       ),
     },
     {
+      key: 'type',
+      header: t('field.type'),
+      className: nowrap,
+      cell: ({ type }) => t(`type.${type}`),
+    },
+    {
       key: 'importance',
       header: t('field.importance'),
       className: nowrap,
-      cell: ({ importance }) => t(`importance.${importance as 1 | 2 | 3}`),
+      cell: ({ type, importance }) =>
+        type === 'TEXT' ? '-' : t(`importance.${importance as 1 | 2 | 3}`),
     },
     {
       key: 'compare',
       header: t('field.compare'),
       className: nowrap,
-      cell: ({ compare }) => t(`compare.${compare}`),
+      cell: ({ type, compare }) => (type === 'TEXT' ? '-' : t(`compare.${compare}`)),
     },
     {
       key: 'answered',

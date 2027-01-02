@@ -35,6 +35,15 @@ export function useSurveyStatistics(query: SurveyQuestionQuery) {
   });
 }
 
+export function useSurveyTexts(questionId: number, page: number) {
+  return useQuery({
+    queryKey: [...QUESTIONS_KEY, 'texts', questionId, page],
+    queryFn: () => surveyQuestionApi.texts(questionId, page),
+    placeholderData: keepPreviousData,
+    meta: SHOW_ERROR_ON_PAGE,
+  });
+}
+
 /** 실패해도 다시 받는다 (다른 관리자가 먼저 바꿨거나 그사이 회원이 답변했을 수 있다) */
 function useRefreshQuestions() {
   const queryClient = useQueryClient();

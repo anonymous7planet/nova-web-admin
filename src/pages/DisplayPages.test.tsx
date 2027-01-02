@@ -192,6 +192,15 @@ describe('팝업·배너 상세', () => {
   });
 });
 
+const fillDateTime = (name: string, date: string, time: string) => {
+  fireEvent.change(screen.getByLabelText(new RegExp(`^${name} 일시 날짜`)), {
+    target: { value: date },
+  });
+  fireEvent.change(screen.getByLabelText(new RegExp(`^${name} 일시 시각`)), {
+    target: { value: time },
+  });
+};
+
 describe('팝업·배너 등록', () => {
   const fillRequired = () => {
     fill('사이트*', 'NOVA_WEB');
@@ -199,8 +208,8 @@ describe('팝업·배너 등록', () => {
     fill('영어 제목*', 'News');
     fill('한국어 본문*', '첫 줄\n둘째 줄');
     fill('영어 본문*', 'Body');
-    fill(/^시작 일시/, '2026-12-25T09:00');
-    fill(/^종료 일시/, '2026-12-26T09:00');
+    fillDateTime('시작', '2026-12-25', '09:00');
+    fillDateTime('종료', '2026-12-26', '09:00');
   };
 
   it('입력한 값을 보내고 상세로 간다', async () => {
@@ -235,7 +244,7 @@ describe('팝업·배너 등록', () => {
           linkUrl: null,
           startAt: '2026-12-25 09:00:00',
           endAt: '2026-12-26 09:00:00',
-          sortOrder: 0,
+          sortOrder: 1,
         },
       ],
     ]);
@@ -275,7 +284,7 @@ describe('팝업·배너 등록', () => {
     fillRequired();
     await user.click(screen.getByRole('button', { name: '등록' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('서버: 종료 일시는');
-    expect(screen.getByLabelText(/^종료 일시/)).toBeInvalid();
+    expect(screen.getByLabelText(/^종료 일시 날짜/)).toBeInvalid();
     expect(screen.getByLabelText('한국어 제목*')).toHaveValue('새 소식');
   });
 });
@@ -284,7 +293,8 @@ describe('팝업·배너 수정', () => {
   it('바꾸지 않은 값까지 모두 보내고 상세로 돌아간다', async () => {
     const { sent } = mockApi();
     const { user } = renderPage('/displays/7/edit');
-    expect(await screen.findByLabelText(/^시작 일시/)).toHaveValue('2026-12-24T10:00');
+    expect(await screen.findByLabelText(/^시작 일시 날짜/)).toHaveValue('2026-12-24');
+    expect(screen.getByLabelText(/^시작 일시 시각/)).toHaveValue('10:00');
     expect(screen.getByText('8/1000')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '저장' })).toBeDisabled();
     fill('일본어 제목', '');
@@ -323,8 +333,8 @@ it('이미지 종류는 한국어 이미지를 골라야 하고, 등록한 뒤 �
   await user.selectOptions(screen.getByLabelText(/^사이트/), 'NOVA_APP');
   await user.type(screen.getByLabelText(/^한국어 제목/), '안내');
   await user.type(screen.getByLabelText(/^영어 제목/), 'Notice');
-  fireEvent.change(screen.getByLabelText(/^시작 일시/), { target: { value: '2027-01-02T10:00' } });
-  fireEvent.change(screen.getByLabelText(/^종료 일시/), { target: { value: '2027-01-03T10:00' } });
+  fillDateTime('시작', '2027-01-02', '10:00');
+  fillDateTime('종료', '2027-01-03', '10:00');
   await user.click(screen.getByRole('button', { name: '등록' }));
   expect(await screen.findByText('한국어 이미지를 골라 주세요.')).toBeInTheDocument();
   expect(sent).toHaveLength(0);

@@ -7,7 +7,7 @@
  * @example <QuestionForm question={question} onDone={back} onCancel={back} />
  */
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { handleApiError } from '@/shared/api/errorHandler';
@@ -32,7 +32,7 @@ import {
   toSaveRequest,
   type SurveyQuestionFormValues,
 } from '../model/surveyQuestionForm';
-import { SURVEY_CATEGORIES, type SurveyQuestion } from '../model/types';
+import { SURVEY_CATEGORIES, SURVEY_TYPES, type SurveyQuestion } from '../model/types';
 
 export interface QuestionFormProps {
   /** 수정할 문항. 없으면 등록 */
@@ -58,6 +58,7 @@ export function QuestionForm({ question, onDone, onCancel }: QuestionFormProps) 
   });
   const { fields: choices, append, remove } = useFieldArray({ control, name: 'choices' });
   const allowLeave = useUnsavedChanges(isDirty);
+  const isText = useWatch({ control, name: 'type' }) === 'TEXT';
 
   const onSubmit = handleSubmit(async (values) => {
     const request = toSaveRequest(values);
@@ -75,14 +76,13 @@ export function QuestionForm({ question, onDone, onCancel }: QuestionFormProps) 
 
   return (
     <form onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-4">
-      <Card as="section" title={t('field.question')} description={t('form.fallbackHint')}>
+      <Card as="section" title={t('field.question')} description={t('form.languageHint')}>
         <div className="grid items-start gap-4 sm:grid-cols-2">
           <FormField
             label={t('field.category')}
             htmlFor="category"
             error={errors.category?.message}
             required
-            className="sm:col-span-2 sm:max-w-xs"
           >
             <Select
               id="category"
@@ -92,7 +92,14 @@ export function QuestionForm({ question, onDone, onCancel }: QuestionFormProps) 
               {...register('category')}
             />
           </FormField>
-          {LANGUAGES.map(({ code, suffix, main }) => {
+          <FormField label={t('field.type')} htmlFor="type" required>
+            <Select
+              id="type"
+              options={SURVEY_TYPES.map((value) => ({ value, label: t(`type.${value}`) }))}
+              {...register('type')}
+            />
+          </FormField>
+          {LANGUAGES.map(({ code, suffix }) => {
             const name = `question${suffix}` as const;
             return (
               <FormField
@@ -100,7 +107,7 @@ export function QuestionForm({ question, onDone, onCancel }: QuestionFormProps) 
                 label={`${tc(`language.${code}`)} ${t('field.question')}`}
                 htmlFor={name}
                 error={errors[name]?.message}
-                required={main}
+                required
               >
                 <Input
                   id={name}
@@ -115,63 +122,69 @@ export function QuestionForm({ question, onDone, onCancel }: QuestionFormProps) 
         </div>
       </Card>
 
-      <Card as="section" title={t('form.choices')} description={t('form.choicesHint')}>
-        <div className="flex flex-col gap-4">
-          {choices.map(({ id }, index) => {
-            const title = t('field.choice', { no: index + 1 });
-            return (
-              <fieldset key={id} className="min-w-0 rounded-md border border-border p-4">
-                <legend className="sr-only">{title}</legend>
-                <div className="mb-3 flex min-h-10 items-center justify-between gap-2">
-                  <span aria-hidden className="font-medium">
-                    {title}
-                  </span>
-                  {choices.length > CHOICES_MIN && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="max-md:h-10"
-                      aria-label={t('form.removeChoice', { no: index + 1 })}
-                      onClick={() => remove(index)}
-                    >
-                      {tc('button.delete')}
-                    </Button>
-                  )}
-                </div>
-                <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {LANGUAGES.map(({ code, suffix, main }) => {
-                    const field = `text${suffix}` as const;
-                    const name = `choices.${index}.${field}` as const;
-                    const error = errors.choices?.[index]?.[field];
-                    return (
-                      <FormField
-                        key={field}
-                        label={`${tc(`language.${code}`)} ${title}`}
-                        htmlFor={name}
-                        error={error?.message}
-                        required={main}
+      {isText ? (
+        <Card>
+          <p className="text-sm text-muted-foreground">{t('form.textAnswerHint')}</p>
+        </Card>
+      ) : (
+        <Card as="section" title={t('form.choices')} description={t('form.choicesHint')}>
+          <div className="flex flex-col gap-4">
+            {choices.map(({ id }, index) => {
+              const title = t('field.choice', { no: index + 1 });
+              return (
+                <fieldset key={id} className="min-w-0 rounded-md border border-border p-4">
+                  <legend className="sr-only">{title}</legend>
+                  <div className="mb-3 flex min-h-10 items-center justify-between gap-2">
+                    <span aria-hidden className="font-medium">
+                      {title}
+                    </span>
+                    {choices.length > CHOICES_MIN && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="max-md:h-10"
+                        aria-label={t('form.removeChoice', { no: index + 1 })}
+                        onClick={() => remove(index)}
                       >
-                        <Input
-                          id={name}
-                          autoComplete="off"
-                          maxLength={CHOICE_MAX}
-                          invalid={!!error}
-                          {...register(name)}
-                        />
-                      </FormField>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            );
-          })}
-          {choices.length < CHOICES_MAX && (
-            <Button variant="outline" className="self-start" onClick={() => append(EMPTY_CHOICE)}>
-              {t('form.addChoice')}
-            </Button>
-          )}
-        </div>
-      </Card>
+                        {tc('button.delete')}
+                      </Button>
+                    )}
+                  </div>
+                  <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {LANGUAGES.map(({ code, suffix }) => {
+                      const field = `text${suffix}` as const;
+                      const name = `choices.${index}.${field}` as const;
+                      const error = errors.choices?.[index]?.[field];
+                      return (
+                        <FormField
+                          key={field}
+                          label={`${tc(`language.${code}`)} ${title}`}
+                          htmlFor={name}
+                          error={error?.message}
+                          required
+                        >
+                          <Input
+                            id={name}
+                            autoComplete="off"
+                            maxLength={CHOICE_MAX}
+                            invalid={!!error}
+                            {...register(name)}
+                          />
+                        </FormField>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              );
+            })}
+            {choices.length < CHOICES_MAX && (
+              <Button variant="outline" className="self-start" onClick={() => append(EMPTY_CHOICE)}>
+                {t('form.addChoice')}
+              </Button>
+            )}
+          </div>
+        </Card>
+      )}
 
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={onCancel}>

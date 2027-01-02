@@ -17,7 +17,8 @@ export const TITLE_MAX = 100;
 export const CONTENT_MAX = 1000;
 export const BUTTON_MAX = 30;
 export const LINK_MAX = 500;
-const SORT_MAX = 9999;
+/** 순서는 1~10 에서 고른다 (서버는 0~9999 를 받는다) */
+export const SORT_ORDERS = Array.from({ length: 10 }, (_, index) => String(index + 1));
 
 /** 사이트 안의 주소(`/` 로 시작) 또는 https 주소. `//다른사이트`, `javascript:` 는 막는다 */
 const LINK_REGEX = /^(\/(?![/\\])[^\s\\\p{Cc}]*|https:\/\/[^\s\\\p{Cc}]+)$/u;
@@ -53,14 +54,7 @@ export const displaySchema = z
     ),
     startAt: dateTime,
     endAt: dateTime,
-    sortOrder: z
-      .string()
-      .trim()
-      .min(1, 'validation.required')
-      .refine(
-        (value) => value === '' || (/^\d+$/.test(value) && Number(value) <= SORT_MAX),
-        'display:form.sortRange',
-      ),
+    sortOrder: z.string().refine((value) => SORT_ORDERS.includes(value), 'validation.select'),
   })
   // 여러 칸을 함께 봐야 아는 규칙
   .superRefine((form, context) => {
@@ -109,7 +103,7 @@ export const EMPTY_FORM: DisplayFormValues = {
   linkUrl: '',
   startAt: '',
   endAt: '',
-  sortOrder: '0',
+  sortOrder: '1',
 };
 
 /** 서버 값 → 폼 */
@@ -133,7 +127,8 @@ export const toFormValues = (display: DisplayResponse): DisplayFormValues => ({
   linkUrl: display.linkUrl ?? '',
   startAt: toInputDateTime(display.startAt),
   endAt: toInputDateTime(display.endAt),
-  sortOrder: String(display.sortOrder),
+  // 1~10 밖의 예전 값은 다시 고르게 한다
+  sortOrder: SORT_ORDERS.includes(String(display.sortOrder)) ? String(display.sortOrder) : '',
 });
 
 /** 폼 → 등록·수정 요청. 빈 글자는 null 로 보낸다 */
