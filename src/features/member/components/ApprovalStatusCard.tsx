@@ -52,7 +52,7 @@ function StageRow({ stage }: { stage: ReviewStage }) {
         to={`/approvals/${stage}`}
         className={cn(
           'underline-offset-4 hover:underline',
-          late ? 'text-destructive font-semibold' : 'text-primary',
+          late ? 'font-semibold text-danger' : 'text-primary',
         )}
       >
         {`${t('waiting.WAITING')} ${countOf('WAITING')}`}

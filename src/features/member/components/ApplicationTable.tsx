@@ -95,7 +95,7 @@ export function ApplicationTable({
                 'whitespace-nowrap',
                 row.status === 'WAITING' &&
                   now - new Date(row.appliedAt).getTime() > LATE_MS &&
-                  'text-destructive font-semibold',
+                  'font-semibold text-danger',
               )}
             >
               {f.dateTime(row.appliedAt)}
