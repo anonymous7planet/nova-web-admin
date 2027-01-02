@@ -26,9 +26,9 @@ export function InquiryDetailCards({ detail }: { detail: InquiryDetail }) {
         <Rows
           items={[
             [t('field.category'), t(`category.${summary.category}`)],
-            [t('field.title'), summary.title],
             [t('field.inquiredAt'), f.dateTime(summary.inquiredAt)],
-            [t('field.content'), content],
+            [t('field.title'), summary.title, 'long'],
+            [t('field.content'), content, 'long'],
           ]}
         />
       </Card>
@@ -58,7 +58,7 @@ export function InquiryDetailCards({ detail }: { detail: InquiryDetail }) {
             items={[
               [t('field.answeredBy'), answeredBy ?? t('none')],
               [t('field.answeredAt'), f.dateTime(summary.answeredAt)],
-              [t('field.answer'), answer],
+              [t('field.answer'), answer, 'long'],
             ]}
           />
         </Card>

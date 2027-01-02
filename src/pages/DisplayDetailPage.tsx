@@ -24,7 +24,7 @@ export default function DisplayDetailPage() {
   const state = (useLocation().state ?? {}) as { listSearch?: string };
 
   return (
-    <div className="detail-bands flex max-w-6xl flex-col gap-4">
+    <div className="detail-bands flex flex-col gap-4">
       <Link
         to={{ pathname: '/displays', search: state.listSearch ?? '' }}
         className={buttonVariants({

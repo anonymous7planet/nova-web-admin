@@ -34,6 +34,7 @@ function columnsOf(
     },
     {
       key: 'status',
+      align: 'center',
       header: t('field.status'),
       className: nowrap,
       cell: ({ status, overdue }) => <InquiryStatusBadges status={status} overdue={overdue} />,
@@ -47,7 +48,7 @@ function columnsOf(
     {
       key: 'title',
       header: t('field.title'),
-      className: 'min-w-56 break-words',
+      className: 'w-full min-w-56 break-words',
       cell: ({ inquiryId, title }) => (
         <Link
           to={`/guest-inquiries/${inquiryId}`}

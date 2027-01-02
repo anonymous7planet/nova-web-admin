@@ -74,27 +74,30 @@ export function MemoCard({ userUuid, writable }: MemoCardProps) {
           <p className="text-sm text-muted-foreground">{t('memo.empty')}</p>
         ) : (
           <>
-            <ul aria-label={t('memo.list')} className="divide-y divide-border">
+            <ul aria-label={t('memo.list')} className="flex flex-col gap-3">
               {data.content.map(({ memoId, content, writtenBy, writtenAt, deletable }) => (
-                <li key={memoId} className="flex items-start justify-between gap-3 py-3 text-sm">
-                  <div className="min-w-0">
-                    <p className="break-words whitespace-pre-line">{content}</p>
-                    <p className="mt-1 text-muted-foreground">
+                <li
+                  key={memoId}
+                  className="overflow-hidden rounded-lg border border-border text-sm"
+                >
+                  <div className="flex min-h-11 items-center justify-between gap-3 bg-muted px-3 py-1">
+                    <p className="min-w-0 text-muted-foreground">
                       {writtenBy ?? t('none')} · {f.dateTime(writtenAt)}
                     </p>
+                    {deletable && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0 max-md:h-10"
+                        aria-label={t('memo.deleteOf', { value: f.dateTime(writtenAt) })}
+                        disabled={remove.isPending}
+                        onClick={() => void confirmAndDelete(memoId)}
+                      >
+                        {t('memo.delete')}
+                      </Button>
+                    )}
                   </div>
-                  {deletable && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="shrink-0 max-md:h-10"
-                      aria-label={t('memo.deleteOf', { value: f.dateTime(writtenAt) })}
-                      disabled={remove.isPending}
-                      onClick={() => void confirmAndDelete(memoId)}
-                    >
-                      {t('memo.delete')}
-                    </Button>
-                  )}
+                  <p className="px-3 py-2 break-words whitespace-pre-line">{content}</p>
                 </li>
               ))}
             </ul>

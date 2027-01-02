@@ -28,7 +28,7 @@ export function SanctionActions({ sanction }: { sanction: SanctionResponse }) {
 
   if (cancelledAt) return null;
   return (
-    <div className="flex flex-col items-end gap-2 whitespace-nowrap">
+    <div className="flex justify-center gap-2 whitespace-nowrap">
       {canDecide && type === 'PERMANENT_REVIEW' && (
         <Button
           variant="danger"

@@ -61,7 +61,7 @@ function columnsOf(
     {
       key: 'nickname',
       header: t('field.nickname'),
-      className: 'min-w-28',
+      className: 'w-full min-w-28',
       cell: ({ userUuid, nickname, name }) => (
         <Link to={`/members/${userUuid}`} className={LINK_CLASS}>
           {nicknameOf(nickname)}
@@ -78,7 +78,7 @@ function columnsOf(
     {
       key: 'points',
       header: t('field.points'),
-      align: 'right',
+      align: 'center',
       className: nowrap,
       cell: ({ points, totalPoints }) => t('pointsWithTotal', { points, total: totalPoints }),
     },
@@ -99,14 +99,14 @@ function columnsOf(
       cell: ({ startedAt, endsAt }) => (
         <>
           {f.dateTime(startedAt)}
-          {endsAt && <span className="block">~ {f.dateTime(endsAt)}</span>}
+          {endsAt && ` ~ ${f.dateTime(endsAt)}`}
         </>
       ),
     },
     {
       key: 'cancel',
       header: t('field.cancel'),
-      className: 'min-w-44',
+      className: 'min-w-36',
       cell: ({ cancelledAt, cancelledByLoginId, cancelReason }) =>
         cancelledAt ? (
           <>
@@ -124,7 +124,7 @@ function columnsOf(
           {
             key: 'actions',
             header: t('field.actions'),
-            align: 'right' as const,
+            align: 'center' as const,
             cell: (sanction: SanctionResponse) => <SanctionActions sanction={sanction} />,
           },
         ]

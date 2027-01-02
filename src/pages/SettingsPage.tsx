@@ -16,7 +16,7 @@ export default function SettingsPage() {
   const { t: tAuth } = useTranslation('auth');
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <div className="page-header">
         <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t('settings.description')}</p>
@@ -24,21 +24,23 @@ export default function SettingsPage() {
       <Card as="section" title={t('settings.theme.title')}>
         <ThemeSettings />
       </Card>
-      <Card
-        as="section"
-        title={tAuth('changePassword.title')}
-        description={tAuth('changePassword.description')}
-      >
-        <ChangePasswordForm />
-      </Card>
-      <Card as="section" title={t('settings.appInfo.title')}>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-          <dt className="text-muted-foreground">{t('settings.appInfo.name')}</dt>
-          <dd>{env.appName}</dd>
-          <dt className="text-muted-foreground">{t('settings.appInfo.version')}</dt>
-          <dd>v{env.appVersion}</dd>
-        </dl>
-      </Card>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card
+          as="section"
+          title={tAuth('changePassword.title')}
+          description={tAuth('changePassword.description')}
+        >
+          <ChangePasswordForm />
+        </Card>
+        <Card as="section" title={t('settings.appInfo.title')}>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+            <dt className="text-muted-foreground">{t('settings.appInfo.name')}</dt>
+            <dd>{env.appName}</dd>
+            <dt className="text-muted-foreground">{t('settings.appInfo.version')}</dt>
+            <dd>v{env.appVersion}</dd>
+          </dl>
+        </Card>
+      </div>
     </div>
   );
 }

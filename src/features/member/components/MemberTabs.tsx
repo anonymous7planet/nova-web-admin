@@ -66,7 +66,7 @@ export function MemberTabs({
   );
 
   const contentOf: Record<Exclude<Tab, 'all'>, ReactNode> = {
-    basic: <MemberDetailCards member={member} revealName />,
+    basic: <MemberDetailCards member={member} revealName summaryShown />,
     preference: activity(['preference']),
     approvals: activity(['approvals']),
     history: <StatusHistoryCard userUuid={userUuid} />,
@@ -95,7 +95,7 @@ export function MemberTabs({
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
         {boxes.map(({ tab, label, value }) => (
           <button
             key={tab}
