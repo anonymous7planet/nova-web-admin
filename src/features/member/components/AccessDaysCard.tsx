@@ -51,6 +51,7 @@ export function AccessDaysCard({ userUuid }: { userUuid: string }) {
         open={date !== null}
         onClose={() => setDate(null)}
         title={date ? t('access.detail', { date: f.date(date) }) : ''}
+        fullOnPhone
       >
         {date && <AccessLogs userUuid={userUuid} date={date} />}
       </Modal>

@@ -61,6 +61,7 @@ export default function AdminAccountPage() {
         onClose={() => setCreating(false)}
         closeOnBackdrop={false}
         title={t('action.create')}
+        fullOnPhone
       >
         <CreateAccountForm
           onCancel={() => setCreating(false)}

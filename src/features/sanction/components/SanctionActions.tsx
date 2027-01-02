@@ -58,6 +58,7 @@ export function SanctionActions({ sanction }: { sanction: SanctionResponse }) {
           onClose={close}
           closeOnBackdrop={false}
           title={t('permanent.action')}
+          fullOnPhone
         >
           <PermanentForm sanction={sanction} onClose={close} />
         </Modal>
