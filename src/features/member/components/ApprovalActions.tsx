@@ -33,34 +33,39 @@ export function ApprovalActions({
 }) {
   const { t } = useTranslation('member');
   const canApprove = usePermission('member:approve');
-  const dating = stage === 'dating';
+  // 소개팅·맞선 신청 심사. 회원가입 심사만 회원 상태를 따로 본다
+  const application = stage !== 'signup';
+  const textKey = (key: string) =>
+    stage === 'signup' ? key : `${stage}${key[0]!.toUpperCase()}${key.slice(1)}`;
   const approveSignup = useApproveMember();
   const rejectSignup = useRejectMember();
   const approveDating = useApproveApplication('dating');
   const rejectDating = useRejectApplication('dating');
-  const approve = dating ? approveDating : approveSignup;
-  const reject = dating ? rejectDating : rejectSignup;
+  const approveMatch = useApproveApplication('match');
+  const rejectMatch = useRejectApplication('match');
+  const approve = { signup: approveSignup, dating: approveDating, match: approveMatch }[stage];
+  const reject = { signup: rejectSignup, dating: rejectDating, match: rejectMatch }[stage];
   const [open, setOpen] = useState(false);
   const { userUuid, nickname, status, approval } = member;
 
-  if (!canApprove || (!dating && status !== 'PENDING')) return null;
+  if (!canApprove || (!application && status !== 'PENDING')) return null;
 
   // 이미 반려했으면 사유를 새로 적는다
-  const again = !dating && approval === 'REJECTED';
-  const rejectText = t(dating ? 'reject.datingAction' : again ? 'reject.again' : 'reject.action');
-  const approveText = t(dating ? 'approve.datingAction' : 'approve.action');
+  const again = !application && approval === 'REJECTED';
+  const rejectText = t(again ? 'reject.again' : `reject.${textKey('action')}`);
+  const approveText = t(`approve.${textKey('action')}`);
 
   const handleApprove = async () => {
     const confirmed = await dialog.confirm({
-      title: t(dating ? 'approve.datingTitle' : 'approve.title'),
-      message: t(dating ? 'approve.datingMessage' : 'approve.message', { nickname }),
+      title: t(`approve.${textKey('title')}`),
+      message: t(`approve.${textKey('message')}`, { nickname }),
       confirmText: approveText,
     });
     // 실패하면 공통 오류 처리기가 서버 문구를 보여 준다
     if (confirmed)
       approve.mutate(userUuid, {
         onSuccess: () => {
-          toast.success(t(dating ? 'approve.datingDone' : 'approve.done'));
+          toast.success(t(`approve.${textKey('done')}`));
           onDone?.();
         },
       });
@@ -104,9 +109,7 @@ export function ApprovalActions({
             priorRejections={priorRejections}
             onSubmit={async (request, escalated) => {
               await reject.mutateAsync({ userUuid, ...request });
-              toast.success(
-                t(escalated ? 'reject.escalated' : dating ? 'reject.datingDone' : 'reject.done'),
-              );
+              toast.success(t(escalated ? 'reject.escalated' : `reject.${textKey('done')}`));
               setOpen(false);
               onDone?.();
             }}

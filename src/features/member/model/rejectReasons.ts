@@ -2,7 +2,8 @@
 import type { ReviewStage } from './approval';
 import type { RejectType } from './types';
 
-const BOTH: readonly ReviewStage[] = ['signup', 'dating'];
+const ALL: readonly ReviewStage[] = ['signup', 'dating', 'match'];
+const PROFILE: readonly ReviewStage[] = ['dating', 'match'];
 
 /** `type` 이 없는 "기타"는 심사자가 종류를 직접 고른다 */
 export const REJECT_REASONS: readonly {
@@ -12,17 +13,18 @@ export const REJECT_REASONS: readonly {
   type?: RejectType;
   stages: readonly ReviewStage[];
 }[] = [
-  { code: 'FACE', category: 'FACE_NOT_VISIBLE', type: 'RETRY', stages: BOTH },
+  { code: 'FACE', category: 'FACE_NOT_VISIBLE', type: 'RETRY', stages: ['signup', 'dating'] },
   { code: 'NICKNAME', category: 'NICKNAME', type: 'RETRY', stages: ['signup'] },
-  { code: 'INTRODUCTION', category: 'INTRODUCTION_SHORT', type: 'RETRY', stages: ['dating'] },
-  { code: 'PHOTO_RULE', category: 'PHOTO_REQUIREMENT', type: 'RETRY', stages: ['dating'] },
-  { code: 'INFO', category: 'INFO_MISMATCH', type: 'RETRY', stages: ['dating'] },
-  { code: 'FALSE_INFO', category: 'FALSE_INFO', type: 'DAYS30', stages: BOTH },
-  { code: 'ADVERTISING', category: 'CONTACT_AD', type: 'DAYS30', stages: BOTH },
-  { code: 'INAPPROPRIATE_PHOTO', category: 'INAPPROPRIATE_PHOTO', type: 'DAYS30', stages: BOTH },
-  { code: 'OTHERS_PHOTO', category: 'STOLEN_PHOTO', type: 'PERMANENT', stages: BOTH },
-  { code: 'BANNED_HISTORY', category: 'BANNED_HISTORY', type: 'PERMANENT', stages: BOTH },
-  { code: 'OTHER', category: 'OTHER', stages: BOTH },
+  { code: 'INTRODUCTION', category: 'INTRODUCTION_SHORT', type: 'RETRY', stages: PROFILE },
+  { code: 'PHOTO_RULE', category: 'PHOTO_REQUIREMENT', type: 'RETRY', stages: PROFILE },
+  { code: 'INFO', category: 'INFO_MISMATCH', type: 'RETRY', stages: PROFILE },
+  { code: 'FALSE_INFO', category: 'FALSE_INFO', type: 'DAYS30', stages: ALL },
+  { code: 'ADVERTISING', category: 'CONTACT_AD', type: 'DAYS30', stages: ALL },
+  { code: 'INAPPROPRIATE_PHOTO', category: 'INAPPROPRIATE_PHOTO', type: 'DAYS30', stages: ALL },
+  { code: 'OTHERS_PHOTO', category: 'STOLEN_PHOTO', type: 'PERMANENT', stages: ALL },
+  { code: 'BANNED_HISTORY', category: 'BANNED_HISTORY', type: 'PERMANENT', stages: ALL },
+  { code: 'FORGED', category: 'FORGED_DOCUMENT', type: 'PERMANENT', stages: ['match'] },
+  { code: 'OTHER', category: 'OTHER', stages: ALL },
 ];
 
 /** 같은 단계의 3번째 반려부터는 바로 재신청 사유여도 30일이 된다 */

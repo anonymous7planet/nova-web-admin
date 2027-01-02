@@ -48,6 +48,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     permission: 'member:approve',
   },
   {
+    to: '/approvals/match',
+    group: 'approvals',
+    labelKey: 'nav.matchApprovals',
+    permission: 'member:viewMatch',
+  },
+  {
     to: '/approvals/escalations',
     group: 'approvals',
     labelKey: 'nav.escalations',

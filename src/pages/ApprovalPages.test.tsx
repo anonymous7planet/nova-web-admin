@@ -60,6 +60,7 @@ function renderAt(path: string) {
       { path: '/approvals/signup', element: <ApprovalListPage kind="signup" /> },
       { path: '/approvals/signup/:userUuid', element: <ApprovalDetailPage stage="signup" /> },
       { path: '/approvals/dating/:userUuid', element: <ApprovalDetailPage stage="dating" /> },
+      { path: '/approvals/match/:userUuid', element: <ApprovalDetailPage stage="match" /> },
       { path: '/approvals/appeals', element: <ApprovalListPage kind="appeals" /> },
     ],
     { initialEntries: [path] },
@@ -362,4 +363,32 @@ it('다시 신청한 회원은 바뀐 항목을 보여 준다', async () => {
   const card = (await screen.findByRole('heading', { name: '바뀐 항목' })).closest('section')!;
   expect(within(card).getByText('사진')).toBeInTheDocument();
   expect(within(card).getByText('자기소개')).toBeInTheDocument();
+});
+
+it('관리자는 맞선 신청을 승인하고, 서류 위조 사유를 고르면 영구 반려다', async () => {
+  signInAs('ROLE_ADMIN');
+  mockDetail();
+  const sent: string[] = [];
+  server.use(
+    mock.post(`${ADMIN}/members/uuid-1/match-application/open`, () =>
+      HttpResponse.json(ok({ editable: true, assignee: null, applications: [application({})] })),
+    ),
+    mock.post(`${ADMIN}/members/uuid-1/match-application/approve`, () => {
+      sent.push('approve');
+      return HttpResponse.json(ok(null));
+    }),
+    mock.get(`${ADMIN}/match-applications`, () =>
+      HttpResponse.json(ok({ counts: {}, totalElements: 0, content: [] })),
+    ),
+  );
+  const { user } = renderAt('/approvals/match/uuid-1');
+  await user.click(await screen.findByRole('button', { name: '맞선 반려' }));
+  const dialogs = () => within(screen.getByRole('dialog'));
+  await user.selectOptions(dialogs().getByLabelText(/^반려 사유/), '서류 위조');
+  expect(dialogs().getByText(/맞선을 다시 신청할 수 없습니다/)).toBeInTheDocument();
+  expect(dialogs().queryByRole('option', { name: '얼굴이 안 보임' })).not.toBeInTheDocument();
+  await user.click(dialogs().getByRole('button', { name: '취소' }));
+  await user.click(screen.getByRole('button', { name: '맞선 승인' }));
+  await user.click(dialogs().getByRole('button', { name: '맞선 승인' }));
+  await waitFor(() => expect(sent).toEqual(['approve']));
 });

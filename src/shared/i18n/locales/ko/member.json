@@ -176,7 +176,11 @@
     "datingAction": "소개팅 승인",
     "datingTitle": "소개팅을 승인할까요?",
     "datingMessage": "{{nickname}}님이 소개팅을 이용할 수 있게 됩니다.",
-    "datingDone": "소개팅을 승인했습니다."
+    "datingDone": "소개팅을 승인했습니다.",
+    "matchAction": "맞선 승인",
+    "matchTitle": "맞선을 승인할까요?",
+    "matchMessage": "{{nickname}}님의 맞선 신청을 승인하고 알립니다.",
+    "matchDone": "맞선을 승인했습니다."
   },
   "reject": {
     "action": "가입 반려",
@@ -197,7 +201,8 @@
       "INAPPROPRIATE_PHOTO": "노출·폭력 등 부적절한 사진",
       "OTHERS_PHOTO": "다른 사람의 사진 사용",
       "BANNED_HISTORY": "영구 정지 이력",
-      "OTHER": "기타 (직접 씀)"
+      "OTHER": "기타 (직접 씀)",
+      "FORGED": "서류 위조"
     },
     "hint": "회원에게 그대로 보입니다. 무엇을 고치면 되는지 적어 주세요.",
     "done": "가입을 반려했습니다.",
@@ -239,6 +244,13 @@
       "FORGED_DOCUMENT": "서류 위조",
       "MARRIED": "혼인 중으로 확인",
       "OTHER": "기타"
+    },
+    "matchAction": "맞선 반려",
+    "matchDone": "맞선 신청을 반려했습니다.",
+    "matchGuide": {
+      "RETRY": "{{nickname}}님은 정보를 고친 뒤 다시 신청할 수 있습니다.",
+      "DAYS30": "{{nickname}}님은 30일 뒤에 다시 신청할 수 있습니다.",
+      "PERMANENT": "{{nickname}}님은 맞선을 다시 신청할 수 없습니다."
     }
   },
   "links": {
@@ -276,13 +288,15 @@
       "signup": "회원가입 승인",
       "escalations": "반려 승인 요청",
       "appeals": "이의 신청",
-      "dating": "소개팅 승인"
+      "dating": "소개팅 승인",
+      "match": "맞선 승인"
     },
     "guide": {
       "signup": "24시간 넘게 기다린 신청은 신청일이 빨갛게 보입니다.",
       "escalations": "매니저가 올린 30일·영구 반려입니다.",
       "appeals": "영구 반려된 회원이 낸 이의입니다.",
-      "dating": "24시간 넘게 기다린 신청은 신청일이 빨갛게 보입니다."
+      "dating": "24시간 넘게 기다린 신청은 신청일이 빨갛게 보입니다.",
+      "match": "3일 넘게 기다린 신청은 신청일이 빨갛게 보입니다."
     },
     "status": {
       "WAITING": "심사 대기",
@@ -317,19 +331,22 @@
       "title": "이의를 인정할까요?",
       "message": "영구 반려가 풀리고 가입이 승인됩니다.",
       "done": "이의를 인정했습니다.",
-      "datingMessage": "영구 반려가 풀리고 소개팅이 승인됩니다."
+      "datingMessage": "영구 반려가 풀리고 소개팅이 승인됩니다.",
+      "matchMessage": "영구 반려가 풀리고 맞선이 승인됩니다."
     },
     "decline": {
       "action": "이의 기각",
       "title": "이의를 기각할까요?",
       "message": "영구 반려가 확정되고 다시 이의를 낼 수 없습니다.",
       "done": "이의를 기각했습니다.",
-      "datingMessage": "영구 반려가 확정되고 다시 이의를 낼 수 없습니다."
+      "datingMessage": "영구 반려가 확정되고 다시 이의를 낼 수 없습니다.",
+      "matchMessage": "영구 반려가 확정되고 다시 이의를 낼 수 없습니다."
     },
     "stageLabel": "단계",
     "stage": {
       "signup": "회원가입",
-      "dating": "소개팅"
+      "dating": "소개팅",
+      "match": "맞선"
     },
     "inReview": "심사 중",
     "assigneeFilter": {
@@ -428,6 +445,8 @@
     "WAITING": "심사 대기",
     "ESCALATED": "관리자 확인 중",
     "count": "{{value}}명",
-    "late": "24시간 넘은 신청 있음"
+    "late": "24시간 넘은 신청 있음",
+    "match": "맞선",
+    "matchLate": "3일 넘은 신청 있음"
   }
 }

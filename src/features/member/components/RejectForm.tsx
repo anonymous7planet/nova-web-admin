@@ -128,7 +128,7 @@ export function RejectForm({
       </FormField>
       {category && (
         <p className="break-words">
-          {t(`reject.${stage === 'dating' ? 'datingGuide' : 'typeGuide'}.${type}`, { nickname })}
+          {t(`reject.${stage === 'signup' ? 'typeGuide' : `${stage}Guide`}.${type}`, { nickname })}
           {priorRejections >= 2 && ` ${t('reject.third')}`}
         </p>
       )}
@@ -172,9 +172,9 @@ export function RejectForm({
           {t(
             escalating
               ? 'reject.escalate'
-              : stage === 'dating'
-                ? 'reject.datingAction'
-                : 'reject.action',
+              : stage === 'signup'
+                ? 'reject.action'
+                : `reject.${stage}Action`,
           )}
         </Button>
       </div>
