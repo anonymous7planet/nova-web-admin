@@ -52,7 +52,9 @@ describe('화면 오류', () => {
       mock.get(API('/api/member/v1/admin/statistics/signups'), () => HttpResponse.json(ok({}))),
     );
     renderApp('/');
-    expect(await screen.findByRole('heading', { name: '문제가 발생했습니다' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: '페이지를 표시할 수 없습니다.' }),
+    ).toBeInTheDocument();
   });
 });
 
@@ -278,9 +280,29 @@ describe('관리자 화면 흐름', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
   });
 
-  it('없는 주소면 안내 화면을 보여 준다', async () => {
+  it('없는 주소와 /error 는 같은 화면이고, 로그인했으면 메뉴가 보인다', async () => {
+    signedIn();
+    const { router } = renderApp('/nope');
+    const title = { name: '페이지를 표시할 수 없습니다.' };
+    expect(await screen.findByRole('heading', title)).toBeInTheDocument();
+    expect(await screen.findByRole('navigation', { name: '메뉴' })).toBeInTheDocument();
+    expect(screen.queryByText('404')).not.toBeInTheDocument();
+
+    await act(() =>
+      router.navigate('/error', { state: { message: '서버 문구', traceId: 'abc-123' } }),
+    );
+    expect(await screen.findByRole('heading', title)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /문의 번호: abc-123/ })).toBeInTheDocument();
+    expect(screen.queryByText('서버 문구')).not.toBeInTheDocument();
+  });
+
+  it('로그인하지 않았으면 오류 화면에 메뉴가 없다', async () => {
     renderApp('/nope');
-    expect(await screen.findByText('페이지를 찾을 수 없습니다.')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: '페이지를 표시할 수 없습니다.' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: '메뉴' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /문의 번호/ })).not.toBeInTheDocument();
   });
 });
 
@@ -484,7 +506,7 @@ describe('브라우저 탭 제목', () => {
       ['/notices/7/edit', '공지사항 7번 수정'],
       ['/faqs/7/edit', 'FAQ 7번 수정'],
       ['/survey-questions/7/edit', '설문 문항 7번 수정'],
-      ['/nope', '없는 페이지'],
+      ['/nope', '오류'],
     ] as const) {
       await act(() => router.navigate(path));
       await waitFor(() => expect(document.title).toBe(`${title} - Nova Admin`));

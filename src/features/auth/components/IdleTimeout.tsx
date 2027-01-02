@@ -11,6 +11,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
+import type { ReactNode } from 'react';
 import { Button } from '@/shared/ui/Button';
 import { Modal } from '@/shared/ui/Modal';
 import { PageLoading } from '@/shared/ui/PageLoading';
@@ -20,7 +21,8 @@ import { IDLE_WARNING_MS, idleTimeLeft, markActive } from '../model/idle';
 const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove'] as const;
 const CHECK_INTERVAL_MS = 1000;
 
-export function IdleTimeout() {
+/** `children` 이 없으면 하위 라우트를 그린다 */
+export function IdleTimeout({ children }: { children?: ReactNode }) {
   const { t } = useTranslation('auth');
   const logout = useIdleLogout();
   /** 남은 시간. 알릴 때가 아니면 null (매초 다시 그리지 않게) */
@@ -65,7 +67,7 @@ export function IdleTimeout() {
 
   return (
     <>
-      <Outlet />
+      {children ?? <Outlet />}
       <Modal
         open={left !== null}
         onClose={keepUsing}

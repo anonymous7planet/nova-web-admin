@@ -17,6 +17,7 @@ import type { ApprovalListKind } from '@/pages/ApprovalListPage';
 import { PageLoading } from '@/shared/ui/PageLoading';
 import { AdminLayout } from './AdminLayout';
 import { PlainLayout } from './PlainLayout';
+import { ErrorLayout } from './ErrorLayout';
 import { RootLayout } from './RootLayout';
 import type { PageHandle } from './usePageTitle';
 
@@ -39,359 +40,364 @@ export const routes: RouteObject[] = [
                 element: <AdminLayout />,
                 children: [
                   {
-                    index: true,
-                    handle: titled('nav.home'),
-                    lazy: () => import('@/pages/HomePage').then(toRoute),
-                  },
-                  {
-                    path: '/matching-statistics',
-                    handle: titled('nav.matchingStatistics'),
-                    lazy: () => import('@/pages/MatchingStatisticsPage').then(toRoute),
-                  },
-                  {
-                    path: '/survey-statistics',
-                    handle: titled('nav.surveyStatistics'),
-                    lazy: () => import('@/pages/SurveyStatisticsPage').then(toRoute),
-                  },
-                  {
-                    path: '/review-statistics',
-                    handle: titled('nav.reviewStatistics'),
-                    lazy: () => import('@/pages/ReviewStatisticsPage').then(toRoute),
-                  },
-                  {
-                    element: <RequirePermission permission="member:view" />,
+                    errorElement: <ErrorPage />,
                     children: [
                       {
-                        path: '/members',
-                        handle: titled('nav.members'),
-                        lazy: () => import('@/pages/MemberListPage').then(toRoute),
+                        index: true,
+                        handle: titled('nav.home'),
+                        lazy: () => import('@/pages/HomePage').then(toRoute),
                       },
                       {
-                        path: '/members/general',
-                        handle: titled('nav.generalMembers'),
-                        lazy: () => memberListOf('GENERAL'),
+                        path: '/matching-statistics',
+                        handle: titled('nav.matchingStatistics'),
+                        lazy: () => import('@/pages/MatchingStatisticsPage').then(toRoute),
                       },
                       {
-                        path: '/members/date',
-                        handle: titled('nav.dateMembers'),
-                        lazy: () => memberListOf('DATE'),
+                        path: '/survey-statistics',
+                        handle: titled('nav.surveyStatistics'),
+                        lazy: () => import('@/pages/SurveyStatisticsPage').then(toRoute),
                       },
                       {
-                        path: '/members/:userUuid',
-                        handle: titled('pageTitle.member'),
-                        lazy: () => import('@/pages/MemberDetailPage').then(toRoute),
+                        path: '/review-statistics',
+                        handle: titled('nav.reviewStatistics'),
+                        lazy: () => import('@/pages/ReviewStatisticsPage').then(toRoute),
+                      },
+                      {
+                        element: <RequirePermission permission="member:view" />,
+                        children: [
+                          {
+                            path: '/members',
+                            handle: titled('nav.members'),
+                            lazy: () => import('@/pages/MemberListPage').then(toRoute),
+                          },
+                          {
+                            path: '/members/general',
+                            handle: titled('nav.generalMembers'),
+                            lazy: () => memberListOf('GENERAL'),
+                          },
+                          {
+                            path: '/members/date',
+                            handle: titled('nav.dateMembers'),
+                            lazy: () => memberListOf('DATE'),
+                          },
+                          {
+                            path: '/members/:userUuid',
+                            handle: titled('pageTitle.member'),
+                            lazy: () => import('@/pages/MemberDetailPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="member:viewMatch" />,
+                        children: [
+                          {
+                            path: '/members/match',
+                            handle: titled('nav.matchMembers'),
+                            lazy: () => memberListOf('MATCH'),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="manualMatching:use" />,
+                        children: [
+                          {
+                            path: '/manual-matchings',
+                            handle: titled('nav.manualMatchings'),
+                            lazy: () => import('@/pages/ManualMatchingListPage').then(toRoute),
+                          },
+                          {
+                            path: '/members/:userUuid/matching-candidates',
+                            handle: titled('pageTitle.matchingCandidates'),
+                            lazy: () => import('@/pages/MatchingCandidatesPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="member:approve" />,
+                        children: [
+                          {
+                            path: '/approvals/signup',
+                            handle: titled('nav.signupApprovals'),
+                            lazy: () => approvalListOf('signup'),
+                          },
+                          {
+                            path: '/approvals/signup/:userUuid',
+                            handle: titled('pageTitle.approval'),
+                            lazy: () => approvalDetailOf('signup'),
+                          },
+                          {
+                            path: '/approvals/dating',
+                            handle: titled('nav.datingApprovals'),
+                            lazy: () => approvalListOf('dating'),
+                          },
+                          {
+                            path: '/approvals/dating/:userUuid',
+                            handle: titled('pageTitle.approval'),
+                            lazy: () => approvalDetailOf('dating'),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="member:viewMatch" />,
+                        children: [
+                          {
+                            path: '/approvals/match',
+                            handle: titled('nav.matchApprovals'),
+                            lazy: () => approvalListOf('match'),
+                          },
+                          {
+                            path: '/approvals/match/:userUuid',
+                            handle: titled('pageTitle.approval'),
+                            lazy: () => approvalDetailOf('match'),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="member:rejectFinal" />,
+                        children: [
+                          {
+                            path: '/approvals/escalations',
+                            handle: titled('nav.escalations'),
+                            lazy: () => approvalListOf('escalations'),
+                          },
+                          {
+                            path: '/approvals/appeals',
+                            handle: titled('nav.appeals'),
+                            lazy: () => approvalListOf('appeals'),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="report:view" />,
+                        children: [
+                          {
+                            path: '/reports',
+                            handle: titled('nav.reports'),
+                            lazy: () => import('@/pages/ReportListPage').then(toRoute),
+                          },
+                          {
+                            path: '/reports/:reportId',
+                            handle: titled('pageTitle.report'),
+                            lazy: () => import('@/pages/ReportDetailPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="sanction:view" />,
+                        children: [
+                          {
+                            path: '/sanctions',
+                            handle: titled('nav.sanctions'),
+                            lazy: () => import('@/pages/SanctionListPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="inquiry:view" />,
+                        children: [
+                          {
+                            path: '/inquiries',
+                            handle: titled('nav.inquiries'),
+                            lazy: () => import('@/pages/InquiryListPage').then(toRoute),
+                          },
+                          {
+                            path: '/inquiries/:inquiryId',
+                            handle: titled('pageTitle.inquiry'),
+                            lazy: () => import('@/pages/InquiryDetailPage').then(toRoute),
+                          },
+                          {
+                            path: '/guest-inquiries',
+                            handle: titled('nav.guestInquiries'),
+                            lazy: () => import('@/pages/GuestInquiryListPage').then(toRoute),
+                          },
+                          {
+                            path: '/guest-inquiries/:inquiryId',
+                            handle: titled('pageTitle.guestInquiry'),
+                            lazy: () => import('@/pages/GuestInquiryDetailPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="adminAccount:manage" />,
+                        children: [
+                          {
+                            path: '/admin-accounts',
+                            handle: titled('nav.adminAccounts'),
+                            lazy: () => import('@/pages/AdminAccountPage').then(toRoute),
+                          },
+                          {
+                            path: '/admin-account-limit',
+                            handle: titled('nav.adminAccountLimit'),
+                            lazy: () => import('@/pages/AdminAccountLimitPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="activityLog:view" />,
+                        children: [
+                          {
+                            path: '/activity-logs',
+                            handle: titled('nav.activityLogs'),
+                            lazy: () => import('@/pages/ActivityLogPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="notice:view" />,
+                        children: [
+                          {
+                            path: '/notices',
+                            handle: titled('nav.notices'),
+                            lazy: () => import('@/pages/NoticeListPage').then(toRoute),
+                          },
+                          {
+                            path: '/notices/:noticeId',
+                            handle: titled('pageTitle.notice'),
+                            lazy: () => import('@/pages/NoticeDetailPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="notice:edit" />,
+                        children: [
+                          {
+                            path: '/notices/new',
+                            handle: titled('pageTitle.noticeCreate'),
+                            lazy: () => import('@/pages/NoticeCreatePage').then(toRoute),
+                          },
+                          {
+                            path: '/notices/:noticeId/edit',
+                            handle: titled('pageTitle.noticeEdit'),
+                            lazy: () => import('@/pages/NoticeEditPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="faq:view" />,
+                        children: [
+                          {
+                            path: '/faqs',
+                            handle: titled('nav.faqs'),
+                            lazy: () => import('@/pages/FaqListPage').then(toRoute),
+                          },
+                          {
+                            path: '/faqs/:faqId',
+                            handle: titled('pageTitle.faq'),
+                            lazy: () => import('@/pages/FaqDetailPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="faq:edit" />,
+                        children: [
+                          {
+                            path: '/faqs/new',
+                            handle: titled('pageTitle.faqCreate'),
+                            lazy: () => import('@/pages/FaqCreatePage').then(toRoute),
+                          },
+                          {
+                            path: '/faqs/:faqId/edit',
+                            handle: titled('pageTitle.faqEdit'),
+                            lazy: () => import('@/pages/FaqEditPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="survey:view" />,
+                        children: [
+                          {
+                            path: '/survey-questions',
+                            handle: titled('nav.surveyQuestions'),
+                            lazy: () => import('@/pages/SurveyQuestionListPage').then(toRoute),
+                          },
+                          {
+                            path: '/survey-questions/:questionId',
+                            handle: titled('pageTitle.surveyQuestion'),
+                            lazy: () => import('@/pages/SurveyQuestionDetailPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="survey:edit" />,
+                        children: [
+                          {
+                            path: '/survey-questions/new',
+                            handle: titled('pageTitle.surveyQuestionCreate'),
+                            lazy: () => import('@/pages/SurveyQuestionCreatePage').then(toRoute),
+                          },
+                          {
+                            path: '/survey-questions/:questionId/edit',
+                            handle: titled('pageTitle.surveyQuestionEdit'),
+                            lazy: () => import('@/pages/SurveyQuestionEditPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="display:view" />,
+                        children: [
+                          {
+                            path: '/displays',
+                            handle: titled('nav.displays'),
+                            lazy: () => import('@/pages/DisplayListPage').then(toRoute),
+                          },
+                          {
+                            path: '/displays/:displayId',
+                            handle: titled('pageTitle.display'),
+                            lazy: () => import('@/pages/DisplayDetailPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="display:edit" />,
+                        children: [
+                          {
+                            path: '/displays/new',
+                            handle: titled('pageTitle.displayCreate'),
+                            lazy: () => import('@/pages/DisplayCreatePage').then(toRoute),
+                          },
+                          {
+                            path: '/displays/:displayId/edit',
+                            handle: titled('pageTitle.displayEdit'),
+                            lazy: () => import('@/pages/DisplayEditPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="commonCode:view" />,
+                        children: [
+                          {
+                            path: '/codes',
+                            handle: titled('nav.commonCodes'),
+                            lazy: () => import('@/pages/CommonCodePage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="signupLimit:view" />,
+                        children: [
+                          {
+                            path: '/signup-limit',
+                            handle: titled('nav.signupLimit'),
+                            lazy: () => import('@/pages/SignupLimitPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="matchingWeight:view" />,
+                        children: [
+                          {
+                            path: '/matching-weights',
+                            handle: titled('nav.matchingWeight'),
+                            lazy: () => import('@/pages/MatchingWeightPage').then(toRoute),
+                          },
+                        ],
+                      },
+                      {
+                        path: '/settings',
+                        handle: titled('nav.settings'),
+                        lazy: () => import('@/pages/SettingsPage').then(toRoute),
                       },
                     ],
-                  },
-                  {
-                    element: <RequirePermission permission="member:viewMatch" />,
-                    children: [
-                      {
-                        path: '/members/match',
-                        handle: titled('nav.matchMembers'),
-                        lazy: () => memberListOf('MATCH'),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="manualMatching:use" />,
-                    children: [
-                      {
-                        path: '/manual-matchings',
-                        handle: titled('nav.manualMatchings'),
-                        lazy: () => import('@/pages/ManualMatchingListPage').then(toRoute),
-                      },
-                      {
-                        path: '/members/:userUuid/matching-candidates',
-                        handle: titled('pageTitle.matchingCandidates'),
-                        lazy: () => import('@/pages/MatchingCandidatesPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="member:approve" />,
-                    children: [
-                      {
-                        path: '/approvals/signup',
-                        handle: titled('nav.signupApprovals'),
-                        lazy: () => approvalListOf('signup'),
-                      },
-                      {
-                        path: '/approvals/signup/:userUuid',
-                        handle: titled('pageTitle.approval'),
-                        lazy: () => approvalDetailOf('signup'),
-                      },
-                      {
-                        path: '/approvals/dating',
-                        handle: titled('nav.datingApprovals'),
-                        lazy: () => approvalListOf('dating'),
-                      },
-                      {
-                        path: '/approvals/dating/:userUuid',
-                        handle: titled('pageTitle.approval'),
-                        lazy: () => approvalDetailOf('dating'),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="member:viewMatch" />,
-                    children: [
-                      {
-                        path: '/approvals/match',
-                        handle: titled('nav.matchApprovals'),
-                        lazy: () => approvalListOf('match'),
-                      },
-                      {
-                        path: '/approvals/match/:userUuid',
-                        handle: titled('pageTitle.approval'),
-                        lazy: () => approvalDetailOf('match'),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="member:rejectFinal" />,
-                    children: [
-                      {
-                        path: '/approvals/escalations',
-                        handle: titled('nav.escalations'),
-                        lazy: () => approvalListOf('escalations'),
-                      },
-                      {
-                        path: '/approvals/appeals',
-                        handle: titled('nav.appeals'),
-                        lazy: () => approvalListOf('appeals'),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="report:view" />,
-                    children: [
-                      {
-                        path: '/reports',
-                        handle: titled('nav.reports'),
-                        lazy: () => import('@/pages/ReportListPage').then(toRoute),
-                      },
-                      {
-                        path: '/reports/:reportId',
-                        handle: titled('pageTitle.report'),
-                        lazy: () => import('@/pages/ReportDetailPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="sanction:view" />,
-                    children: [
-                      {
-                        path: '/sanctions',
-                        handle: titled('nav.sanctions'),
-                        lazy: () => import('@/pages/SanctionListPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="inquiry:view" />,
-                    children: [
-                      {
-                        path: '/inquiries',
-                        handle: titled('nav.inquiries'),
-                        lazy: () => import('@/pages/InquiryListPage').then(toRoute),
-                      },
-                      {
-                        path: '/inquiries/:inquiryId',
-                        handle: titled('pageTitle.inquiry'),
-                        lazy: () => import('@/pages/InquiryDetailPage').then(toRoute),
-                      },
-                      {
-                        path: '/guest-inquiries',
-                        handle: titled('nav.guestInquiries'),
-                        lazy: () => import('@/pages/GuestInquiryListPage').then(toRoute),
-                      },
-                      {
-                        path: '/guest-inquiries/:inquiryId',
-                        handle: titled('pageTitle.guestInquiry'),
-                        lazy: () => import('@/pages/GuestInquiryDetailPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="adminAccount:manage" />,
-                    children: [
-                      {
-                        path: '/admin-accounts',
-                        handle: titled('nav.adminAccounts'),
-                        lazy: () => import('@/pages/AdminAccountPage').then(toRoute),
-                      },
-                      {
-                        path: '/admin-account-limit',
-                        handle: titled('nav.adminAccountLimit'),
-                        lazy: () => import('@/pages/AdminAccountLimitPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="activityLog:view" />,
-                    children: [
-                      {
-                        path: '/activity-logs',
-                        handle: titled('nav.activityLogs'),
-                        lazy: () => import('@/pages/ActivityLogPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="notice:view" />,
-                    children: [
-                      {
-                        path: '/notices',
-                        handle: titled('nav.notices'),
-                        lazy: () => import('@/pages/NoticeListPage').then(toRoute),
-                      },
-                      {
-                        path: '/notices/:noticeId',
-                        handle: titled('pageTitle.notice'),
-                        lazy: () => import('@/pages/NoticeDetailPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="notice:edit" />,
-                    children: [
-                      {
-                        path: '/notices/new',
-                        handle: titled('pageTitle.noticeCreate'),
-                        lazy: () => import('@/pages/NoticeCreatePage').then(toRoute),
-                      },
-                      {
-                        path: '/notices/:noticeId/edit',
-                        handle: titled('pageTitle.noticeEdit'),
-                        lazy: () => import('@/pages/NoticeEditPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="faq:view" />,
-                    children: [
-                      {
-                        path: '/faqs',
-                        handle: titled('nav.faqs'),
-                        lazy: () => import('@/pages/FaqListPage').then(toRoute),
-                      },
-                      {
-                        path: '/faqs/:faqId',
-                        handle: titled('pageTitle.faq'),
-                        lazy: () => import('@/pages/FaqDetailPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="faq:edit" />,
-                    children: [
-                      {
-                        path: '/faqs/new',
-                        handle: titled('pageTitle.faqCreate'),
-                        lazy: () => import('@/pages/FaqCreatePage').then(toRoute),
-                      },
-                      {
-                        path: '/faqs/:faqId/edit',
-                        handle: titled('pageTitle.faqEdit'),
-                        lazy: () => import('@/pages/FaqEditPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="survey:view" />,
-                    children: [
-                      {
-                        path: '/survey-questions',
-                        handle: titled('nav.surveyQuestions'),
-                        lazy: () => import('@/pages/SurveyQuestionListPage').then(toRoute),
-                      },
-                      {
-                        path: '/survey-questions/:questionId',
-                        handle: titled('pageTitle.surveyQuestion'),
-                        lazy: () => import('@/pages/SurveyQuestionDetailPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="survey:edit" />,
-                    children: [
-                      {
-                        path: '/survey-questions/new',
-                        handle: titled('pageTitle.surveyQuestionCreate'),
-                        lazy: () => import('@/pages/SurveyQuestionCreatePage').then(toRoute),
-                      },
-                      {
-                        path: '/survey-questions/:questionId/edit',
-                        handle: titled('pageTitle.surveyQuestionEdit'),
-                        lazy: () => import('@/pages/SurveyQuestionEditPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="display:view" />,
-                    children: [
-                      {
-                        path: '/displays',
-                        handle: titled('nav.displays'),
-                        lazy: () => import('@/pages/DisplayListPage').then(toRoute),
-                      },
-                      {
-                        path: '/displays/:displayId',
-                        handle: titled('pageTitle.display'),
-                        lazy: () => import('@/pages/DisplayDetailPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="display:edit" />,
-                    children: [
-                      {
-                        path: '/displays/new',
-                        handle: titled('pageTitle.displayCreate'),
-                        lazy: () => import('@/pages/DisplayCreatePage').then(toRoute),
-                      },
-                      {
-                        path: '/displays/:displayId/edit',
-                        handle: titled('pageTitle.displayEdit'),
-                        lazy: () => import('@/pages/DisplayEditPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="commonCode:view" />,
-                    children: [
-                      {
-                        path: '/codes',
-                        handle: titled('nav.commonCodes'),
-                        lazy: () => import('@/pages/CommonCodePage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="signupLimit:view" />,
-                    children: [
-                      {
-                        path: '/signup-limit',
-                        handle: titled('nav.signupLimit'),
-                        lazy: () => import('@/pages/SignupLimitPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    element: <RequirePermission permission="matchingWeight:view" />,
-                    children: [
-                      {
-                        path: '/matching-weights',
-                        handle: titled('nav.matchingWeight'),
-                        lazy: () => import('@/pages/MatchingWeightPage').then(toRoute),
-                      },
-                    ],
-                  },
-                  {
-                    path: '/settings',
-                    handle: titled('nav.settings'),
-                    lazy: () => import('@/pages/SettingsPage').then(toRoute),
                   },
                 ],
               },
@@ -408,16 +414,14 @@ export const routes: RouteObject[] = [
             handle: titled('pageTitle.login'),
             lazy: () => import('@/pages/LoginPage').then(toRoute),
           },
-          {
-            path: '/error',
-            handle: titled('pageTitle.error'),
-            Component: ErrorPage,
-          },
-          {
-            path: '*',
-            handle: titled('pageTitle.notFound'),
-            lazy: () => import('@/pages/NotFoundPage').then(toRoute),
-          },
+        ],
+      },
+      // 오류 화면: 없는 주소와 `/error` 가 같은 화면이다
+      {
+        element: <ErrorLayout />,
+        children: [
+          { path: '/error', handle: titled('pageTitle.error'), Component: ErrorPage },
+          { path: '*', handle: titled('pageTitle.error'), Component: ErrorPage },
         ],
       },
     ],

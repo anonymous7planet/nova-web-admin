@@ -1,4 +1,4 @@
-/** 메뉴 없는 틀 (로그인·오류·없는 주소 화면) */
+/** 메뉴 없는 틀 (로그인, 로그인하지 않았을 때의 오류 화면) */
 import { Outlet } from 'react-router';
 
 export function PlainLayout() {
