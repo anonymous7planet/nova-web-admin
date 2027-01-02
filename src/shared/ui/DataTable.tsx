@@ -6,6 +6,7 @@
  * - 표 이름(`caption`)은 필수다. 화면에 안 보이게 하려면 `hideCaption`.
  * - 화면이 좁으면 표만 가로로 스크롤된다 (휴대폰에서 화면이 깨지지 않게).
  *   빈 목록 안내는 스크롤과 상관없이 보이는 폭 안에 둔다.
+ * - 휴대폰(768px 미만)에서 열이 4개 이상이면 한 줄이 카드 하나이고, 항목 이름(왼쪽)과 값(오른쪽)을 세로로 쌓는다.
  *
  * @example
  * const columns: DataTableColumn<Member>[] = [
@@ -17,6 +18,7 @@
  *   rowKey={(m) => m.userUuid} isLoading={isPending} />
  */
 import type { Key, MouseEvent, ReactNode } from 'react';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { cn } from '@/shared/utils/cn';
 import { EmptyState } from './EmptyState';
 import { Skeleton } from './Skeleton';
@@ -58,6 +60,9 @@ function openRowLink({ target, currentTarget }: MouseEvent<HTMLTableRowElement>)
   currentTarget.querySelector('a')?.click();
 }
 
+/** 열이 이만큼 되면 휴대폰에서 카드 목록으로 바꾼다 */
+const CARD_MIN_COLUMNS = 4;
+
 const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' } as const;
 
 export function DataTable<T>({
@@ -72,6 +77,8 @@ export function DataTable<T>({
   className,
   rowLink,
 }: DataTableProps<T>) {
+  const isPhone = useMediaQuery('(max-width: 767px)');
+  const cards = isPhone && columns.length >= CARD_MIN_COLUMNS;
   const loading = isLoading || rows === undefined;
   const isEmpty = !loading && rows.length === 0;
 
@@ -79,20 +86,31 @@ export function DataTable<T>({
     <div
       className={cn(
         'overflow-x-auto rounded-xl bg-card shadow-sm',
+        // 카드는 줄마다 따로 테두리를 둔다
+        cards && 'overflow-visible bg-transparent shadow-none',
         // 빈 안내의 폭을 보이는 폭(cqw)에 맞추기 위한 기준
         isEmpty && '@container',
         className,
       )}
     >
-      <table aria-busy={loading || undefined} className="w-full border-collapse text-sm">
+      <table
+        aria-busy={loading || undefined}
+        className={cn('w-full border-collapse text-sm', cards && 'block')}
+      >
         <caption
           className={cn(
             hideCaption ? 'sr-only' : 'px-4 pt-4 pb-2 text-left text-base font-semibold',
+            cards && !hideCaption && 'block',
           )}
         >
           {caption}
         </caption>
-        <thead className="border-b border-border bg-background text-xs text-muted-foreground">
+        <thead
+          className={cn(
+            'border-b border-border bg-background text-xs text-muted-foreground',
+            cards && 'sr-only',
+          )}
+        >
           <tr>
             {columns.map((column) => (
               <th
@@ -109,20 +127,20 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">
+        <tbody className={cards ? 'flex flex-col gap-3' : 'divide-y divide-border'}>
           {loading &&
             Array.from({ length: loadingRows }, (_, index) => (
-              <tr key={`loading-${index}`}>
+              <tr key={`loading-${index}`} className={cn(cards && 'block rounded-xl bg-card p-2')}>
                 {columns.map((column) => (
-                  <td key={column.key} className="px-4 py-3">
+                  <td key={column.key} className={cn('px-4 py-3', cards && 'block py-1.5')}>
                     <Skeleton className="h-4 w-full" />
                   </td>
                 ))}
               </tr>
             ))}
           {isEmpty && (
-            <tr>
-              <td colSpan={columns.length}>
+            <tr className={cn(cards && 'block rounded-xl bg-card shadow-sm')}>
+              <td colSpan={columns.length} className={cn(cards && 'block')}>
                 {/* 표가 화면보다 넓어도 안내가 잘리지 않게 왼쪽에 붙여 둔다 */}
                 <div className="sticky left-0 w-[100cqw]">{empty ?? <EmptyState />}</div>
               </td>
@@ -132,17 +150,33 @@ export function DataTable<T>({
             rows.map((row, rowIndex) => (
               <tr
                 key={rowKey(row)}
-                className={cn('hover:bg-muted', rowLink && 'cursor-pointer')}
+                className={cn(
+                  'hover:bg-muted',
+                  rowLink && 'cursor-pointer',
+                  cards && 'block rounded-xl bg-card py-2 shadow-sm',
+                )}
                 onClick={rowLink ? openRowLink : undefined}
               >
-                {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    className={cn('px-4 py-3', ALIGN[column.align ?? 'left'], column.className)}
-                  >
-                    {column.cell(row, rowIndex)}
-                  </td>
-                ))}
+                {columns.map((column) =>
+                  cards ? (
+                    <td key={column.key} className="flex justify-between gap-4 px-4 py-1.5">
+                      {/* 머리글은 화면 읽기 프로그램이 이미 읽는다 */}
+                      <span aria-hidden className="shrink-0 text-muted-foreground">
+                        {column.header}
+                      </span>
+                      <div className="ml-auto min-w-0 text-right break-words">
+                        {column.cell(row, rowIndex)}
+                      </div>
+                    </td>
+                  ) : (
+                    <td
+                      key={column.key}
+                      className={cn('px-4 py-3', ALIGN[column.align ?? 'left'], column.className)}
+                    >
+                      {column.cell(row, rowIndex)}
+                    </td>
+                  ),
+                )}
               </tr>
             ))}
         </tbody>

@@ -74,4 +74,32 @@ describe('DataTable', () => {
     );
     expect(screen.getByText('회원이 없습니다.')).toBeInTheDocument();
   });
+
+  it('휴대폰에서 열이 4개 이상이면 칸마다 항목 이름을 함께 보여 주고, 3개 이하면 표 그대로다', () => {
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      matches: media === '(max-width: 767px)',
+      media,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    const wide: DataTableColumn<Member>[] = [
+      ...columns,
+      { key: 'id', header: '번호', cell: (m) => m.id },
+      { key: 'memo', header: '메모', cell: () => '없음' },
+    ];
+    const rows = [{ id: 'a', name: '홍길동', age: 30 }];
+    const cellsOf = () =>
+      within(screen.getAllByRole('row')[1]!)
+        .getAllByRole('cell')
+        .map((td) => td.textContent);
+
+    const { rerender } = render(
+      <DataTable caption="회원 목록" columns={wide} rows={rows} rowKey={(m) => m.id} />,
+    );
+    expect(cellsOf()).toEqual(['이름홍길동', '나이30세', '번호a', '메모없음']);
+
+    rerender(<DataTable caption="회원 목록" columns={columns} rows={rows} rowKey={(m) => m.id} />);
+    expect(cellsOf()).toEqual(['홍길동', '30세']);
+    vi.unstubAllGlobals();
+  });
 });
