@@ -33,7 +33,7 @@ export function MemberDetailCards({
   compareIdPhoto?: boolean;
   /** 이름 항목에 "이름 보기"를 둘 때 (회원 상세) */
   revealName?: boolean;
-  /** 위에 요약 칸이 있어 마지막 로그인·신고 건수를 뺄 때 (회원 상세) */
+  /** 위에 요약 칸이 있어 마지막 접속·신고 건수를 뺄 때 (회원 상세) */
   summaryShown?: boolean;
 }) {
   const { t } = useTranslation('member');
@@ -141,10 +141,16 @@ export function MemberDetailCards({
             {yesNo(account.agreements?.isMarketingAgreed ?? null)}
           </InfoItem>
           <InfoItem label={t('field.joinedAt')}>{f.dateTime(summary.joinedAt)}</InfoItem>
+          <InfoItem label={t('field.lastLoginAt')}>{f.dateTime(summary.lastLoginAt)}</InfoItem>
+          {summary.dormantAt && (
+            <InfoItem label={t('detail.dormantAt')}>{f.dateTime(summary.dormantAt)}</InfoItem>
+          )}
           {/* 요약 칸에 있는 값은 다시 두지 않는다 */}
           {!summaryShown && (
             <>
-              <InfoItem label={t('field.lastLoginAt')}>{f.dateTime(summary.lastLoginAt)}</InfoItem>
+              <InfoItem label={t('field.lastAccessAt')}>
+                {f.dateTime(summary.lastAccessAt ?? null)}
+              </InfoItem>
               <InfoItem label={t('field.reportCount')}>
                 {t('count', { value: f.number(summary.reportCount ?? 0) })}
               </InfoItem>

@@ -19,6 +19,8 @@ describe('회원 목록 조건', () => {
       reported: 'false',
       lastLoginFrom: '2026-12-01',
       lastLoginTo: '2026-12-31',
+      inactiveDays: '23',
+      dormant: 'true',
       sort: 'LAST_LOGIN',
       page: 2,
     };
@@ -43,6 +45,8 @@ describe('회원 목록 조건', () => {
           reported: 'yes',
           lastLoginFrom: 'abc',
           lastLoginTo: '2026-13-01',
+          inactiveDays: '6',
+          dormant: 'yes',
           sort: 'JOINED_DESC',
           page: 1,
         },

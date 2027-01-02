@@ -90,7 +90,11 @@ export function MemberTabs({
       label: t('activity.reportsReceived'),
       value: f.number(summary.reportCount ?? 0),
     },
-    { tab: 'access', label: t('field.lastLoginAt'), value: f.dateTime(summary.lastLoginAt) },
+    {
+      tab: 'access',
+      label: t('field.lastAccessAt'),
+      value: f.dateTime(summary.lastAccessAt ?? null),
+    },
   ];
 
   return (
