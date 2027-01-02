@@ -8,7 +8,9 @@ import { Link, useLocation } from 'react-router';
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard';
 import type { AppEventMap } from '@/shared/lib/eventBus';
 import { Button } from '@/shared/ui/Button';
+import { cn } from '@/shared/utils/cn';
 import { buttonVariants } from '@/shared/ui/buttonVariants';
+import { LostStar, StarField } from './errorArt';
 
 export default function ErrorPage() {
   const { t } = useTranslation();
@@ -16,15 +18,28 @@ export default function ErrorPage() {
   const { copy, copied } = useCopyToClipboard();
 
   return (
-    <section className="mt-16 flex flex-col items-center gap-4 text-center">
-      <h1 className="text-xl font-semibold">{t('error.title')}</h1>
-      <p className="text-muted-foreground">{t('error.description')}</p>
+    <section className="relative flex min-h-[calc(100dvh-6.5rem)] flex-col items-center justify-center gap-4 overflow-hidden rounded-2xl bg-linear-160 from-[#3b2f7d] to-[#191440] px-5 py-10 text-center text-white">
+      <StarField />
+      <LostStar />
+      <h1 className="relative text-2xl font-bold break-keep md:text-3xl">{t('error.title')}</h1>
+      <p className="relative max-w-md break-keep text-white/75">{t('error.description')}</p>
       {state.traceId && (
-        <Button variant="ghost" size="sm" onClick={() => void copy(state.traceId ?? '')}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="relative text-white/75 hover:bg-white/10 hover:text-white"
+          onClick={() => void copy(state.traceId ?? '')}
+        >
           {t('error.traceId', { traceId: state.traceId })} {copied ? '✓' : ''}
         </Button>
       )}
-      <Link to="/" className={buttonVariants()}>
+      <Link
+        to="/"
+        className={cn(
+          buttonVariants(),
+          'relative bg-[#ffd66b] text-[#2a2358] hover:bg-[#ffe08f] focus-visible:outline-white',
+        )}
+      >
         {t('button.goHome')}
       </Link>
     </section>
