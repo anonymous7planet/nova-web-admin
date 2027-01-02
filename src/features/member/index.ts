@@ -17,7 +17,6 @@ export { ApplicationHistory } from './components/ApplicationHistory';
 export { ChangedItemsCard } from './components/ChangedItemsCard';
 export { PastAccountsCard } from './components/PastAccountsCard';
 export { PreviousPhotosCard } from './components/PreviousPhotosCard';
-export { ApprovalStatusCard } from './components/ApprovalStatusCard';
 export { ApplicationTable } from './components/ApplicationTable';
 export { DecisionForm } from './components/DecisionForm';
 export {

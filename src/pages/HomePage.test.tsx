@@ -62,45 +62,68 @@ const forbidden = () =>
     status: 403,
   });
 
-describe('승인 대기 현황', () => {
+describe('대시보드 현황', () => {
   afterEach(() => tokenStore.clear());
 
-  const list = (appliedAt: string) =>
-    ok({
-      counts: { WAITING: 3, ESCALATED: 1 },
-      totalElements: 3,
-      content: [{ userUuid: 'uuid-1', appliedAt }],
-    });
+  const approval = (stage: string, over: Record<string, unknown> = {}) => ({
+    stage,
+    waiting: 3,
+    overdue: 0,
+    todayApplied: 2,
+    todayApproved: 1,
+    todayRejected: 0,
+    ...over,
+  });
+  const memberType = (type: string, total: number | null) => ({
+    type,
+    total,
+    normal: 10,
+    dormantSoon: 1,
+    dormant: 2,
+    suspended: 0,
+    todayStarted: 0,
+    todayStopped: 0,
+    todayWithdrawn: 0,
+  });
+  const mockStatus = (total: number | null) =>
+    server.use(
+      mock.get(API('/api/member/v1/admin/statistics/approvals'), () =>
+        HttpResponse.json(
+          ok([approval('SIGNUP', { overdue: 2 }), approval('MATCH', { waiting: total })]),
+        ),
+      ),
+      mock.get(API('/api/member/v1/admin/statistics/member-types'), () =>
+        HttpResponse.json(ok([memberType('DATE', total), memberType('MATCH', 7)])),
+      ),
+    );
 
-  it('매니저에게 단계별 인원을 보여 주고, 24시간 넘은 신청이 있으면 알린다', async () => {
+  it('매니저는 대기 인원과 초과를 보고, 볼 수 있는 목록으로만 간다', async () => {
     tokenStore.setTokens({ ...tokenInfo(), accessToken: accessTokenOf('ROLE_MANAGER') });
     mockApi();
-    server.use(
-      mock.get(API('/api/member/v1/admin/signup-applications'), () =>
-        HttpResponse.json(list('2020-01-01T00:00:00')),
-      ),
-      mock.get(API('/api/member/v1/admin/dating-applications'), () =>
-        HttpResponse.json(list(new Date().toISOString())),
-      ),
-    );
+    mockStatus(20);
     renderWithProviders(<HomePage />);
-    const late = await screen.findByRole('link', { name: /24시간 넘은 신청 있음/ });
-    expect(late).toHaveTextContent('심사 대기 3명');
-    expect(late).toHaveAttribute('href', '/approvals/signup');
     expect(await screen.findByRole('link', { name: '심사 대기 3명' })).toHaveAttribute(
       'href',
-      '/approvals/dating',
+      '/approvals/signup',
     );
-    // 매니저는 반려 승인 요청 화면에 갈 수 없다
-    expect(screen.queryByRole('link', { name: /관리자 확인 중/ })).not.toBeInTheDocument();
+    expect(screen.getByText('24시간 초과 2명')).toBeInTheDocument();
+    // 매니저는 맞선을 볼 수 없다
+    expect(screen.queryByRole('link', { name: '심사 대기 20명' })).not.toBeInTheDocument();
+    const table = within(await screen.findByRole('table', { name: '회원 종류별 현황' }));
+    expect(table.getByRole('link', { name: '20명' })).toHaveAttribute('href', '/members/date');
+    expect(table.queryByRole('link', { name: '7명' })).not.toBeInTheDocument();
   });
 
-  it('분석가에게는 보이지 않는다', async () => {
+  it('분석가도 보고, 가린 수는 5명 미만으로 보여 준다', async () => {
     tokenStore.setTokens({ ...tokenInfo(), accessToken: accessTokenOf('ROLE_ANALYST') });
     mockApi();
+    mockStatus(null);
     renderWithProviders(<HomePage />);
-    await screen.findByText('오늘 가입');
-    expect(screen.queryByText('승인 대기 현황')).not.toBeInTheDocument();
+    expect(await screen.findByText('승인 대기 현황')).toBeInTheDocument();
+    expect(screen.getByText('심사 대기 5명 미만')).toBeInTheDocument();
+    const table = within(await screen.findByRole('table', { name: '회원 종류별 현황' }));
+    expect(table.getByText('5명 미만')).toBeInTheDocument();
+    expect(table.queryByRole('link')).not.toBeInTheDocument();
   });
 });
 
@@ -284,17 +307,31 @@ describe('할 일', () => {
     return called;
   }
 
-  it('소개팅 승인 대기 건수는 신청 목록의 건수로 보여 준다', async () => {
-    mockTodos([0, 0, 0, 0, 0]);
+  it('승인은 단계별 건수를 쓰고, 목표 시간을 넘긴 일이 맨 앞에 온다', async () => {
     server.use(
-      mock.get(API('/api/member/v1/admin/dating-applications'), () =>
-        HttpResponse.json(ok({ counts: { WAITING: 7 }, totalElements: 7, content: [] })),
+      mock.get(API('/api/member/v1/admin/todos'), () =>
+        HttpResponse.json(
+          ok({
+            receivedReports: 1,
+            waitingApprovals: 0,
+            unansweredInquiries: 0,
+            applications: [
+              { stage: 'SIGNUP', waiting: 0, overdue: 0, targetHours: 24, processedToday: 0 },
+              { stage: 'DATING', waiting: 7, overdue: 2, targetHours: 24, processedToday: 4 },
+            ],
+          }),
+        ),
       ),
     );
+    mockApi();
     signInAs('ROLE_MANAGER');
     renderWithProviders(<HomePage />);
-    const link = await screen.findByRole('link', { name: /소개팅 승인.*7건/ });
-    expect(link).toHaveAttribute('href', '/approvals/dating');
+    const card = within(await screen.findByRole('region', { name: '할 일' }));
+    const [first] = card.getAllByRole('link');
+    expect(first).toHaveAttribute('href', '/approvals/dating');
+    expect(first).toHaveTextContent('7건');
+    expect(first).toHaveTextContent('목표 시간 초과 2건');
+    expect(first).toHaveTextContent('오늘 4건 처리');
   });
 
   it('개수를 보여 주고, 누르면 조건이 걸린 목록으로 간다', async () => {

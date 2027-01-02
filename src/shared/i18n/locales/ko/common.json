@@ -54,7 +54,8 @@
     "escalations": "반려 승인 요청",
     "appeals": "이의 신청",
     "datingApprovals": "소개팅 승인",
-    "matchApprovals": "맞선 승인"
+    "matchApprovals": "맞선 승인",
+    "reviewStatistics": "심사 통계"
   },
   "button": {
     "confirm": "확인",

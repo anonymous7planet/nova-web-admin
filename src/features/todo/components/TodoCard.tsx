@@ -45,7 +45,7 @@ function TodoCounts() {
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
       ) : (
         <ul className="grid gap-x-8 md:grid-cols-2 xl:grid-cols-3">
-          {todos.map(({ key, to, count }) => (
+          {todos.map(({ key, to, count, overdue, processedToday }) => (
             <li key={key} className="border-t border-border">
               <Link
                 to={to}
@@ -68,7 +68,16 @@ function TodoCounts() {
                 >
                   {t('count', { value: f.number(count) })}
                 </span>
-                <span className="text-xs text-muted-foreground">{t(`${key}.hint`)}</span>
+                <span className="text-xs text-muted-foreground">
+                  {overdue > 0 && (
+                    <span className="mr-2 font-semibold text-danger">
+                      {t('overdue', { value: f.number(overdue) })}
+                    </span>
+                  )}
+                  {processedToday === undefined
+                    ? t(`${key}.hint`)
+                    : t('processedToday', { value: f.number(processedToday) })}
+                </span>
               </Link>
             </li>
           ))}

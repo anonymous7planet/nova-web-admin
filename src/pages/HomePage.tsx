@@ -8,11 +8,12 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/features/auth';
 import {
   DEFAULT_STATISTICS_DAYS,
+  ApprovalStatusCard,
   MemberStatistics,
+  MemberTypeStatus,
   SignupTrend,
   toStatisticsDays,
 } from '@/features/statistics';
-import { ApprovalStatusCard } from '@/features/member';
 import { TodoCard } from '@/features/todo';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { useListParams } from '@/shared/hooks/useListParams';
@@ -41,6 +42,7 @@ export default function HomePage() {
         {/* 할 일은 숫자 띠 바로 아래에 전체 폭으로 둔다. 분석가는 할 일이 없어 그래프가 바로 온다 */}
         <div className="flex flex-col gap-5">
           <TodoCard />
+          <MemberTypeStatus />
           <ApprovalStatusCard />
           <SignupTrend
             days={toStatisticsDays(params.days)}
