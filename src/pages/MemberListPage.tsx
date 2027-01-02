@@ -48,9 +48,11 @@ export default function MemberListPage({ type }: MemberListPageProps) {
   const canViewMatch = usePermission('member:viewMatch');
   const scope = useMemo(() => ({ type, canViewMatch }), [type, canViewMatch]);
   const size = usePageSize();
+  // 이름은 개인정보라 주소에 담지 않는다
+  const [name, setName] = useState('');
   const query = useMemo(
-    () => withPageSize(sanitizeMemberQuery(params, scope), size),
-    [params, scope, size],
+    () => withPageSize({ ...sanitizeMemberQuery(params, scope), ...(name && { name }) }, size),
+    [params, scope, name, size],
   );
   const members = useMembers(query, type);
   const page = members.data;
@@ -80,12 +82,14 @@ export default function MemberListPage({ type }: MemberListPageProps) {
           key={JSON.stringify(filters)}
           scope={scope}
           query={query}
-          onSubmit={(next) => {
+          onSubmit={({ name: nextName = '', ...next }) => {
             setFound(null);
+            setName(nextName);
             set(next);
           }}
           onReset={() => {
             setFound(null);
+            setName('');
             reset();
           }}
         />

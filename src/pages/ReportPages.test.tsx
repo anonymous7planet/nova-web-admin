@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http as mock, HttpResponse } from 'msw';
-import { Route, Routes } from 'react-router';
+import { Route, Routes, useLocation } from 'react-router';
 import { Toaster } from 'sonner';
 import { useAuthStore } from '@/features/auth';
 import { tokenStore } from '@/shared/auth/tokenStore';
@@ -70,6 +70,11 @@ function mockApi(initial = report()) {
   };
 }
 
+/** 지금 주소의 조건 */
+function Search() {
+  return <output data-testid="search">{useLocation().search}</output>;
+}
+
 const renderPage = (route: string) =>
   renderWithProviders(
     <>
@@ -79,6 +84,7 @@ const renderPage = (route: string) =>
       </Routes>
       <DialogHost />
       <Toaster />
+      <Search />
     </>,
     { route },
   );
@@ -104,6 +110,24 @@ describe('신고 목록', () => {
     await user.selectOptions(select, '50');
     await waitFor(() => expect(queries.at(-1)).toMatchObject({ size: '50' }));
     expect(queries.at(-1)).toMatchObject({ page: '0' });
+  });
+
+  it('닉네임·이름으로 찾고, 이름은 주소에 남기지 않는다', async () => {
+    const { queries } = mockApi();
+    const { user } = renderPage('/reports');
+    await user.type(await screen.findByLabelText('신고당한 회원 닉네임'), '달빛');
+    await user.type(screen.getByLabelText('신고당한 회원 이름'), ' 홍길동 ');
+    await user.click(screen.getByRole('button', { name: '검색' }));
+    await waitFor(() =>
+      expect(queries.at(-1)).toEqual({ page: '0', nickname: '달빛', name: '홍길동' }),
+    );
+    const search = new URLSearchParams(screen.getByTestId('search').textContent!);
+    expect(search.get('nickname')).toBe('달빛');
+    expect(search.has('name')).toBe(false);
+    expect(screen.getByLabelText('신고당한 회원 이름')).toHaveValue('홍길동');
+
+    await user.click(screen.getByRole('button', { name: '조건 지우기' }));
+    await waitFor(() => expect(screen.getByLabelText('신고당한 회원 이름')).toHaveValue(''));
   });
 
   it('신고를 보여 주고, 조건을 요청에 담는다', async () => {

@@ -3,6 +3,7 @@
  *
  * @example <ReportFilterForm filters={filters} onSubmit={list.set} onReset={list.reset} />
  */
+import { NAME_MAX, NICKNAME_KEYWORD_MAX } from '@/shared/utils/memberName';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { REPORT_SOURCES, VIOLATION_CODES } from '@/shared/api/moderation';
@@ -42,6 +43,8 @@ export function ReportFilterForm({ filters, onSubmit, onReset }: ReportFilterFor
       reasonCode: value('reasonCode'),
       reportedUserUuid: value('reportedUserUuid'),
       source: value('source'),
+      nickname: value('nickname'),
+      name: value('name'),
     });
   };
 
@@ -66,6 +69,24 @@ export function ReportFilterForm({ filters, onSubmit, onReset }: ReportFilterFor
           spellCheck={false}
           maxLength={UUID_MAX}
           defaultValue={filters.reportedUserUuid}
+        />
+      </FormField>
+      <FormField label={t('field.reportedNickname')} htmlFor="nickname">
+        <Input
+          id="nickname"
+          name="nickname"
+          autoComplete="off"
+          maxLength={NICKNAME_KEYWORD_MAX}
+          defaultValue={filters.nickname}
+        />
+      </FormField>
+      <FormField label={t('field.name')} htmlFor="name">
+        <Input
+          id="name"
+          name="name"
+          autoComplete="off"
+          maxLength={NAME_MAX}
+          defaultValue={filters.name}
         />
       </FormField>
     </FilterForm>

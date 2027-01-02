@@ -35,7 +35,9 @@
     "sanctionType": "제재",
     "endsAt": "정지 종료",
     "source": "출처",
-    "serious": "심각한 위반 (위협·폭력, 성범죄, 실제 금전 피해 사기, 미성년자 관련)"
+    "serious": "심각한 위반 (위협·폭력, 성범죄, 실제 금전 피해 사기, 미성년자 관련)",
+    "name": "신고당한 회원 이름",
+    "reportedNickname": "신고당한 회원 닉네임"
   },
   "status": {
     "RECEIVED": "접수",

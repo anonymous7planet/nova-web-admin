@@ -10,6 +10,7 @@ it('잘못된 상태·사유는 빼고, uuid 는 앞뒤 공백을 지우고 40�
     reasonCode: 'ABUSE',
     reportedUserUuid: ` ${'a'.repeat(41)} `,
     source: 'MATCH',
+    nickname: '',
     page: 2,
   });
   expect(toRequestParams(query)).toEqual({

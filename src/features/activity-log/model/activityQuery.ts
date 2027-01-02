@@ -109,6 +109,10 @@ export interface ActivityFilters {
   /** `YYYY-MM-DD`, 그날 포함 */
   from: string;
   to: string;
+  /** 대상 회원의 닉네임 */
+  nickname: string;
+  /** 전체가 정확히 같아야 찾는다. 개인정보라 주소에 담지 않고 화면 상태로만 둔다 */
+  name?: string;
 }
 
 export interface ActivityQuery extends ActivityFilters {
@@ -125,6 +129,7 @@ export const ACTIVITY_QUERY_DEFAULTS: ActivityQuery = {
   target: '',
   from: '',
   to: '',
+  nickname: '',
   page: 0,
 };
 
@@ -138,13 +143,17 @@ export function sanitizeActivityQuery(query: ActivityQuery): ActivityQuery {
     target: query.target.trim().slice(0, TARGET_MAX),
     from: dateOnly(query.from),
     to: dateOnly(query.to),
+    nickname: query.nickname.trim(),
     page: query.page,
   };
 }
 
 /** 서버로 보낼 조건. 빈 조건은 뺀다 */
-export function toFilterParams({ loginId, action, target, from, to }: ActivityFilters) {
+export function toFilterParams(filters: ActivityFilters) {
+  const { loginId, action, target, from, to, nickname, name = '' } = filters;
   return Object.fromEntries(
-    Object.entries({ loginId, action, target, from, to }).filter(([, value]) => value !== ''),
+    Object.entries({ loginId, action, target, from, to, nickname, name }).filter(
+      ([, value]) => value !== '',
+    ),
   );
 }

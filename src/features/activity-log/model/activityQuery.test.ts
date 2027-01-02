@@ -14,6 +14,7 @@ describe('활동 기록 조건', () => {
     target: 'uuid-1',
     from: '2026-12-01',
     to: '2026-12-31',
+    nickname: '',
     page: 2,
   };
 
@@ -26,12 +27,14 @@ describe('활동 기록 조건', () => {
         target: 'b'.repeat(41),
         from: '2026-02-30',
         to: 'x',
+        nickname: '',
         page: 1,
       }),
     ).toEqual({
       ...ACTIVITY_QUERY_DEFAULTS,
       loginId: 'a'.repeat(20),
       target: 'b'.repeat(40),
+      nickname: '',
       page: 1,
     });
   });
