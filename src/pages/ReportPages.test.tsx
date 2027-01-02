@@ -95,6 +95,17 @@ const conflict = (code: string, message: string, status = 409) =>
 beforeEach(() => signInAs('ROLE_MANAGER'));
 
 describe('신고 목록', () => {
+  it('건수를 50건으로 바꾸면 1쪽부터 그 건수로 요청하고, 20건이 기본이다', async () => {
+    const { queries } = mockApi();
+    const { user } = renderPage('/reports?page=1');
+    const select = await screen.findByRole('combobox', { name: '한 쪽에 볼 건수' });
+    expect(select).toHaveValue('20');
+    await waitFor(() => expect(queries.at(-1)).toEqual({ page: '1' }));
+    await user.selectOptions(select, '50');
+    await waitFor(() => expect(queries.at(-1)).toMatchObject({ size: '50' }));
+    expect(queries.at(-1)).toMatchObject({ page: '0' });
+  });
+
   it('신고를 보여 주고, 조건을 요청에 담는다', async () => {
     const { queries } = mockApi();
     const { user } = renderPage('/reports?status=WRONG');

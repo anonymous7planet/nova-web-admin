@@ -1,6 +1,8 @@
 /**
  * 수동 매칭 기록 화면 (`/manual-matchings`, 관리자 이상). 최근에 이어 준 것부터 보여 준다.
  */
+import { usePageSize } from '@/shared/hooks/usePageSize';
+import { ListTotal } from '@/shared/ui/ListTotal';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ManualMatchingTable, useManualMatchings } from '@/features/manual-matching';
@@ -17,7 +19,8 @@ export default function ManualMatchingListPage() {
   const { t: tc } = useTranslation();
   const f = useFormatter();
   const { params, setPage } = useListParams(QUERY_DEFAULTS);
-  const { data: page, error, refetch, isPlaceholderData } = useManualMatchings(params.page);
+  const size = usePageSize();
+  const { data: page, error, refetch, isPlaceholderData } = useManualMatchings(params.page, size);
 
   // 없는 페이지면(예: ?page=99) 마지막 페이지로
   useEffect(() => {
@@ -36,9 +39,9 @@ export default function ManualMatchingListPage() {
         <ErrorState message={error.message} onRetry={() => void refetch()} />
       ) : (
         <>
-          <p aria-live="polite" className="text-sm text-muted-foreground">
+          <ListTotal>
             {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
-          </p>
+          </ListTotal>
           <SortNote order="recent" />
           <ManualMatchingTable
             rows={page?.content}

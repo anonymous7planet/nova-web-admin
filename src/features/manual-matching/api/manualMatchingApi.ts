@@ -25,8 +25,8 @@ export const manualMatchingApi = {
   create: (request: CreateRequest) =>
     http.post<ManualMatching, CreateRequest>(`${ADMIN}/manual-matchings`, request),
   /** 최근에 이어 준 것부터 */
-  list: (page: number) =>
+  list: (page: number, size: number) =>
     http.get<NovaPagingResponse<ManualMatching>>(`${ADMIN}/manual-matchings`, {
-      params: { page },
+      params: { page, size },
     }),
 };

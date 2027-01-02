@@ -3,6 +3,8 @@
  *
  * 맞선 설문의 문항별 답변 분포를 회원에게 묻는 순서대로 보여 준다. 조건과 페이지는 주소에 남는다.
  */
+import { usePageSize, withPageSize } from '@/shared/hooks/usePageSize';
+import { ListTotal } from '@/shared/ui/ListTotal';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -25,7 +27,11 @@ export default function SurveyStatisticsPage() {
   const { t } = useTranslation('surveyQuestion');
   const f = useFormatter();
   const { params, set, setPage, reset } = useListParams(SURVEY_QUESTION_QUERY_DEFAULTS);
-  const query = useMemo(() => sanitizeSurveyQuestionQuery(params), [params]);
+  const size = usePageSize();
+  const query = useMemo(
+    () => withPageSize(sanitizeSurveyQuestionQuery(params), size),
+    [params, size],
+  );
   const { data: page, error, refetch, isPlaceholderData } = useSurveyStatistics(query);
 
   // 없는 페이지면(예: ?page=99) 마지막 페이지로
@@ -50,9 +56,7 @@ export default function SurveyStatisticsPage() {
     }
     return (
       <>
-        <p aria-live="polite" className="text-sm text-muted-foreground">
-          {t('total', { value: f.number(page.totalElements) })}
-        </p>
+        <ListTotal>{t('total', { value: f.number(page.totalElements) })}</ListTotal>
         {page.content.length === 0 ? (
           <Card>
             <EmptyState message={t('noResult')} />

@@ -1,6 +1,8 @@
 /**
  * 설문 문항 목록 화면 (`/survey-questions`, 매니저 이상). 등록, 순서 변경, 숨김·공개는 관리자 이상만 할 수 있다.
  */
+import { usePageSize, withPageSize } from '@/shared/hooks/usePageSize';
+import { ListTotal } from '@/shared/ui/ListTotal';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -26,7 +28,11 @@ export default function SurveyQuestionListPage() {
   const f = useFormatter();
   const canEdit = usePermission('survey:edit');
   const { params, set, setPage, reset } = useListParams(SURVEY_QUESTION_QUERY_DEFAULTS);
-  const query = useMemo(() => sanitizeSurveyQuestionQuery(params), [params]);
+  const size = usePageSize();
+  const query = useMemo(
+    () => withPageSize(sanitizeSurveyQuestionQuery(params), size),
+    [params, size],
+  );
   const { data: page, error, refetch, isPlaceholderData } = useSurveyQuestions(query);
 
   // 없는 페이지면(예: ?page=99) 마지막 페이지로
@@ -66,9 +72,9 @@ export default function SurveyQuestionListPage() {
         <ErrorState message={error.message} onRetry={() => void refetch()} />
       ) : (
         <>
-          <p aria-live="polite" className="text-sm text-muted-foreground">
+          <ListTotal>
             {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
-          </p>
+          </ListTotal>
           <SortNote order="screen" />
           <QuestionTable
             rows={page?.content}
