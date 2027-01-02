@@ -28,7 +28,7 @@ export default function SurveyQuestionDetailPage() {
   const listPath = { pathname: '/survey-questions', search: state.listSearch ?? '' };
 
   return (
-    <div className="flex max-w-6xl flex-col gap-4">
+    <div className="detail-bands flex max-w-6xl flex-col gap-4">
       <Link
         to={listPath}
         className={buttonVariants({
@@ -41,7 +41,7 @@ export default function SurveyQuestionDetailPage() {
       </Link>
       {data ? (
         <>
-          <div className="page-header flex flex-wrap items-center justify-between gap-3">
+          <div className="detail-head flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold break-all">{data.question}</h1>
               <QuestionStatusBadge visible={data.visible} />

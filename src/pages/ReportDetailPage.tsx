@@ -27,7 +27,7 @@ export default function ReportDetailPage() {
   const { listSearch = '' } = (useLocation().state ?? {}) as { listSearch?: string };
 
   return (
-    <div className="flex max-w-6xl flex-col gap-4">
+    <div className="detail-bands flex max-w-6xl flex-col gap-4">
       <Link
         to={{ pathname: '/reports', search: listSearch }}
         className={buttonVariants({
@@ -40,7 +40,7 @@ export default function ReportDetailPage() {
       </Link>
       {data ? (
         <>
-          <div className="page-header flex items-center gap-2">
+          <div className="detail-head flex items-center gap-2">
             <h1 className="text-2xl font-bold">
               {t('detailTitle', { id: data.summary.reportId })}
             </h1>

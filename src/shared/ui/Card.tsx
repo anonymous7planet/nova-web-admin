@@ -28,7 +28,12 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   padding?: 'sm' | 'md' | 'lg';
 }
 
-const PADDING = { sm: 'p-4', md: 'p-5', lg: 'p-6' } as const;
+// --card-pad 는 상세 화면의 구역 제목 띠가 카드 끝까지 닿는 데 쓴다 (index.css)
+const PADDING = {
+  sm: 'p-4 [--card-pad:1rem]',
+  md: 'p-5 [--card-pad:1.25rem]',
+  lg: 'p-6 [--card-pad:1.5rem]',
+} as const;
 
 export function Card({
   as: Tag = 'div',
@@ -50,7 +55,7 @@ export function Card({
       {...props}
     >
       {hasHeader && (
-        <div className="mb-3 flex items-start justify-between gap-3">
+        <div data-card-header className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0 break-words">
             {title && (
               <h2 id={titleId} className="text-sm font-semibold text-muted-foreground">

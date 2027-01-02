@@ -24,7 +24,7 @@ export default function DisplayDetailPage() {
   const state = (useLocation().state ?? {}) as { listSearch?: string };
 
   return (
-    <div className="flex max-w-6xl flex-col gap-4">
+    <div className="detail-bands flex max-w-6xl flex-col gap-4">
       <Link
         to={{ pathname: '/displays', search: state.listSearch ?? '' }}
         className={buttonVariants({
@@ -37,7 +37,7 @@ export default function DisplayDetailPage() {
       </Link>
       {data ? (
         <>
-          <div className="page-header flex flex-wrap items-center justify-between gap-3">
+          <div className="detail-head flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold break-all">{data.title}</h1>
               <DisplayStatusBadge status={data.status} />
