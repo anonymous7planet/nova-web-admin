@@ -28,6 +28,12 @@
   },
   "waitingDatingApprovals": {
     "label": "소개팅 승인",
-    "hint": "심사를 기다리는 소개팅 신청"
-  }
+    "hint": "매니저 이상"
+  },
+  "waitingMatchApprovals": {
+    "label": "맞선 승인",
+    "hint": "관리자 이상"
+  },
+  "overdue": "목표 시간 초과 {{value}}건",
+  "processedToday": "오늘 {{value}}건 처리"
 }

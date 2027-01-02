@@ -54,6 +54,11 @@ export const routes: RouteObject[] = [
                     lazy: () => import('@/pages/SurveyStatisticsPage').then(toRoute),
                   },
                   {
+                    path: '/review-statistics',
+                    handle: titled('nav.reviewStatistics'),
+                    lazy: () => import('@/pages/ReviewStatisticsPage').then(toRoute),
+                  },
+                  {
                     element: <RequirePermission permission="member:view" />,
                     children: [
                       {

@@ -109,7 +109,7 @@ const tiles = async () => within(await screen.findByLabelText('매칭 현황'));
 describe('매칭 현황', () => {
   it('소개 수와 비율을 보여 준다', async () => {
     mockApi();
-    renderWithProviders(<MatchingStatisticsPage />);
+    renderWithProviders(<MatchingStatisticsPage />, { route: '/?service=DATE' });
     const list = await tiles();
     expect(list.getByText('자동 소개').parentElement).toHaveTextContent('1,300건');
     expect(list.getByText('자동 소개 열람률').parentElement).toHaveTextContent(
@@ -132,7 +132,7 @@ describe('매칭 현황', () => {
         requestRate: null,
       },
     });
-    renderWithProviders(<MatchingStatisticsPage />);
+    renderWithProviders(<MatchingStatisticsPage />, { route: '/?service=DATE' });
     const list = within(await screen.findByLabelText('수동 소개 현황'));
     expect(list.getByText('수동 소개').parentElement).toHaveTextContent('4건');
     expect(list.getByText('수동 소개 열람률').parentElement).toHaveTextContent('75.0%');
@@ -142,7 +142,7 @@ describe('매칭 현황', () => {
 
   it('예전 서버가 수동 소개를 주지 않으면 그 줄만 숨긴다', async () => {
     mockApi();
-    renderWithProviders(<MatchingStatisticsPage />);
+    renderWithProviders(<MatchingStatisticsPage />, { route: '/?service=DATE' });
     await tiles();
     expect(screen.queryByLabelText('수동 소개 현황')).not.toBeInTheDocument();
   });
@@ -153,7 +153,7 @@ describe('매칭 현황', () => {
       recommendations: { total: 0, viewed: 0, requested: 0, viewRate: null, requestRate: null },
       friendRequests: { ...summary.friendRequests, acceptanceRate: 0 },
     });
-    renderWithProviders(<MatchingStatisticsPage />);
+    renderWithProviders(<MatchingStatisticsPage />, { route: '/?service=DATE' });
     const list = await tiles();
     expect(list.getByText('자동 소개 열람률').parentElement).toHaveTextContent('기록 없음');
     expect(list.getByText('자동 소개 요청률').parentElement).toHaveTextContent('기록 없음');
@@ -162,7 +162,7 @@ describe('매칭 현황', () => {
 
   it('친구 요청 결과 6가지와 점수 구간을 높은 점수부터 보여 준다', async () => {
     mockApi();
-    renderWithProviders(<MatchingStatisticsPage />);
+    renderWithProviders(<MatchingStatisticsPage />, { route: '/?service=DATE' });
     const results = within(await screen.findByRole('table', { name: '친구 요청 결과' }));
     expect(results.getAllByRole('row')).toHaveLength(7); // 제목 + 6개
     expect(results.getByRole('rowheader', { name: '수락' }).closest('tr')).toHaveTextContent(
@@ -179,7 +179,7 @@ describe('매칭 현황', () => {
   it('실패해도 일별 추이는 보이고, 다시 시도할 수 있다', async () => {
     mockApi();
     server.use(mock.get(SUMMARY, forbidden, { once: true }));
-    const { user } = renderWithProviders(<MatchingStatisticsPage />);
+    const { user } = renderWithProviders(<MatchingStatisticsPage />, { route: '/?service=DATE' });
     expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
     expect(await screen.findByTestId('matching-friends')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '다시 시도' }));
@@ -190,7 +190,7 @@ describe('매칭 현황', () => {
 describe('소개 점수 비율별 결과', () => {
   it('비율마다 소개한 수와 결과의 수·비율을 함께 보여 준다', async () => {
     mockApi();
-    renderWithProviders(<MatchingStatisticsPage />);
+    renderWithProviders(<MatchingStatisticsPage />, { route: '/?service=DATE' });
     await screen.findByText('관심사 25 · 나이 25 · 사는 곳 35 · 생활 습관 15');
     const rows = within(screen.getByRole('table', { name: '소개 점수 비율별 결과' })).getAllByRole(
       'row',
@@ -203,14 +203,14 @@ describe('소개 점수 비율별 결과', () => {
   it('소개한 기록이 없으면 안내를 보여 준다', async () => {
     mockApi();
     server.use(mock.get(WEIGHTS, () => HttpResponse.json(ok([]))));
-    renderWithProviders(<MatchingStatisticsPage />);
+    renderWithProviders(<MatchingStatisticsPage />, { route: '/?service=DATE' });
     expect(await screen.findByText('기간 안에 소개한 기록이 없습니다.')).toBeInTheDocument();
   });
 
   it('실패해도 다른 통계는 보이고, 다시 시도할 수 있다', async () => {
     mockApi();
     server.use(mock.get(WEIGHTS, forbidden, { once: true }));
-    const { user } = renderWithProviders(<MatchingStatisticsPage />);
+    const { user } = renderWithProviders(<MatchingStatisticsPage />, { route: '/?service=DATE' });
     expect(await screen.findByLabelText('매칭 현황')).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: '다시 시도' }));
     expect(await screen.findByText(/관심사 25/)).toBeInTheDocument();
@@ -220,7 +220,9 @@ describe('소개 점수 비율별 결과', () => {
 describe('일별 매칭 추이', () => {
   it('기간을 바꾸면 현황, 비율별 결과, 추이를 함께 다시 조회한다', async () => {
     const calls = mockApi();
-    const { user } = renderWithProviders(<MatchingStatisticsPage />, { route: '/?days=15' });
+    const { user } = renderWithProviders(<MatchingStatisticsPage />, {
+      route: '/?days=15&service=DATE',
+    });
     await screen.findByTestId('matching-requests');
     expect(calls.toSorted()).toEqual(['daily 30', 'summary 30', 'weights 30']);
     await user.selectOptions(screen.getByLabelText('기간'), '7');
@@ -238,7 +240,7 @@ describe('일별 매칭 추이', () => {
 
   it('소개·요청·친구를 따로 그리고, 막대에 올리면 값을 보여 준다', async () => {
     mockApi();
-    renderWithProviders(<MatchingStatisticsPage />, { route: '/?days=7' });
+    renderWithProviders(<MatchingStatisticsPage />, { route: '/?days=7&service=DATE' });
     const chart = await screen.findByTestId('matching-recommendations');
     const bars = chart.querySelectorAll('[data-date]');
     expect(bars).toHaveLength(7);
@@ -253,7 +255,9 @@ describe('일별 매칭 추이', () => {
 
   it('표에는 최근 날짜부터 나온다', async () => {
     mockApi();
-    const { user } = renderWithProviders(<MatchingStatisticsPage />, { route: '/?days=7' });
+    const { user } = renderWithProviders(<MatchingStatisticsPage />, {
+      route: '/?days=7&service=DATE',
+    });
     await user.click(await screen.findByText('표로 보기'));
     const rows = within(screen.getByRole('table', { name: '일별 매칭 추이' })).getAllByRole('row');
     expect(rows).toHaveLength(8);
@@ -277,7 +281,7 @@ describe('CSV 다운로드', () => {
     ) {
       saved.push({ name: this.download, blob: blob! });
     });
-    const { user } = renderWithProviders(<MatchingStatisticsPage />);
+    const { user } = renderWithProviders(<MatchingStatisticsPage />, { route: '/?service=DATE' });
     const button = await screen.findByRole('button', { name: 'CSV 다운로드' });
     expect(button).toBeDisabled(); // 아직 받는 중
     await waitFor(() => expect(button).toBeEnabled());
@@ -295,8 +299,29 @@ describe('CSV 다운로드', () => {
   it('받지 못했으면 누를 수 없다', async () => {
     mockApi();
     server.use(mock.get(DAILY, forbidden));
-    renderWithProviders(<MatchingStatisticsPage />);
+    renderWithProviders(<MatchingStatisticsPage />, { route: '/?service=DATE' });
     expect(await screen.findByText('접근 권한이 없습니다.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'CSV 다운로드' })).toBeDisabled();
+  });
+});
+
+describe('비교 보기', () => {
+  it('소개팅과 맞선을 나란히 보여 주고, 하나를 고르면 그 서비스만 조회한다', async () => {
+    const services: (string | null)[] = [];
+    mockApi();
+    server.use(
+      mock.get(SUMMARY, ({ request }) => {
+        services.push(new URL(request.url).searchParams.get('service'));
+        return HttpResponse.json(ok(summary));
+      }),
+    );
+    const { user } = renderWithProviders(<MatchingStatisticsPage />);
+    const table = within(await screen.findByRole('table', { name: '소개팅·맞선 비교' }));
+    expect(table.getByRole('columnheader', { name: '맞선' })).toBeInTheDocument();
+    expect(services.toSorted()).toEqual(['DATE', 'MATCH']);
+
+    await user.selectOptions(screen.getByLabelText('보기'), '맞선만');
+    await waitFor(() => expect(screen.getByLabelText('매칭 현황')).toBeInTheDocument());
+    expect(services.at(-1)).toBe('MATCH');
   });
 });

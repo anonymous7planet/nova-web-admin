@@ -12,13 +12,20 @@ import { Skeleton, SkeletonArea } from '@/shared/ui/Skeleton';
 import { cn } from '@/shared/utils/cn';
 import { useMatchingSummary } from '../hooks/useStatistics';
 import type { StatisticsDays } from '../model/chart';
+import type { StatisticsService } from '../model/types';
 import { FRIEND_REQUEST_RESULTS } from '../model/types';
 import { CountBars } from './CountBars';
 
-export function MatchingSummary({ days }: { days: StatisticsDays }) {
+export function MatchingSummary({
+  days,
+  service,
+}: {
+  days: StatisticsDays;
+  service?: StatisticsService;
+}) {
   const { t } = useTranslation('statistics');
   const f = useFormatter();
-  const { data, error, refetch, isPlaceholderData } = useMatchingSummary(days);
+  const { data, error, refetch, isPlaceholderData } = useMatchingSummary(days, service);
 
   if (error && !data) {
     return <ErrorState message={error.message} onRetry={() => void refetch()} />;
