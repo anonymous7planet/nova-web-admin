@@ -1,4 +1,9 @@
-import { toViolationRequest, violationSchema, type ViolationFormValues } from './reviewForm';
+import {
+  VIOLATION_POINTS,
+  toViolationRequest,
+  violationSchema,
+  type ViolationFormValues,
+} from './reviewForm';
 
 const VALID: ViolationFormValues = {
   violationCode: 'ABUSE',
@@ -47,4 +52,8 @@ it('점수는 기타 위반일 때만 보낸다', () => {
       sameIncidentReportId: '5',
     }),
   ).toMatchObject({ points: null, sameIncidentReportId: 5 });
+});
+
+it('금전 요구·사기는 3점, 영업·종교 권유는 2점이다', () => {
+  expect(VIOLATION_POINTS).toMatchObject({ MONEY_SCAM: 3, SOLICITATION: 2 });
 });

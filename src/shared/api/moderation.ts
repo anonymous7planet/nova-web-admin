@@ -9,6 +9,8 @@ export const VIOLATION_CODES = [
   'THREAT',
   'SEXUAL_HARASSMENT',
   'FAKE_PROFILE',
+  'MONEY_SCAM',
+  'SOLICITATION',
   'OTHER',
 ] as const;
 export type ViolationCode = (typeof VIOLATION_CODES)[number];

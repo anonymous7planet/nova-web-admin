@@ -12,6 +12,8 @@ export const VIOLATION_POINTS: Record<ViolationCode, number | null> = {
   THREAT: 3,
   SEXUAL_HARASSMENT: 3,
   FAKE_PROFILE: 2,
+  MONEY_SCAM: 3,
+  SOLICITATION: 2,
   OTHER: null,
 };
 /** 기타 위반에서 고를 수 있는 점수 */
