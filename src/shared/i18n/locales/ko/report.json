@@ -47,6 +47,8 @@
     "THREAT": "위협",
     "SEXUAL_HARASSMENT": "성희롱",
     "FAKE_PROFILE": "가짜 프로필",
+    "MONEY_SCAM": "금전 요구·사기",
+    "SOLICITATION": "영업·종교 권유",
     "OTHER": "기타"
   },
   "count": "{{value}}회",
