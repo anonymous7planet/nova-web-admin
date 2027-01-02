@@ -36,6 +36,7 @@ function columnsOf(
     },
     {
       key: 'visible',
+      align: 'center',
       header: t('field.visible'),
       className: nowrap,
       cell: ({ visible }) => <FaqStatusBadge visible={visible} />,
@@ -69,7 +70,7 @@ function columnsOf(
     {
       key: 'sortOrder',
       header: t('field.sortOrder'),
-      align: 'right',
+      align: 'center',
       className: nowrap,
       cell: ({ sortOrder }) => sortOrder,
     },
@@ -78,7 +79,7 @@ function columnsOf(
           {
             key: 'actions',
             header: t('field.actions'),
-            align: 'right' as const,
+            align: 'center' as const,
             className: nowrap,
             cell: (faq: FaqResponse) => <VisibilityButton faq={faq} size="sm" />,
           },

@@ -83,7 +83,7 @@ function columnsOf(
     {
       key: 'detail',
       header: t('field.detail'),
-      className: 'min-w-56 break-words',
+      className: 'w-full min-w-56 break-words',
       cell: ({ changes, reason }) =>
         changes.length === 0 && !reason ? (
           none

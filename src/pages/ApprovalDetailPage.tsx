@@ -93,7 +93,7 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
   const error = member.error ?? review.error;
 
   return (
-    <div key={userUuid} className="detail-bands flex max-w-6xl flex-col gap-4">
+    <div key={userUuid} className="detail-bands flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link to={{ pathname: listPath, search: listSearch }} className={navButton}>
           {t('backToList')}

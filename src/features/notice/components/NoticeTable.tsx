@@ -37,6 +37,7 @@ function columnsOf(
     },
     {
       key: 'status',
+      align: 'center',
       header: t('field.status'),
       className: nowrap,
       cell: ({ status }) => <NoticeStatusBadge status={status} />,
@@ -75,7 +76,7 @@ function columnsOf(
           {
             key: 'actions',
             header: t('field.actions'),
-            align: 'right' as const,
+            align: 'center' as const,
             className: nowrap,
             cell: (notice: NoticeResponse) => <VisibilityButton notice={notice} size="sm" />,
           },

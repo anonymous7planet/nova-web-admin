@@ -65,12 +65,13 @@ function columnsOf(
     {
       key: 'sortOrder',
       header: t('field.sortOrder'),
-      align: 'right',
+      align: 'center',
       className: nowrap,
       cell: ({ code }) => code.sortOrder ?? t('none'),
     },
     {
       key: 'status',
+      align: 'center',
       header: t('field.status'),
       className: nowrap,
       cell: ({ code, hiddenByParent }) => {
@@ -84,7 +85,7 @@ function columnsOf(
           {
             key: 'actions',
             header: t('field.actions'),
-            align: 'right' as const,
+            align: 'center' as const,
             className: nowrap,
             cell: renderActions,
           },
@@ -123,7 +124,7 @@ export function CodeTable({ codes, canEdit, onEdit }: CodeTableProps) {
     const { code } = row;
     const toggleLabel = t(code.visible ? 'action.hide' : 'action.show');
     return (
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-center gap-2">
         <Button
           variant="outline"
           size="sm"

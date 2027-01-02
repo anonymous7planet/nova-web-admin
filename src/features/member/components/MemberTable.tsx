@@ -58,6 +58,7 @@ function columnsOf(
     { key: 'name', header: t('field.name'), cell: ({ name }) => name ?? none },
     {
       key: 'status',
+      align: 'center',
       header: t('field.status'),
       cell: ({ status, approval }) => <MemberStatusBadge status={status} approval={approval} />,
     },
@@ -81,7 +82,7 @@ function columnsOf(
     {
       key: 'acceptRate',
       header: t('field.acceptRate'),
-      align: 'right',
+      align: 'center',
       cell: ({ acceptRate }) => (acceptRate == null ? none : `${acceptRate}%`),
     },
     {
@@ -92,13 +93,13 @@ function columnsOf(
     {
       key: 'age',
       header: t('field.age'),
-      align: 'right',
+      align: 'center',
       cell: ({ birthDate }) => (birthDate ? t('age', { value: getAge(birthDate) }) : none),
     },
     {
       key: 'reportCount',
       header: t('field.reportCount'),
-      align: 'right',
+      align: 'center',
       cell: ({ reportCount }) => t('count', { value: f.number(reportCount ?? 0) }),
     },
     { key: 'joinedAt', header: t('field.joinedAt'), cell: ({ joinedAt }) => f.date(joinedAt) },

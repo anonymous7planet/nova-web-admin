@@ -84,7 +84,7 @@ function ReviewCard({ report }: { report: ReportDetail }) {
           ],
           [t('field.operator'), report.handledByLoginId ?? t('none')],
           [t('field.operatedAt'), f.dateTime(summary.handledAt)],
-          [t(rejected ? 'field.rejectMemo' : 'field.memo'), report.handledMemo],
+          [t(rejected ? 'field.rejectMemo' : 'field.memo'), report.handledMemo, 'long'],
         ]}
       />
     </Card>
@@ -103,7 +103,7 @@ function ConfirmCard({ report }: { report: ReportDetail }) {
           [t('field.result'), t(returned ? 'confirm.returned' : 'confirm.approved')],
           [t('field.operator'), report.confirmedByLoginId ?? t('none')],
           [t('field.operatedAt'), f.dateTime(report.confirmedAt)],
-          [t(returned ? 'field.returnMemo' : 'field.approveMemo'), report.confirmedMemo],
+          [t(returned ? 'field.returnMemo' : 'field.approveMemo'), report.confirmedMemo, 'long'],
         ]}
       />
     </Card>

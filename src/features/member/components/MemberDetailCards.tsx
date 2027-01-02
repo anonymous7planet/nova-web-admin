@@ -26,12 +26,15 @@ export function MemberDetailCards({
   member,
   compareIdPhoto = false,
   revealName = false,
+  summaryShown = false,
 }: {
   member: MemberDetail;
   /** 소개팅 심사처럼 증명사진을 따로 두고 비교할 때 */
   compareIdPhoto?: boolean;
   /** 이름 항목에 "이름 보기"를 둘 때 (회원 상세) */
   revealName?: boolean;
+  /** 위에 요약 칸이 있어 마지막 로그인·신고 건수를 뺄 때 (회원 상세) */
+  summaryShown?: boolean;
 }) {
   const { t } = useTranslation('member');
   const { t: tc } = useTranslation();
@@ -74,7 +77,7 @@ export function MemberDetailCards({
   );
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:[&>:last-child:nth-child(odd)]:col-span-2">
       {member.purgedAt && (
         <Card as="section" title={t('detail.purged')} className="lg:col-span-full">
           <InfoList>
@@ -138,10 +141,15 @@ export function MemberDetailCards({
             {yesNo(account.agreements?.isMarketingAgreed ?? null)}
           </InfoItem>
           <InfoItem label={t('field.joinedAt')}>{f.dateTime(summary.joinedAt)}</InfoItem>
-          <InfoItem label={t('field.lastLoginAt')}>{f.dateTime(summary.lastLoginAt)}</InfoItem>
-          <InfoItem label={t('field.reportCount')}>
-            {t('count', { value: f.number(summary.reportCount ?? 0) })}
-          </InfoItem>
+          {/* 요약 칸에 있는 값은 다시 두지 않는다 */}
+          {!summaryShown && (
+            <>
+              <InfoItem label={t('field.lastLoginAt')}>{f.dateTime(summary.lastLoginAt)}</InfoItem>
+              <InfoItem label={t('field.reportCount')}>
+                {t('count', { value: f.number(summary.reportCount ?? 0) })}
+              </InfoItem>
+            </>
+          )}
           {member.withdrawnAt && (
             <InfoItem label={t('detail.withdrawnAt')}>{f.dateTime(member.withdrawnAt)}</InfoItem>
           )}

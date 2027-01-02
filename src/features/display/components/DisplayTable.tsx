@@ -37,6 +37,7 @@ function columnsOf(
     },
     {
       key: 'status',
+      align: 'center',
       header: t('field.status'),
       className: nowrap,
       cell: ({ status }) => <DisplayStatusBadge status={status} />,
@@ -57,7 +58,7 @@ function columnsOf(
     {
       key: 'title',
       header: t('field.titleText'),
-      className: 'min-w-48',
+      className: 'w-full min-w-48',
       cell: ({ displayId, title }) => (
         <Link
           to={`/displays/${displayId}`}
@@ -96,7 +97,7 @@ function columnsOf(
     {
       key: 'sortOrder',
       header: t('field.sortOrder'),
-      align: 'right',
+      align: 'center',
       className: nowrap,
       cell: ({ sortOrder }) => sortOrder,
     },
@@ -105,7 +106,7 @@ function columnsOf(
           {
             key: 'actions',
             header: t('field.actions'),
-            align: 'right' as const,
+            align: 'center' as const,
             className: nowrap,
             cell: (display: DisplayResponse) => <VisibilityButton display={display} size="sm" />,
           },

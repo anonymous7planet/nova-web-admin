@@ -36,6 +36,7 @@ function columnsOf(
     },
     {
       key: 'status',
+      align: 'center',
       header: t('field.status'),
       className: nowrap,
       cell: ({ inquiry, overdue }) => (
@@ -51,7 +52,7 @@ function columnsOf(
     {
       key: 'title',
       header: t('field.title'),
-      className: 'min-w-56 break-words',
+      className: 'w-full min-w-56 break-words',
       cell: ({ inquiry }) => (
         <Link
           to={`/inquiries/${inquiry.inquiryId}`}

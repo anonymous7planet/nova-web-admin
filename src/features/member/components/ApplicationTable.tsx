@@ -56,6 +56,7 @@ export function ApplicationTable({
         },
         {
           key: 'status',
+          align: 'center',
           header: t('review.statusLabel'),
           cell: (row) => (
             <span className="whitespace-nowrap">

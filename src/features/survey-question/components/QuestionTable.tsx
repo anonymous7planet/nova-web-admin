@@ -32,12 +32,13 @@ function columnsOf(
     {
       key: 'sortOrder',
       header: t('field.sortOrder'),
-      align: 'right',
+      align: 'center',
       className: nowrap,
       cell: ({ sortOrder }) => sortOrder,
     },
     {
       key: 'visible',
+      align: 'center',
       header: t('field.visible'),
       className: nowrap,
       cell: ({ visible }) => <QuestionStatusBadge visible={visible} />,
@@ -92,10 +93,10 @@ function columnsOf(
           {
             key: 'actions',
             header: t('field.actions'),
-            align: 'right' as const,
+            align: 'center' as const,
             className: nowrap,
             cell: (question: SurveyQuestion) => (
-              <div className="flex justify-end gap-2">
+              <div className="flex justify-center gap-2">
                 <OrderButton question={question} size="sm" />
                 <VisibilityButton question={question} size="sm" />
               </div>

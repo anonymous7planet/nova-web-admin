@@ -36,6 +36,7 @@ function columnsOf(
     },
     {
       key: 'status',
+      align: 'center',
       header: t('field.status'),
       className: nowrap,
       cell: ({ status }) => <ReportStatusBadge status={status} />,
@@ -63,13 +64,13 @@ function columnsOf(
     {
       key: 'reported',
       header: t('field.reported'),
-      className: 'min-w-32',
+      className: 'w-full min-w-32',
       cell: ({ reported }) => nicknameOf(reported.nickname),
     },
     {
       key: 'reportCount',
       header: t('field.reportCount'),
-      align: 'right',
+      align: 'center',
       className: nowrap,
       cell: ({ reported }) => t('count', { value: f.number(reported.reportCount ?? 0) }),
     },

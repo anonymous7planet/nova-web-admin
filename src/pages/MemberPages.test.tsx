@@ -912,8 +912,8 @@ describe('회원 메모', () => {
     const items = within(await screen.findByRole('list', { name: '메모 목록' })).getAllByRole(
       'listitem',
     );
-    expect(items[0]).toHaveTextContent('<b>첫 줄</b> 둘째 줄manager01 · 2026-12-25 10:00');
-    expect(items[1]).toHaveTextContent('없음 · 2026-12-25 10:00');
+    expect(items[0]).toHaveTextContent('manager01 · 2026-12-25 10:00삭제<b>첫 줄</b> 둘째 줄');
+    expect(items[1]).toHaveTextContent(/^없음 · 2026-12-25 10:00/);
     expect(within(items[0]!).getByRole('button')).toBeInTheDocument();
     expect(within(items[1]!).queryByRole('button')).not.toBeInTheDocument();
   });
