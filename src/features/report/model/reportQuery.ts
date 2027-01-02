@@ -7,6 +7,9 @@ export interface ReportFilters {
   reasonCode: string;
   reportedUserUuid: string;
   source: string;
+  nickname: string;
+  /** 전체가 정확히 같아야 찾는다. 개인정보라 주소에 담지 않고 화면 상태로만 둔다 */
+  name?: string;
 }
 
 export interface ReportQuery extends ReportFilters {
@@ -23,6 +26,7 @@ export const REPORT_QUERY_DEFAULTS: ReportQuery = {
   reasonCode: '',
   reportedUserUuid: '',
   source: '',
+  nickname: '',
   page: 0,
 };
 
@@ -34,6 +38,7 @@ export const sanitizeReportQuery = (query: ReportQuery): ReportQuery => ({
   reasonCode: oneOf(VIOLATION_CODES, query.reasonCode),
   reportedUserUuid: query.reportedUserUuid.trim().slice(0, UUID_MAX),
   source: oneOf(REPORT_SOURCES, query.source),
+  nickname: query.nickname.trim(),
   page: query.page,
 });
 

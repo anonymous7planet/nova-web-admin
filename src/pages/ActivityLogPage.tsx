@@ -5,7 +5,7 @@
  */
 import { usePageSize, withPageSize } from '@/shared/hooks/usePageSize';
 import { ListTotal } from '@/shared/ui/ListTotal';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
@@ -30,7 +30,12 @@ export default function ActivityLogPage() {
   const f = useFormatter();
   const { params, set, setPage, reset } = useListParams(ACTIVITY_QUERY_DEFAULTS);
   const size = usePageSize();
-  const query = useMemo(() => withPageSize(sanitizeActivityQuery(params), size), [params, size]);
+  // 이름은 개인정보라 주소에 담지 않는다
+  const [name, setName] = useState('');
+  const query = useMemo(
+    () => withPageSize({ ...sanitizeActivityQuery(params), ...(name && { name }) }, size),
+    [params, name, size],
+  );
   const { data: page, error, refetch, isPlaceholderData } = useActivityLogs(query);
   const exportCsv = useExportActivityLogs();
 
@@ -54,8 +59,14 @@ export default function ActivityLogPage() {
         <ActivityFiltersForm
           key={JSON.stringify(filters)}
           filters={filters}
-          onSubmit={(next) => set(next)}
-          onReset={reset}
+          onSubmit={({ name: nextName = '', ...next }) => {
+            setName(nextName);
+            set(next);
+          }}
+          onReset={() => {
+            setName('');
+            reset();
+          }}
         />
       </Card>
       {error ? (

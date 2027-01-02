@@ -4,6 +4,7 @@
  *
  * @example <MemberFilters scope={scope} query={query} onSubmit={list.set} onReset={list.reset} />
  */
+import { NAME_MAX } from '@/shared/utils/memberName';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilterForm } from '@/shared/ui/FilterForm';
@@ -66,6 +67,7 @@ export function MemberFilters({ scope, query, onSubmit, onReset }: MemberFilters
     const value = (name: keyof Filters) => String(form.get(name) ?? '').trim();
     const filters: Filters = {
       nickname: value('nickname'),
+      name: value('name'),
       status: value('status'),
       gender: value('gender'),
       serviceMode: value('serviceMode'),
@@ -137,6 +139,15 @@ export function MemberFilters({ scope, query, onSubmit, onReset }: MemberFilters
           autoComplete="off"
           maxLength={NICKNAME_MAX}
           defaultValue={query.nickname}
+        />
+      </FormField>
+      <FormField label={t('field.name')} htmlFor="name">
+        <Input
+          id="name"
+          name="name"
+          autoComplete="off"
+          maxLength={NAME_MAX}
+          defaultValue={query.name}
         />
       </FormField>
       {select(

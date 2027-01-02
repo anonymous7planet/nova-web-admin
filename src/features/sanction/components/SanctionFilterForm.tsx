@@ -3,6 +3,7 @@
  *
  * @example <SanctionFilterForm filters={filters} onSubmit={list.set} onReset={list.reset} />
  */
+import { NAME_MAX, NICKNAME_KEYWORD_MAX } from '@/shared/utils/memberName';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SANCTION_TYPES } from '@/shared/api/moderation';
@@ -26,7 +27,12 @@ export function SanctionFilterForm({ filters, onSubmit, onReset }: SanctionFilte
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const value = (name: keyof SanctionFilters) => String(form.get(name) ?? '').trim();
-    onSubmit({ type: value('type'), userUuid: value('userUuid') });
+    onSubmit({
+      type: value('type'),
+      userUuid: value('userUuid'),
+      nickname: value('nickname'),
+      name: value('name'),
+    });
   };
 
   return (
@@ -48,6 +54,24 @@ export function SanctionFilterForm({ filters, onSubmit, onReset }: SanctionFilte
           spellCheck={false}
           maxLength={UUID_MAX}
           defaultValue={filters.userUuid}
+        />
+      </FormField>
+      <FormField label={t('search.nickname')} htmlFor="nickname">
+        <Input
+          id="nickname"
+          name="nickname"
+          autoComplete="off"
+          maxLength={NICKNAME_KEYWORD_MAX}
+          defaultValue={filters.nickname}
+        />
+      </FormField>
+      <FormField label={t('search.name')} htmlFor="name">
+        <Input
+          id="name"
+          name="name"
+          autoComplete="off"
+          maxLength={NAME_MAX}
+          defaultValue={filters.name}
         />
       </FormField>
     </FilterForm>

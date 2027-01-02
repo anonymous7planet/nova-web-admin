@@ -3,7 +3,7 @@
  */
 import { usePageSize, withPageSize } from '@/shared/hooks/usePageSize';
 import { ListTotal } from '@/shared/ui/ListTotal';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   REPORT_QUERY_DEFAULTS,
@@ -29,7 +29,12 @@ export default function ReportListPage() {
   const { params, set, setPage, reset } = useListParams(REPORT_QUERY_DEFAULTS);
   const todoCounts = useReportTodoCounts();
   const size = usePageSize();
-  const query = useMemo(() => withPageSize(sanitizeReportQuery(params), size), [params, size]);
+  // 이름은 개인정보라 주소에 담지 않는다
+  const [name, setName] = useState('');
+  const query = useMemo(
+    () => withPageSize({ ...sanitizeReportQuery(params), ...(name && { name }) }, size),
+    [params, name, size],
+  );
   const { data: page, error, refetch, isPlaceholderData } = useReports(query);
 
   // 없는 페이지면(예: ?page=99) 마지막 페이지로
@@ -76,8 +81,14 @@ export default function ReportListPage() {
         <ReportFilterForm
           key={JSON.stringify(filters)}
           filters={filters}
-          onSubmit={(next) => set(next)}
-          onReset={reset}
+          onSubmit={({ name: nextName = '', ...next }) => {
+            setName(nextName);
+            set(next);
+          }}
+          onReset={() => {
+            setName('');
+            reset();
+          }}
         />
       </Card>
       <Tabs

@@ -3,6 +3,7 @@
  *
  * @example <ActivityFiltersForm filters={query} onSubmit={list.set} onReset={list.reset} />
  */
+import { NAME_MAX, NICKNAME_KEYWORD_MAX } from '@/shared/utils/memberName';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilterForm } from '@/shared/ui/FilterForm';
@@ -37,6 +38,8 @@ export function ActivityFiltersForm({ filters, onSubmit, onReset }: ActivityFilt
       target: value('target'),
       from: value('from'),
       to: value('to'),
+      nickname: value('nickname'),
+      name: value('name'),
     };
     const wrongOrder = next.from !== '' && next.to !== '' && next.from > next.to;
     setDateError(wrongOrder);
@@ -99,6 +102,24 @@ export function ActivityFiltersForm({ filters, onSubmit, onReset }: ActivityFilt
           placeholder={t('filter.targetPlaceholder')}
           maxLength={TARGET_MAX}
           defaultValue={filters.target}
+        />
+      </FormField>
+      <FormField label={t('filter.nickname')} htmlFor="nickname">
+        <Input
+          id="nickname"
+          name="nickname"
+          autoComplete="off"
+          maxLength={NICKNAME_KEYWORD_MAX}
+          defaultValue={filters.nickname}
+        />
+      </FormField>
+      <FormField label={t('filter.name')} htmlFor="name">
+        <Input
+          id="name"
+          name="name"
+          autoComplete="off"
+          maxLength={NAME_MAX}
+          defaultValue={filters.name}
         />
       </FormField>
     </FilterForm>

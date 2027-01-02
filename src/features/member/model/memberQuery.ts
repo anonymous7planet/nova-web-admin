@@ -52,6 +52,8 @@ export interface MemberQuery {
   inactiveDays: string;
   dormant: string;
   sort: string;
+  /** 전체가 정확히 같아야 찾는다. 개인정보라 주소에 담지 않고 화면 상태로만 둔다 */
+  name?: string;
   /** 0부터 */
   page: number;
 }
