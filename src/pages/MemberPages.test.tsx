@@ -621,7 +621,9 @@ describe('가입 승인·반려', () => {
     expect(await screen.findByText('가입을 반려했습니다.')).toBeInTheDocument();
     expect(await screen.findByText('사진을 바꿔 주세요')).toBeInTheDocument();
     expect(screen.getByText('가입 반려')).toBeInTheDocument(); // 상태 배지
-    expect(sent).toEqual([{ type: 'RETRY', reason: '사진을 바꿔 주세요' }]);
+    expect(sent).toEqual([
+      { type: 'RETRY', reason: '사진을 바꿔 주세요', category: expect.any(String) },
+    ]);
   });
 
   it('관리자는 영구 반려를 바로 정할 수 있다', async () => {

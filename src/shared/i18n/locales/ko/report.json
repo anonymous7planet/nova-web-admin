@@ -33,7 +33,9 @@
     "approveMemo": "확인 의견",
     "returnMemo": "돌려보내는 이유",
     "sanctionType": "제재",
-    "endsAt": "정지 종료"
+    "endsAt": "정지 종료",
+    "source": "출처",
+    "serious": "심각한 위반 (위협·폭력, 성범죄, 실제 금전 피해 사기, 미성년자 관련)"
   },
   "status": {
     "RECEIVED": "접수",
@@ -94,12 +96,14 @@
     "approveSameIncident": "같은 사건으로 묶은 신고라서 점수를 더하지 않고 제재하지 않습니다.",
     "returnMessage": "신고가 접수 상태로 돌아가고, 1차 검토를 다시 합니다.",
     "approveDone": "신고를 확정했습니다.",
-    "returnDone": "1차 검토로 돌려보냈습니다."
+    "returnDone": "1차 검토로 돌려보냈습니다.",
+    "seriousMessage": "바로 이용이 정지되고, 최고관리자가 영구 정지를 결정합니다."
   },
   "sanction": {
     "title": "받은 제재",
     "link": "이 회원의 제재 보기",
-    "cancelled": "{{type}} (취소됨)"
+    "cancelled": "{{type}} (취소됨)",
+    "serious": "{{type}} (심각한 위반)"
   },
   "memoHint": "관리자 화면에만 보이고 활동 기록에 남습니다.",
   "chat": {
@@ -110,5 +114,10 @@
     "showImageOf": "{{time}} 사진 보기",
     "imageName": "{{time}} 사진"
   },
-  "files": "증거 파일"
+  "files": "증거 파일",
+  "source": {
+    "FRIEND": "친구찾기",
+    "DATE": "소개팅",
+    "MATCH": "맞선"
+  }
 }

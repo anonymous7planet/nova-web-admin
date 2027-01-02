@@ -139,4 +139,6 @@ export interface RejectRequest {
   reason: string;
   type?: RejectType;
   opinion?: string;
+  /** 사유 분류 (`RejectCategoryCode`) */
+  category?: string;
 }

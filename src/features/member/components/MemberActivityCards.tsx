@@ -112,6 +112,7 @@ function Cards({
                     {a.answerText && (
                       <p className="break-words whitespace-pre-wrap">{a.answerText}</p>
                     )}
+                    {a.choiceText && <p className="break-words">{a.choiceText}</p>}
                     <Meta>
                       {a.choiceNo != null && `${t('activity.choice', { value: a.choiceNo })} · `}
                       {f.date(a.answeredOn)}

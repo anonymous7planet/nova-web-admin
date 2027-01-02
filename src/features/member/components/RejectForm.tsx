@@ -77,9 +77,13 @@ export function RejectForm({
   const escalating = !canDecide && category !== '' && type !== 'RETRY';
   const typeOptions = REJECT_TYPES.map((value) => ({ value, label: t(`reject.types.${value}`) }));
 
-  const submit = handleSubmit(async ({ reason, opinion }) => {
+  const submit = handleSubmit(async ({ category: code, reason, opinion }) => {
+    const chosenReason = REJECT_REASONS.find((r) => r.code === code);
     try {
-      await onSubmit({ type, reason, ...(escalating && { opinion }) }, escalating);
+      await onSubmit(
+        { type, reason, category: chosenReason?.category, ...(escalating && { opinion }) },
+        escalating,
+      );
     } catch (error) {
       if (!applyServerViolations(error, setError)) handleApiError(error);
     }

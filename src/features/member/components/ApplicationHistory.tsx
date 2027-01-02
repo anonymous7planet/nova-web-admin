@@ -28,6 +28,10 @@ export function ApplicationHistory({
                 [t('review.appliedAt'), f.dateTime(a.appliedAt)],
                 [t('review.decidedAt'), a.decidedAt && f.dateTime(a.decidedAt)],
                 [t('reject.type'), a.rejectType && t(`reject.types.${a.rejectType}`)],
+                [
+                  t('reject.category'),
+                  a.rejectCategory && t(`reject.categories.${a.rejectCategory}`),
+                ],
                 [t('reject.reason'), a.reason],
                 [t('review.managerOpinion'), a.managerOpinion],
                 [t('review.note'), a.decisionNote],

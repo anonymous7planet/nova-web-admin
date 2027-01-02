@@ -62,6 +62,17 @@ export function QuestionDetailCards({ question, canEdit }: QuestionDetailCardsPr
               className: 'min-w-48',
               textOf: ({ suffix }) => question[`question${suffix}`],
             },
+            ...(question.content
+              ? [
+                  {
+                    key: 'content',
+                    header: t('field.content'),
+                    className: 'min-w-48',
+                    textOf: ({ suffix }: { suffix: '' | 'En' | 'Ja' | 'Zh' }) =>
+                      question[`content${suffix}`] ?? null,
+                  },
+                ]
+              : []),
             ...question.choices.map((choice, index) => ({
               key: `choice${index}`,
               header: t('field.choice', { no: index + 1 }),

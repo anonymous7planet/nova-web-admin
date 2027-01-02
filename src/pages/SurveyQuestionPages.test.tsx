@@ -253,6 +253,10 @@ describe('설문 문항 등록·수정', () => {
           type: 'CHOICE',
           questionJa: 'J',
           questionZh: 'Z',
+          content: null,
+          contentEn: null,
+          contentJa: null,
+          contentZh: null,
           choices: [
             { text: '나', textEn: 'E1', textJa: 'J1', textZh: 'Z1' },
             { text: '가', textEn: 'E2', textJa: 'J2', textZh: 'Z2' },
@@ -286,7 +290,20 @@ describe('설문 문항 등록·수정', () => {
     await user.click(screen.getByRole('button', { name: '저장' }));
     expect(await screen.findByText('수정했습니다.')).toBeInTheDocument();
     expect(await screen.findByText('기본 설정')).toBeInTheDocument();
-    expect(sent).toEqual([['update', '7', { ...values, questionEn: 'New' }]]);
+    expect(sent).toEqual([
+      [
+        'update',
+        '7',
+        {
+          ...values,
+          questionEn: 'New',
+          content: null,
+          contentEn: null,
+          contentJa: null,
+          contentZh: null,
+        },
+      ],
+    ]);
   });
 
   it('서버가 알려 준 보기 오류를 그 칸에 보여 주고 입력한 값을 지킨다', async () => {

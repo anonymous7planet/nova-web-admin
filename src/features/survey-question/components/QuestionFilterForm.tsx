@@ -9,7 +9,7 @@ import { FilterForm } from '@/shared/ui/FilterForm';
 import { FormField } from '@/shared/ui/FormField';
 import { Select } from '@/shared/ui/Select';
 import { VISIBLE_VALUES, type SurveyQuestionFilters } from '../model/surveyQuestionQuery';
-import { SURVEY_CATEGORIES } from '../model/types';
+import { SURVEY_CATEGORIES, SURVEY_TYPES } from '../model/types';
 
 export interface QuestionFilterFormProps {
   /** 지금 적용된 조건 */
@@ -29,13 +29,17 @@ export function QuestionFilterForm({ filters, onSubmit, onReset }: QuestionFilte
       name: 'visible',
       options: VISIBLE_VALUES.map((value) => ({ value, label: t(`visible.${value}`) })),
     },
+    {
+      name: 'type',
+      options: SURVEY_TYPES.map((value) => ({ value, label: t(`type.${value}`) })),
+    },
   ] as const;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const value = (name: keyof SurveyQuestionFilters) => String(form.get(name) ?? '');
-    onSubmit({ category: value('category'), visible: value('visible') });
+    onSubmit({ category: value('category'), visible: value('visible'), type: value('type') });
   };
 
   return (

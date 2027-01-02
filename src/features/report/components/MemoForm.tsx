@@ -11,6 +11,7 @@
  * />
  */
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -27,6 +28,8 @@ export interface MemoFormProps {
   message: string;
   label: string;
   submitText: string;
+  /** 메모 위에 더 받을 칸 */
+  children?: ReactNode;
   /** 회원에게 불이익이 가는 처리면 빨간 버튼 */
   danger?: boolean;
   onSubmit: (memo: string) => Promise<void>;
@@ -37,6 +40,7 @@ export function MemoForm({
   message,
   label,
   submitText,
+  children,
   danger,
   onSubmit,
   onCancel,
@@ -60,6 +64,7 @@ export function MemoForm({
   return (
     <form onSubmit={(e) => void submit(e)} noValidate className="flex flex-col gap-4">
       <p>{message}</p>
+      {children}
       <MemoField label={label} error={errors.memo?.message} {...register('memo')} />
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={onCancel}>

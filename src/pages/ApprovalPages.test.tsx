@@ -321,3 +321,24 @@ it('같은 단계의 3번째 반려는 바로 재신청 사유여도 30일이 �
   expect(modal.getByLabelText('반려 종류')).toHaveValue('DAYS30');
   expect(modal.getByText(/3번째 반려부터/)).toBeInTheDocument();
 });
+
+it('담당자로 검색하고, 열어 보고 있는 신청은 "심사 중"으로 보여 준다', async () => {
+  signInAs('ROLE_MANAGER');
+  const asked: (string | null)[] = [];
+  server.use(
+    mock.get(`${ADMIN}/signup-applications`, ({ request }) => {
+      asked.push(new URL(request.url).searchParams.get('assignee'));
+      return HttpResponse.json(
+        ok({
+          counts: { WAITING: 1 },
+          totalElements: 1,
+          content: [{ ...application(), userUuid: 'uuid-1', nickname: '별빛', inReview: true }],
+        }),
+      );
+    }),
+  );
+  const { user } = renderAt('/approvals/signup');
+  expect(await screen.findByText('심사 중')).toBeInTheDocument();
+  await user.selectOptions(screen.getByRole('combobox', { name: '담당자' }), 'ME');
+  await waitFor(() => expect(asked.at(-1)).toBe('ME'));
+});

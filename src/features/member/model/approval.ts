@@ -20,6 +20,8 @@ export interface ApplicationItem {
   appliedAt: string;
   /** 담당자 "이름(아이디)". 없으면 null */
   assignee: string | null;
+  /** 담당자나 최고관리자가 지금 열어 보고 있는지 */
+  inReview?: boolean;
 }
 
 /** 담당자로 고를 수 있는 계정 */
@@ -34,7 +36,12 @@ export interface ApplicationList {
   content: ApplicationItem[];
 }
 
+/** 담당자 검색: 나, 없음, 다른 관리자 */
+export const ASSIGNEE_FILTERS = ['ME', 'NONE', 'OTHER'] as const;
+export type AssigneeFilter = (typeof ASSIGNEE_FILTERS)[number];
+
 export type ApplicationQuery = {
+  assignee?: AssigneeFilter;
   status?: ApplicationStatus;
   appealOnly?: boolean;
   page: number;
@@ -46,6 +53,7 @@ export interface Application {
   attemptNo: number;
   status: ApplicationStatus;
   rejectType: RejectType | null;
+  rejectCategory?: string | null;
   reason: string | null;
   managerOpinion: string | null;
   decisionNote: string | null;

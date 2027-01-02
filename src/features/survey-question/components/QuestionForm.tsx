@@ -24,6 +24,7 @@ import {
   CHOICE_MAX,
   CHOICES_MAX,
   CHOICES_MIN,
+  CONTENT_MAX,
   EMPTY_CHOICE,
   EMPTY_FORM,
   QUESTION_MAX,
@@ -113,6 +114,25 @@ export function QuestionForm({ question, onDone, onCancel }: QuestionFormProps) 
                   id={name}
                   autoComplete="off"
                   maxLength={QUESTION_MAX}
+                  invalid={!!errors[name]}
+                  {...register(name)}
+                />
+              </FormField>
+            );
+          })}
+          {LANGUAGES.map(({ code, suffix }) => {
+            const name = `content${suffix}` as const;
+            return (
+              <FormField
+                key={name}
+                label={`${tc(`language.${code}`)} ${t('field.content')}`}
+                htmlFor={name}
+                error={errors[name]?.message}
+              >
+                <Input
+                  id={name}
+                  autoComplete="off"
+                  maxLength={CONTENT_MAX}
                   invalid={!!errors[name]}
                   {...register(name)}
                 />

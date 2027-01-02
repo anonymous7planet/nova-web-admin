@@ -5,6 +5,7 @@
 import { useTranslation } from 'react-i18next';
 import {
   APPLICATION_STATUSES,
+  ASSIGNEE_FILTERS,
   ApplicationTable,
   REVIEW_STAGES,
   useApplications,
@@ -21,9 +22,10 @@ import { Tabs } from '@/shared/ui/Tabs';
 
 export type ApprovalListKind = 'signup' | 'dating' | 'escalations' | 'appeals';
 
-const DEFAULTS: { status: string; stage: string; page: number } = {
+const DEFAULTS: { status: string; stage: string; assignee: string; page: number } = {
   status: 'WAITING',
   stage: 'signup',
+  assignee: '',
   page: 0,
 };
 const PAGE_SIZE = 20;
@@ -38,7 +40,9 @@ export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
   // 반려 승인 요청·이의 신청은 한 화면에서 단계를 고른다
   const picksStage = kind === 'escalations' || kind === 'appeals';
   const stage = picksStage ? (REVIEW_STAGES.find((s) => s === params.stage) ?? 'signup') : kind;
+  const assignee = ASSIGNEE_FILTERS.find((a) => a === params.assignee);
   const { data, error, refetch } = useApplications(stage, {
+    ...(assignee && { assignee }),
     page: params.page,
     size: PAGE_SIZE,
     ...(kind === 'appeals'
@@ -93,6 +97,20 @@ export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
           />
         </label>
       )}
+      <label className="flex items-center gap-2 text-sm whitespace-nowrap">
+        {t('review.assignee')}
+        <Select
+          value={assignee ?? ''}
+          onChange={(e) => set({ assignee: e.target.value })}
+          options={[
+            { value: '', label: t('review.assigneeFilter.ALL') },
+            ...ASSIGNEE_FILTERS.map((value) => ({
+              value,
+              label: t(`review.assigneeFilter.${value}`),
+            })),
+          ]}
+        />
+      </label>
       {!picksStage ? (
         <Tabs
           label={t('review.statusLabel')}

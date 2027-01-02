@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { ReportSource } from '@/shared/api/moderation';
 import { toast } from 'sonner';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
@@ -13,14 +14,20 @@ import { useReviewReport } from '../hooks/useReports';
 import { toRejectRequest } from '../model/reviewForm';
 import type { ReportDetail } from '../model/types';
 import { MemoForm } from './MemoForm';
+import { SourceField } from './SourceField';
 import { ViolationForm } from './ViolationForm';
 
 export function ReviewActions({ report }: { report: ReportDetail }) {
   const { t } = useTranslation('report');
   const review = useReviewReport();
   const [open, setOpen] = useState<'violation' | 'reject' | null>(null);
-  const close = () => setOpen(null);
   const { summary, confirmedAt } = report;
+  /** 기각하면서 바로잡을 출처 */
+  const [source, setSource] = useState<ReportSource | ''>('');
+  const close = () => {
+    setOpen(null);
+    setSource('');
+  };
 
   return (
     <Card
@@ -50,6 +57,7 @@ export function ReviewActions({ report }: { report: ReportDetail }) {
         onClose={close}
         closeOnBackdrop={false}
         title={t('review.rejectTitle')}
+        fullOnPhone
       >
         <MemoForm
           message={t('review.rejectMessage')}
@@ -58,13 +66,19 @@ export function ReviewActions({ report }: { report: ReportDetail }) {
           onSubmit={async (memo) => {
             await review.mutateAsync({
               reportId: summary.reportId,
-              request: toRejectRequest(memo),
+              request: toRejectRequest(memo, source, summary.source),
             });
             toast.success(t('review.rejected'));
             close();
           }}
           onCancel={close}
-        />
+        >
+          <SourceField
+            value={source || (summary.source ?? '')}
+            placeholder={summary.source ? undefined : t('none')}
+            onChange={(e) => setSource(e.target.value as ReportSource | '')}
+          />
+        </MemoForm>
       </Modal>
     </Card>
   );

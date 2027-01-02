@@ -107,6 +107,16 @@ it('일시는 시간대를 바꾸지 않고 서버 형식으로, 빈 글자는 n
 });
 
 it('주소의 잘못된 조건은 빼고 보낸다', () => {
-  const query = sanitizeDisplayQuery({ site: 'X', shape: 'TOP_BANNER', status: 'NOPE', page: 2 });
-  expect(toRequestParams(query)).toEqual({ shape: 'TOP_BANNER', page: 2 });
+  const query = sanitizeDisplayQuery({
+    site: 'X',
+    shape: 'TOP_BANNER',
+    status: 'NOPE',
+    contentType: 'IMAGE',
+    page: 2,
+  });
+  expect(toRequestParams(query)).toEqual({
+    shape: 'TOP_BANNER',
+    contentType: 'IMAGE',
+    page: 2,
+  });
 });

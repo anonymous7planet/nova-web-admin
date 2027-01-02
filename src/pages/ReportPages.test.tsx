@@ -368,6 +368,18 @@ describe('2차 확인', () => {
     expect(sent).toEqual([['confirm', { approved: true, memo: '증거 확인함' }]]);
   });
 
+  it('확정: 심각한 위반으로 표시하면 결과 안내가 바뀌고 serious 를 보낸다', async () => {
+    const { sent } = mockApi(reviewedReport());
+    const { user } = renderPage('/reports/7');
+    await user.click(await screen.findByRole('button', { name: '확정' }));
+    await user.click(inDialog().getByRole('checkbox', { name: /심각한 위반/ }));
+    expect(inDialog().getByText(/최고관리자가 영구 정지를 결정/)).toBeInTheDocument();
+    await user.type(inDialog().getByLabelText(/^확인 의견/), '협박 확인');
+    await user.click(inDialog().getByRole('button', { name: '확정' }));
+    expect(await screen.findByText('신고를 확정했습니다.')).toBeInTheDocument();
+    expect(sent).toEqual([['confirm', { approved: true, memo: '협박 확인', serious: true }]]);
+  });
+
   it('돌려보내기: 접수로 돌아가 이유와 함께 다시 검토한다', async () => {
     const { sent } = mockApi(reviewedReport());
     const { user } = renderPage('/reports/7');

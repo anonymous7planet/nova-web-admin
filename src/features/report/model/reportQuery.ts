@@ -1,11 +1,12 @@
 /** 신고 목록 조건 (주소에 담긴다) */
-import { VIOLATION_CODES } from '@/shared/api/moderation';
+import { REPORT_SOURCES, VIOLATION_CODES } from '@/shared/api/moderation';
 import { REPORT_STATUSES } from './types';
 
 export interface ReportFilters {
   status: string;
   reasonCode: string;
   reportedUserUuid: string;
+  source: string;
 }
 
 export interface ReportQuery extends ReportFilters {
@@ -21,6 +22,7 @@ export const REPORT_QUERY_DEFAULTS: ReportQuery = {
   status: '',
   reasonCode: '',
   reportedUserUuid: '',
+  source: '',
   page: 0,
 };
 
@@ -31,6 +33,7 @@ export const sanitizeReportQuery = (query: ReportQuery): ReportQuery => ({
   status: oneOf(REPORT_STATUSES, query.status),
   reasonCode: oneOf(VIOLATION_CODES, query.reasonCode),
   reportedUserUuid: query.reportedUserUuid.trim().slice(0, UUID_MAX),
+  source: oneOf(REPORT_SOURCES, query.source),
   page: query.page,
 });
 

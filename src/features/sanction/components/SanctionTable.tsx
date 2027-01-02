@@ -50,9 +50,10 @@ function columnsOf(
       key: 'type',
       header: t('field.type'),
       className: nowrap,
-      cell: ({ type, cancelledAt }) => (
+      cell: ({ type, serious, cancelledAt }) => (
         <span className="flex gap-1">
           <Badge variant={VARIANT[type]}>{t(`type.${type}`)}</Badge>
+          {serious && <Badge variant="danger">{t('serious')}</Badge>}
           {cancelledAt && <Badge variant="neutral">{t('cancelled')}</Badge>}
         </span>
       ),

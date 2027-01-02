@@ -1,5 +1,5 @@
 /** 설문 문항 목록 조건 (주소에 담긴다) */
-import { SURVEY_CATEGORIES } from './types';
+import { SURVEY_CATEGORIES, SURVEY_TYPES } from './types';
 
 /** 공개 여부 조건의 값 */
 export const VISIBLE_VALUES = ['true', 'false'] as const;
@@ -8,6 +8,7 @@ export interface SurveyQuestionFilters {
   category: string;
   /** 공개 여부: 'true', 'false' */
   visible: string;
+  type: string;
 }
 
 export interface SurveyQuestionQuery extends SurveyQuestionFilters {
@@ -19,6 +20,7 @@ export interface SurveyQuestionQuery extends SurveyQuestionFilters {
 export const SURVEY_QUESTION_QUERY_DEFAULTS: SurveyQuestionQuery = {
   category: '',
   visible: '',
+  type: '',
   page: 0,
 };
 
@@ -28,6 +30,7 @@ const oneOf = (values: readonly string[], value: string) => (values.includes(val
 export const sanitizeSurveyQuestionQuery = (query: SurveyQuestionQuery): SurveyQuestionQuery => ({
   category: oneOf(SURVEY_CATEGORIES, query.category),
   visible: oneOf(VISIBLE_VALUES, query.visible),
+  type: oneOf(SURVEY_TYPES, query.type),
   page: query.page,
 });
 
