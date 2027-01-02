@@ -58,6 +58,8 @@ export interface MemberActivities {
   preferenceRequired: boolean;
   signupApplications: Application[];
   datingApplications: Application[];
+  /** 맞선 승인 기록 (최신 순) */
+  matchApplications?: Application[];
   counts: {
     recommendations: number;
     friendRequestsSent: number;

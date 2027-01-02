@@ -384,7 +384,10 @@
     "cancelled": "취소됨",
     "inquiries": "문의",
     "survey": "설문",
-    "choice": "{{value}}번 선택"
+    "choice": "{{value}}번 선택",
+    "matchHistory": "맞선 승인 기록",
+    "approvalHistory": "승인 기록",
+    "noApprovals": "승인 기록이 없습니다."
   },
   "password": {
     "action": "비밀번호 초기화",
