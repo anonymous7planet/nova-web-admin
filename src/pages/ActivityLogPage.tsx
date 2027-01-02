@@ -3,6 +3,8 @@
  *
  * CSV 는 입력 중인 값이 아니라 지금 목록에 적용된 조건으로 받는다.
  */
+import { usePageSize, withPageSize } from '@/shared/hooks/usePageSize';
+import { ListTotal } from '@/shared/ui/ListTotal';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -27,7 +29,8 @@ export default function ActivityLogPage() {
   const { t: tc } = useTranslation();
   const f = useFormatter();
   const { params, set, setPage, reset } = useListParams(ACTIVITY_QUERY_DEFAULTS);
-  const query = useMemo(() => sanitizeActivityQuery(params), [params]);
+  const size = usePageSize();
+  const query = useMemo(() => withPageSize(sanitizeActivityQuery(params), size), [params, size]);
   const { data: page, error, refetch, isPlaceholderData } = useActivityLogs(query);
   const exportCsv = useExportActivityLogs();
 
@@ -61,9 +64,9 @@ export default function ActivityLogPage() {
         <>
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p aria-live="polite" className="text-sm text-muted-foreground">
+              <ListTotal>
                 {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
-              </p>
+              </ListTotal>
               <p className="text-xs text-muted-foreground">{tc('sortNote.recent')}</p>
             </div>
             <Button

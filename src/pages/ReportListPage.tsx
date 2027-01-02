@@ -1,6 +1,8 @@
 /**
  * 신고 목록 화면 (`/reports`, 매니저 이상)
  */
+import { usePageSize, withPageSize } from '@/shared/hooks/usePageSize';
+import { ListTotal } from '@/shared/ui/ListTotal';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -26,7 +28,8 @@ export default function ReportListPage() {
   const f = useFormatter();
   const { params, set, setPage, reset } = useListParams(REPORT_QUERY_DEFAULTS);
   const todoCounts = useReportTodoCounts();
-  const query = useMemo(() => sanitizeReportQuery(params), [params]);
+  const size = usePageSize();
+  const query = useMemo(() => withPageSize(sanitizeReportQuery(params), size), [params, size]);
   const { data: page, error, refetch, isPlaceholderData } = useReports(query);
 
   // 없는 페이지면(예: ?page=99) 마지막 페이지로
@@ -43,9 +46,9 @@ export default function ReportListPage() {
       <ErrorState message={error.message} onRetry={() => void refetch()} />
     ) : (
       <>
-        <p aria-live="polite" className="text-sm text-muted-foreground">
+        <ListTotal>
           {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
-        </p>
+        </ListTotal>
         <SortNote order="recent" />
         <ReportTable
           rows={page?.content}

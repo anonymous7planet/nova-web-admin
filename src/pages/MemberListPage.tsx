@@ -12,6 +12,8 @@
  * - 이메일·휴대폰으로 찾기는 구분 없이 찾으므로 전체 회원에만 둔다
  * - 이메일·휴대폰은 개인정보라 주소에 담지 않고 따로 찾는다. 찾은 결과가 있으면 목록 대신 보여 준다
  */
+import { usePageSize, withPageSize } from '@/shared/hooks/usePageSize';
+import { ListTotal } from '@/shared/ui/ListTotal';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -45,7 +47,11 @@ export default function MemberListPage({ type }: MemberListPageProps) {
   const { params, set, setPage, reset } = useListParams(MEMBER_QUERY_DEFAULTS);
   const canViewMatch = usePermission('member:viewMatch');
   const scope = useMemo(() => ({ type, canViewMatch }), [type, canViewMatch]);
-  const query = useMemo(() => sanitizeMemberQuery(params, scope), [params, scope]);
+  const size = usePageSize();
+  const query = useMemo(
+    () => withPageSize(sanitizeMemberQuery(params, scope), size),
+    [params, scope, size],
+  );
   const members = useMembers(query, type);
   const page = members.data;
   const [found, setFound] = useState<MemberSummary[] | null>(null);
@@ -112,9 +118,9 @@ export default function MemberListPage({ type }: MemberListPageProps) {
         <ErrorState message={members.error.message} onRetry={() => void members.refetch()} />
       ) : (
         <>
-          <p aria-live="polite" className="text-sm text-muted-foreground">
+          <ListTotal>
             {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
-          </p>
+          </ListTotal>
           <MemberTable
             rows={page?.content}
             hideServiceMode={type !== undefined}

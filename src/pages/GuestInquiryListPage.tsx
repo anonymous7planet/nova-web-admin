@@ -1,6 +1,8 @@
 /**
  * 비회원 문의 목록 화면 (`/guest-inquiries`, 매니저 이상). 광고 사이트에서 로그인 없이 보낸 문의다.
  */
+import { usePageSize, withPageSize } from '@/shared/hooks/usePageSize';
+import { ListTotal } from '@/shared/ui/ListTotal';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -23,7 +25,11 @@ export default function GuestInquiryListPage() {
   const { t: tc } = useTranslation();
   const f = useFormatter();
   const { params, set, setPage, reset } = useListParams(INQUIRY_QUERY_DEFAULTS);
-  const query = useMemo(() => sanitizeInquiryQuery(params, GUEST_INQUIRY_CATEGORIES), [params]);
+  const size = usePageSize();
+  const query = useMemo(
+    () => withPageSize(sanitizeInquiryQuery(params, GUEST_INQUIRY_CATEGORIES), size),
+    [params, size],
+  );
   const { data: page, error, refetch, isPlaceholderData } = useGuestInquiries(query);
 
   // 없는 페이지면(예: ?page=99) 마지막 페이지로
@@ -58,9 +64,9 @@ export default function GuestInquiryListPage() {
         <ErrorState message={error.message} onRetry={() => void refetch()} />
       ) : (
         <>
-          <p aria-live="polite" className="text-sm text-muted-foreground">
+          <ListTotal>
             {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
-          </p>
+          </ListTotal>
           <SortNote order="unanswered" />
           <GuestInquiryTable
             rows={page?.content}

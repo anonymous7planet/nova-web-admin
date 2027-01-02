@@ -114,6 +114,8 @@ export interface ActivityFilters {
 export interface ActivityQuery extends ActivityFilters {
   /** 0부터 */
   page: number;
+  /** 한 쪽 건수. 없으면 20 */
+  size?: number;
 }
 
 /** 주소에 아무것도 없을 때의 조건 */

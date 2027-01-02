@@ -201,5 +201,9 @@
     "description": "{{nickname}}님의 전체 이름을 봅니다.",
     "reason": "이름을 보는 이유",
     "hint": "활동 기록에 남습니다."
+  },
+  "pageSize": {
+    "label": "한 쪽에 볼 건수",
+    "option": "{{value}}건씩"
   }
 }

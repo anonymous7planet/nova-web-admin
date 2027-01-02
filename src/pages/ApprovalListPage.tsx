@@ -3,6 +3,8 @@
  * 맞선 승인 (`/approvals/match`, 관리자 이상),
  * 반려 승인 요청 (`/approvals/escalations`)·이의 신청 (`/approvals/appeals`, 관리자 이상)
  */
+import { usePageSize } from '@/shared/hooks/usePageSize';
+import { ListTotal } from '@/shared/ui/ListTotal';
 import { useTranslation } from 'react-i18next';
 import {
   APPLICATION_STATUSES,
@@ -30,7 +32,6 @@ const DEFAULTS: { status: string; stage: string; assignee: string; page: number 
   assignee: '',
   page: 0,
 };
-const PAGE_SIZE = 20;
 
 export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
   const { t } = useTranslation('member');
@@ -46,10 +47,11 @@ export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
   const statuses = APPLICATION_STATUSES.filter((s) => s !== 'ESCALATED' || stage !== 'match');
   const status = statuses.find((s) => s === params.status) ?? 'WAITING';
   const assignee = ASSIGNEE_FILTERS.find((a) => a === params.assignee);
+  const size = usePageSize();
   const { data, error, refetch } = useApplications(stage, {
     ...(assignee && { assignee }),
     page: params.page,
-    size: PAGE_SIZE,
+    size,
     ...(kind === 'appeals'
       ? { appealOnly: true }
       : { status: kind === 'escalations' ? 'ESCALATED' : status }),
@@ -62,9 +64,7 @@ export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
       <Card>
         {data && (
           <div className="mb-3">
-            <p className="text-sm text-muted-foreground">
-              {t('review.total', { value: f.number(data.totalElements) })}
-            </p>
+            <ListTotal>{t('review.total', { value: f.number(data.totalElements) })}</ListTotal>
             <p className="text-xs text-muted-foreground">{tc('sortNote.joined')}</p>
           </div>
         )}
@@ -77,7 +77,7 @@ export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
         {data && (
           <Pagination
             page={params.page}
-            totalPages={Math.ceil(data.totalElements / PAGE_SIZE)}
+            totalPages={Math.ceil(data.totalElements / size)}
             onChange={(next) => setPage(next)}
             className="mt-4 justify-center"
           />

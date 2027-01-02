@@ -19,10 +19,10 @@ export function useMatchingCandidates(userUuid: string, page: number) {
   });
 }
 
-export function useManualMatchings(page: number) {
+export function useManualMatchings(page: number, size: number) {
   return useQuery({
-    queryKey: [...KEY, 'list', page],
-    queryFn: () => manualMatchingApi.list(page),
+    queryKey: [...KEY, 'list', page, size],
+    queryFn: () => manualMatchingApi.list(page, size),
     staleTime: 0,
     placeholderData: keepPreviousData,
     meta: SHOW_ERROR_ON_PAGE,

@@ -1,6 +1,8 @@
 /**
  * 제재 목록 화면 (`/sanctions`, 매니저 이상). 취소는 관리자 이상, 영구 정지 결정은 최고관리자만 할 수 있다.
  */
+import { usePageSize, withPageSize } from '@/shared/hooks/usePageSize';
+import { ListTotal } from '@/shared/ui/ListTotal';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -22,7 +24,8 @@ export default function SanctionListPage() {
   const { t: tc } = useTranslation();
   const f = useFormatter();
   const { params, set, setPage, reset } = useListParams(SANCTION_QUERY_DEFAULTS);
-  const query = useMemo(() => sanitizeSanctionQuery(params), [params]);
+  const size = usePageSize();
+  const query = useMemo(() => withPageSize(sanitizeSanctionQuery(params), size), [params, size]);
   const { data: page, error, refetch, isPlaceholderData } = useSanctions(query);
 
   // 없는 페이지면(예: ?page=99) 마지막 페이지로
@@ -53,9 +56,9 @@ export default function SanctionListPage() {
         <ErrorState message={error.message} onRetry={() => void refetch()} />
       ) : (
         <>
-          <p aria-live="polite" className="text-sm text-muted-foreground">
+          <ListTotal>
             {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
-          </p>
+          </ListTotal>
           <SortNote order="recent" />
           <SanctionTable
             rows={page?.content}

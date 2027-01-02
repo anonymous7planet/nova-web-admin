@@ -1,6 +1,8 @@
 /**
  * 공지사항 목록 화면 (`/notices`, 매니저 이상). 등록과 숨김·공개는 관리자 이상만 할 수 있다.
  */
+import { usePageSize, withPageSize } from '@/shared/hooks/usePageSize';
+import { ListTotal } from '@/shared/ui/ListTotal';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -26,7 +28,8 @@ export default function NoticeListPage() {
   const f = useFormatter();
   const canEdit = usePermission('notice:edit');
   const { params, set, setPage, reset } = useListParams(NOTICE_QUERY_DEFAULTS);
-  const query = useMemo(() => sanitizeNoticeQuery(params), [params]);
+  const size = usePageSize();
+  const query = useMemo(() => withPageSize(sanitizeNoticeQuery(params), size), [params, size]);
   const { data: page, error, refetch, isPlaceholderData } = useNotices(query);
 
   // 없는 페이지면(예: ?page=99) 마지막 페이지로
@@ -66,9 +69,9 @@ export default function NoticeListPage() {
         <ErrorState message={error.message} onRetry={() => void refetch()} />
       ) : (
         <>
-          <p aria-live="polite" className="text-sm text-muted-foreground">
+          <ListTotal>
             {page ? t('total', { value: f.number(page.totalElements) }) : tc('state.loading')}
-          </p>
+          </ListTotal>
           <SortNote order="registered" />
           <NoticeTable
             rows={page?.content}

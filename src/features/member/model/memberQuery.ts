@@ -121,8 +121,8 @@ export function toRequestParams(
 ): Record<string, string | number> {
   const filled = Object.entries(query).filter(([, value]) => value !== '');
   return {
+    size: MEMBER_PAGE_SIZE,
     ...Object.fromEntries(filled),
     ...(memberType && { memberType }),
-    size: MEMBER_PAGE_SIZE,
   };
 }
