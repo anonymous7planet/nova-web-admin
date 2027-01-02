@@ -33,7 +33,7 @@ export default function FaqEditPage() {
   };
 
   return (
-    <div className="flex max-w-6xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <div className="page-header">
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold">{t('form.editTitle')}</h1>

@@ -87,7 +87,7 @@ it('제재와 취소 내역을 보여 주고, 조건을 요청에 담는다', as
   expect(cancelled.getByRole('link', { name: '7번' })).toHaveAttribute('href', '/reports/7');
   expect(screen.getByText('3점 (10점)')).toBeInTheDocument();
   // 종료 일시는 기간 정지와 영구 정지 검토에만 있다
-  expect(screen.getAllByText('~ 2027-01-09 10:00')).toHaveLength(2);
+  expect(screen.getAllByText(/~ 2027-01-09 10:00$/)).toHaveLength(2);
 
   await user.selectOptions(screen.getByLabelText('제재'), 'PERMANENT_REVIEW');
   await user.click(screen.getByRole('button', { name: '검색' }));

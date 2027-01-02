@@ -49,7 +49,7 @@ function columnsOf(
     {
       key: 'age',
       header: t('field.age'),
-      align: 'right',
+      align: 'center',
       className: nowrap,
       cell: ({ age }) => (age === null ? none : t('age', { value: age })),
     },
@@ -62,21 +62,21 @@ function columnsOf(
     {
       key: 'total',
       header: t('field.total'),
-      align: 'right',
+      align: 'center',
       className: nowrap,
       cell: ({ score }) => <strong>{t('point', { value: score.total })}</strong>,
     },
     ...MATCHING_WEIGHT_FIELDS.map((field) => ({
       key: `score-${field}`,
       header: t('scoreOf', { name: tc(`code.matchingWeight.${field}`) }),
-      align: 'right' as const,
+      align: 'center' as const,
       className: nowrap,
       cell: ({ score }: MatchingCandidate) => score[field],
     })),
     {
       key: 'survey',
       header: t('scoreOf', { name: t('field.survey') }),
-      align: 'right',
+      align: 'center',
       className: nowrap,
       cell: ({ score: { survey, surveyCount } }) => (
         <>
@@ -92,7 +92,7 @@ function columnsOf(
     {
       key: 'actions',
       header: t('field.actions'),
-      align: 'right',
+      align: 'center',
       className: nowrap,
       cell: (candidate) => <IntroduceButton member={member} candidate={candidate} />,
     },

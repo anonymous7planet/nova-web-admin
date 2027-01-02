@@ -32,10 +32,10 @@ export function ApplicationHistory({
                   t('reject.category'),
                   a.rejectCategory && t(`reject.categories.${a.rejectCategory}`),
                 ],
-                [t('reject.reason'), a.reason],
-                [t('review.managerOpinion'), a.managerOpinion],
-                [t('review.note'), a.decisionNote],
-                [t('review.appealContent'), a.appealContent],
+                [t('reject.reason'), a.reason, 'long'],
+                [t('review.managerOpinion'), a.managerOpinion, 'long'],
+                [t('review.note'), a.decisionNote, 'long'],
+                [t('review.appealContent'), a.appealContent, 'long'],
                 [t('review.appeal'), a.appealStatus && t(`review.appealStatus.${a.appealStatus}`)],
               ]}
             />

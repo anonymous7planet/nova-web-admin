@@ -33,7 +33,7 @@ export default function MemberDetailPage() {
   };
 
   return (
-    <div className="detail-bands flex max-w-6xl flex-col gap-4">
+    <div className="detail-bands flex flex-col gap-4">
       <Link
         to={{ pathname: listPath, search: listSearch }}
         className={buttonVariants({
@@ -46,7 +46,7 @@ export default function MemberDetailPage() {
       </Link>
       {data ? (
         <>
-          <div className="detail-head">
+          <div className="detail-head flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold break-all">{nicknameOf(data.summary.nickname)}</h1>
               <MemberStatusBadge status={data.summary.status} approval={data.summary.approval} />
@@ -56,8 +56,8 @@ export default function MemberDetailPage() {
                 </span>
               )}
             </div>
+            <MemberLinks userUuid={data.summary.userUuid} />
           </div>
-          <MemberLinks userUuid={data.summary.userUuid} />
           <MemberTabs
             member={data}
             countsAction={

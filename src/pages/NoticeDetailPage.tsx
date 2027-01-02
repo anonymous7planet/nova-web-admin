@@ -28,7 +28,7 @@ export default function NoticeDetailPage() {
   const listPath = { pathname: '/notices', search: state.listSearch ?? '' };
 
   return (
-    <div className="detail-bands flex max-w-6xl flex-col gap-4">
+    <div className="detail-bands flex flex-col gap-4">
       <Link
         to={listPath}
         className={buttonVariants({

@@ -74,7 +74,7 @@ function columnsOf(
     {
       key: 'score',
       header: t('field.score'),
-      align: 'right',
+      align: 'center',
       className: nowrap,
       cell: ({ score }) => t('point', { value: score }),
     },

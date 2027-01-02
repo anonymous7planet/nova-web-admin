@@ -54,6 +54,7 @@ function columnsOf(
     { key: 'role', header: t('field.role'), cell: ({ role }) => t(`role.${role}`) },
     {
       key: 'status',
+      align: 'center',
       header: t('field.status'),
       cell: ({ status, passwordChangeRequired }) => (
         <span className="flex gap-1">
@@ -70,7 +71,7 @@ function columnsOf(
       cell: ({ lastLoginAt }) => (lastLoginAt ? f.dateTime(lastLoginAt) : t('neverLoggedIn')),
     },
     { key: 'createdAt', header: t('field.createdAt'), cell: ({ createdAt }) => f.date(createdAt) },
-    { key: 'actions', header: t('field.actions'), align: 'right', cell: renderActions },
+    { key: 'actions', header: t('field.actions'), align: 'center', cell: renderActions },
   ];
 }
 
@@ -121,7 +122,7 @@ export function AccountTable({
       'delete',
     ];
     return (
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-center gap-2">
         {actions.map((action) => (
           <Button
             key={action}

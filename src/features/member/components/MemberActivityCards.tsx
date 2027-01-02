@@ -79,7 +79,7 @@ function Cards({
   );
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:[&>:last-child:nth-child(odd)]:col-span-2">
       {sections.includes('preference') && (
         <PreferenceCard preference={data.preference} required={data.preferenceRequired} />
       )}

@@ -21,9 +21,9 @@ export function GuestInquiryDetailCards({ inquiry }: { inquiry: GuestInquiryDeta
         <Rows
           items={[
             [t('field.category'), t(`guest.category.${category}`)],
-            [t('field.title'), title],
             [t('field.inquiredAt'), f.dateTime(inquiredAt)],
-            [t('field.content'), content],
+            [t('field.title'), title, 'long'],
+            [t('field.content'), content, 'long'],
           ]}
         />
       </Card>
@@ -41,7 +41,7 @@ export function GuestInquiryDetailCards({ inquiry }: { inquiry: GuestInquiryDeta
             items={[
               [t('field.answeredBy'), answeredBy ?? t('none')],
               [t('field.answeredAt'), f.dateTime(answeredAt)],
-              [t('field.answer'), answer],
+              [t('field.answer'), answer, 'long'],
             ]}
           />
         </Card>

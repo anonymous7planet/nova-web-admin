@@ -117,9 +117,10 @@ export function DataTable<T>({
                 key={column.key}
                 scope="col"
                 className={cn(
-                  'px-4 py-3 font-medium whitespace-nowrap',
+                  'px-3 py-3 font-medium whitespace-nowrap',
                   ALIGN[column.align ?? 'left'],
                   column.className,
+                  column.key === 'actions' && !cards && 'sticky right-0 bg-background',
                 )}
               >
                 {column.header}
@@ -132,7 +133,7 @@ export function DataTable<T>({
             Array.from({ length: loadingRows }, (_, index) => (
               <tr key={`loading-${index}`} className={cn(cards && 'block rounded-xl bg-card p-2')}>
                 {columns.map((column) => (
-                  <td key={column.key} className={cn('px-4 py-3', cards && 'block py-1.5')}>
+                  <td key={column.key} className={cn('px-3 py-3', cards && 'block py-1.5')}>
                     <Skeleton className="h-4 w-full" />
                   </td>
                 ))}
@@ -171,7 +172,13 @@ export function DataTable<T>({
                   ) : (
                     <td
                       key={column.key}
-                      className={cn('px-4 py-3', ALIGN[column.align ?? 'left'], column.className)}
+                      className={cn(
+                        'px-3 py-3',
+                        ALIGN[column.align ?? 'left'],
+                        column.className,
+                        // "관리" 칸은 표가 넓어도 늘 보이게 오른쪽에 붙여 둔다
+                        column.key === 'actions' && 'sticky right-0 bg-card',
+                      )}
                     >
                       {column.cell(row, rowIndex)}
                     </td>

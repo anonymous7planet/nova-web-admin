@@ -30,7 +30,7 @@ export default function AdminAccountPage() {
   const [issued, setIssued] = useState<InitialPassword | null>(null);
 
   return (
-    <div className="flex max-w-6xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <div className="page-header flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{t('title')}</h1>
