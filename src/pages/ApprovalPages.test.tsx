@@ -342,3 +342,24 @@ it('담당자로 검색하고, 열어 보고 있는 신청은 "심사 중"으로
   await user.selectOptions(screen.getByRole('combobox', { name: '담당자' }), 'ME');
   await waitFor(() => expect(asked.at(-1)).toBe('ME'));
 });
+
+it('다시 신청한 회원은 바뀐 항목을 보여 준다', async () => {
+  signInAs('ROLE_MANAGER');
+  mockDetail();
+  server.use(
+    mock.post(`${ADMIN}/members/uuid-1/application/open`, () =>
+      HttpResponse.json(
+        ok({
+          editable: true,
+          assignee: null,
+          changedItems: ['PHOTO', 'INTRODUCTION'],
+          applications: [application({ attemptNo: 2 })],
+        }),
+      ),
+    ),
+  );
+  renderAt('/approvals/signup/uuid-1');
+  const card = (await screen.findByRole('heading', { name: '바뀐 항목' })).closest('section')!;
+  expect(within(card).getByText('사진')).toBeInTheDocument();
+  expect(within(card).getByText('자기소개')).toBeInTheDocument();
+});

@@ -337,6 +337,27 @@
       "ME": "나",
       "NONE": "없음",
       "OTHER": "다른 관리자"
+    },
+    "changed": "바뀐 항목",
+    "nothingChanged": "지난번 반려 때와 달라진 항목이 없습니다.",
+    "changedItem": {
+      "NICKNAME": "닉네임",
+      "REGION": "사는 지역",
+      "PHOTO": "사진",
+      "HOBBY": "취미",
+      "INTRODUCTION": "자기소개",
+      "HEIGHT": "키",
+      "BODY_TYPE": "체형",
+      "MBTI": "MBTI",
+      "BLOOD_TYPE": "혈액형",
+      "JOB": "직업",
+      "INCOME": "소득",
+      "EDUCATION": "학력",
+      "COMPANY": "회사",
+      "RELIGION": "종교",
+      "SMOKING": "흡연",
+      "DRINKING": "음주",
+      "FAMILY": "가족"
     }
   },
   "approval": {
@@ -399,5 +420,14 @@
   "introductionState": {
     "RECEIVING": "받는 중",
     "INCOMPLETE": "제외 · 미완성"
+  },
+  "waiting": {
+    "title": "승인 대기 현황",
+    "signup": "회원가입",
+    "dating": "소개팅",
+    "WAITING": "심사 대기",
+    "ESCALATED": "관리자 확인 중",
+    "count": "{{value}}명",
+    "late": "24시간 넘은 신청 있음"
   }
 }

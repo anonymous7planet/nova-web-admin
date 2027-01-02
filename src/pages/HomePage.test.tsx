@@ -62,6 +62,48 @@ const forbidden = () =>
     status: 403,
   });
 
+describe('승인 대기 현황', () => {
+  afterEach(() => tokenStore.clear());
+
+  const list = (appliedAt: string) =>
+    ok({
+      counts: { WAITING: 3, ESCALATED: 1 },
+      totalElements: 3,
+      content: [{ userUuid: 'uuid-1', appliedAt }],
+    });
+
+  it('매니저에게 단계별 인원을 보여 주고, 24시간 넘은 신청이 있으면 알린다', async () => {
+    tokenStore.setTokens({ ...tokenInfo(), accessToken: accessTokenOf('ROLE_MANAGER') });
+    mockApi();
+    server.use(
+      mock.get(API('/api/member/v1/admin/signup-applications'), () =>
+        HttpResponse.json(list('2020-01-01T00:00:00')),
+      ),
+      mock.get(API('/api/member/v1/admin/dating-applications'), () =>
+        HttpResponse.json(list(new Date().toISOString())),
+      ),
+    );
+    renderWithProviders(<HomePage />);
+    const late = await screen.findByRole('link', { name: /24시간 넘은 신청 있음/ });
+    expect(late).toHaveTextContent('심사 대기 3명');
+    expect(late).toHaveAttribute('href', '/approvals/signup');
+    expect(await screen.findByRole('link', { name: '심사 대기 3명' })).toHaveAttribute(
+      'href',
+      '/approvals/dating',
+    );
+    // 매니저는 반려 승인 요청 화면에 갈 수 없다
+    expect(screen.queryByRole('link', { name: /관리자 확인 중/ })).not.toBeInTheDocument();
+  });
+
+  it('분석가에게는 보이지 않는다', async () => {
+    tokenStore.setTokens({ ...tokenInfo(), accessToken: accessTokenOf('ROLE_ANALYST') });
+    mockApi();
+    renderWithProviders(<HomePage />);
+    await screen.findByText('오늘 가입');
+    expect(screen.queryByText('승인 대기 현황')).not.toBeInTheDocument();
+  });
+});
+
 describe('회원 현황', () => {
   it('가입자 수와 회원 수를 보여 준다', async () => {
     mockApi();

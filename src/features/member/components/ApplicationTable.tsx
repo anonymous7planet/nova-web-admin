@@ -7,10 +7,8 @@ import { useNickname } from '@/shared/hooks/useNickname';
 import { Badge } from '@/shared/ui/Badge';
 import { DataTable } from '@/shared/ui/DataTable';
 import { cn } from '@/shared/utils/cn';
-import type { ApplicationItem, ReviewStage } from '../model/approval';
+import { LATE_MS, type ApplicationItem, type ReviewStage } from '../model/approval';
 import { AssigneeSelect } from './AssigneeSelect';
-
-const LATE_MS = 24 * 60 * 60 * 1000;
 
 export function ApplicationTable({
   stage,
@@ -97,7 +95,7 @@ export function ApplicationTable({
                 'whitespace-nowrap',
                 row.status === 'WAITING' &&
                   now - new Date(row.appliedAt).getTime() > LATE_MS &&
-                  'text-destructive font-semibold',
+                  'font-semibold text-danger',
               )}
             >
               {f.dateTime(row.appliedAt)}
