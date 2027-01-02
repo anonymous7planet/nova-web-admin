@@ -8,6 +8,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import {
   ApplicationHistory,
+  ChangedItemsCard,
   ApprovalActions,
   AssigneeSelect,
   DecisionForm,
@@ -159,6 +160,7 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
               </div>
             </Card>
           )}
+          {review.data.changedItems && <ChangedItemsCard items={review.data.changedItems} />}
           <ApplicationHistory applications={review.data.applications} />
           <MemberDetailCards member={member.data} compareIdPhoto={stage === 'dating'} />
           <div className="flex justify-end">

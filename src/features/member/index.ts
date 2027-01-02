@@ -14,6 +14,7 @@ export { useMember, useMembers } from './hooks/useMembers';
 export { MEMBER_QUERY_DEFAULTS, sanitizeMemberQuery } from './model/memberQuery';
 export type { MemberSummary, MemberType } from './model/types';
 export { ApplicationHistory } from './components/ApplicationHistory';
+export { ChangedItemsCard } from './components/ChangedItemsCard';
 export { ApplicationTable } from './components/ApplicationTable';
 export { DecisionForm } from './components/DecisionForm';
 export {

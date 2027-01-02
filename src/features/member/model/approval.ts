@@ -67,6 +67,8 @@ export interface Application {
 export interface Review {
   editable: boolean;
   assignee: string | null;
+  /** 지난번 반려 때와 달라진 항목. 처음 신청이거나 비교할 기록이 없으면 null */
+  changedItems?: string[] | null;
   applications: Application[];
 }
 
