@@ -73,6 +73,7 @@ export default function CommonCodePage() {
                 ? t('total', { value: f.number(flattenCodes(codes).length) })
                 : tc('state.loading')}
             </p>
+            <p className="text-xs text-muted-foreground">{tc('sortNote.screen')}</p>
           </div>
           <CodeTable codes={codes} canEdit={canEdit} onEdit={(code) => setForm({ code })} />
         </>

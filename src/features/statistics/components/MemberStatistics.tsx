@@ -3,14 +3,19 @@
  *
  * @example <MemberStatistics />
  */
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { usePermission } from '@/shared/auth/usePermission';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Skeleton, SkeletonArea } from '@/shared/ui/Skeleton';
 import { cn } from '@/shared/utils/cn';
+import { DATE_FORMAT, formatDate } from '@/shared/utils/date';
 import { useMemberStatistics } from '../hooks/useStatistics';
 import { CountBars } from './CountBars';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface MemberStatisticsProps {
   /** 숫자 네 개 위, 같은 띠 안에 넣을 내용 (날짜·인사말) */
@@ -25,6 +30,16 @@ export function MemberStatistics({ header, children }: MemberStatisticsProps) {
   const { t: tMember } = useTranslation('member');
   const f = useFormatter();
   const { data, error, refetch } = useMemberStatistics();
+  // 누르면 그 조건의 회원 목록으로 간다. 목록을 볼 수 없는 역할에게는 숫자만 보인다
+  const canViewMembers = usePermission('member:view');
+  const canViewMatch = usePermission('member:viewMatch');
+  const [now] = useState(() => Date.now());
+  const dateBefore = (days: number) => formatDate(now - days * DAY_MS, DATE_FORMAT.DATE);
+  const serviceModeLinkOf = (code: string) => {
+    if (!canViewMembers) return undefined;
+    if (code === 'DATE') return '/members/date';
+    return code === 'MATCH' && canViewMatch ? '/members/match' : undefined;
+  };
   // 모르는 코드(서버에 새로 생긴 코드)는 코드 값 그대로 보여 준다
   const genderLabelOf = (code: string) => tc(`code.gender.${code}`, { defaultValue: code });
   const ageLabelOf = (code: string) => t(`age.${code}`, { defaultValue: code });
@@ -62,15 +77,32 @@ export function MemberStatistics({ header, children }: MemberStatisticsProps) {
   }
 
   const people = (value: number) => t('people', { value: f.number(value) });
+  const today = dateBefore(0);
   const tiles = [
     {
       key: 'todaySignups',
       value: data.todaySignups,
       hint: t('tiles.todayHint', { value: f.number(data.yesterdaySignups) }),
+      to: `/members?joinedFrom=${today}&joinedTo=${today}`,
     },
-    { key: 'totalMembers', value: data.totalMembers, hint: t('tiles.totalHint') },
-    { key: 'recentLoginMembers', value: data.recentLoginMembers, hint: t('tiles.recentHint') },
-    { key: 'suspendedMembers', value: data.suspendedMembers, hint: t('tiles.suspendedHint') },
+    {
+      key: 'totalMembers',
+      value: data.totalMembers,
+      hint: t('tiles.totalHint'),
+      to: '/members',
+    },
+    {
+      key: 'recentLoginMembers',
+      value: data.recentLoginMembers,
+      hint: t('tiles.recentHint'),
+      to: `/members?lastLoginFrom=${dateBefore(7)}`,
+    },
+    {
+      key: 'suspendedMembers',
+      value: data.suspendedMembers,
+      hint: t('tiles.suspendedHint'),
+      to: '/members?status=SUSPENDED',
+    },
   ] as const;
 
   return (
@@ -80,7 +112,7 @@ export function MemberStatistics({ header, children }: MemberStatisticsProps) {
           aria-label={t('tiles.label')}
           className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 border-t border-white/15 pt-6 lg:grid-cols-4"
         >
-          {tiles.map(({ key, value, hint }) => (
+          {tiles.map(({ key, value, hint, to }) => (
             <div key={key} className="min-w-0">
               <dt className="text-sm text-white/70">{t(`tiles.${key}`)}</dt>
               <dd
@@ -90,7 +122,13 @@ export function MemberStatistics({ header, children }: MemberStatisticsProps) {
                   key === 'todaySignups' && 'text-star',
                 )}
               >
-                {people(value)}
+                {canViewMembers ? (
+                  <Link to={to} className="underline-offset-4 hover:underline">
+                    {people(value)}
+                  </Link>
+                ) : (
+                  people(value)
+                )}
               </dd>
               <dd className="mt-1 text-xs text-white/60">{hint}</dd>
             </div>
@@ -106,6 +144,7 @@ export function MemberStatistics({ header, children }: MemberStatisticsProps) {
           description={t('group.serviceModesHint')}
           counts={data.serviceModes}
           labelOf={serviceModeLabelOf}
+          linkOf={serviceModeLinkOf}
         />
       </div>
     </>

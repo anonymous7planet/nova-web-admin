@@ -5,6 +5,7 @@
  * @example <CountBars title="성별" counts={data.genders} labelOf={genderLabelOf} />
  */
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { Card } from '@/shared/ui/Card';
 import type { CountResponse } from '../model/types';
@@ -17,9 +18,11 @@ export interface CountBarsProps {
   /** 수의 이름과 표시 방법. 없으면 회원 수(명) */
   unit?: { name: string; format: (count: number) => string };
   description?: string;
+  /** 코드 → 그 조건의 목록 주소. 주소가 있는 항목은 이름을 누를 수 있다 */
+  linkOf?: (code: string) => string | undefined;
 }
 
-export function CountBars({ title, counts, labelOf, unit, description }: CountBarsProps) {
+export function CountBars({ title, counts, labelOf, unit, description, linkOf }: CountBarsProps) {
   const { t } = useTranslation('statistics');
   const f = useFormatter();
   const nameOf = (code: string) => (code === 'UNKNOWN' ? t('group.unknown') : labelOf(code));
@@ -42,7 +45,16 @@ export function CountBars({ title, counts, labelOf, unit, description }: CountBa
           {counts.map(({ code, count }) => (
             <tr key={code}>
               <th scope="row" className="py-1.5 pr-3 text-left font-normal whitespace-nowrap">
-                {nameOf(code)}
+                {linkOf?.(code) ? (
+                  <Link
+                    to={linkOf(code)!}
+                    className="text-primary underline-offset-4 hover:underline"
+                  >
+                    {nameOf(code)}
+                  </Link>
+                ) : (
+                  nameOf(code)
+                )}
               </th>
               <td aria-hidden className="w-full py-1.5">
                 <div className="h-3 overflow-hidden rounded-full bg-muted">
