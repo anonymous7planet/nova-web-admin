@@ -37,7 +37,9 @@
     "reported": "신고받은 적",
     "lastLoginFrom": "마지막 로그인 시작",
     "lastLoginTo": "마지막 로그인 끝",
-    "sort": "정렬"
+    "sort": "정렬",
+    "introductionState": "소개 상태",
+    "acceptRate": "수락률"
   },
   "status": {
     "PENDING": "가입 대기",
@@ -393,5 +395,9 @@
     "empty": "접속 기록이 없습니다.",
     "summary": "{{count}}회 · 마지막 {{last}}",
     "detail": "{{date}} 접속 기록"
+  },
+  "introductionState": {
+    "RECEIVING": "받는 중",
+    "INCOMPLETE": "제외 · 미완성"
   }
 }

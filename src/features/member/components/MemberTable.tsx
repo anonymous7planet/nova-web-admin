@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { useNickname } from '@/shared/hooks/useNickname';
+import { Badge } from '@/shared/ui/Badge';
 import { DataTable, type DataTableColumn } from '@/shared/ui/DataTable';
 import { getAge } from '@/shared/utils/date';
 import type { MemberSummary } from '../model/types';
@@ -24,6 +25,8 @@ export interface MemberTableProps {
   empty: ReactNode;
   /** 이용 서비스 열 숨기기 (모두 같은 값인 회원 구분별 목록) */
   hideServiceMode?: boolean;
+  /** 소개 상태와 수락률 열 보이기 (소개팅·맞선 회원 목록) */
+  showIntroduction?: boolean;
   className?: string;
 }
 
@@ -64,6 +67,24 @@ function columnsOf(
       cell: (member) => <ServiceModeText member={member} />,
     },
     {
+      key: 'introductionState',
+      header: t('field.introductionState'),
+      cell: ({ introductionState }) =>
+        introductionState ? (
+          <Badge variant={introductionState === 'RECEIVING' ? 'success' : 'warning'}>
+            {t(`introductionState.${introductionState}`)}
+          </Badge>
+        ) : (
+          none
+        ),
+    },
+    {
+      key: 'acceptRate',
+      header: t('field.acceptRate'),
+      align: 'right',
+      cell: ({ acceptRate }) => (acceptRate == null ? none : `${acceptRate}%`),
+    },
+    {
       key: 'gender',
       header: t('field.gender'),
       cell: ({ gender }) => (gender ? tc(`code.gender.${gender}`) : none),
@@ -89,7 +110,13 @@ function columnsOf(
   ];
 }
 
-export function MemberTable({ rows, empty, hideServiceMode, className }: MemberTableProps) {
+export function MemberTable({
+  rows,
+  empty,
+  hideServiceMode,
+  showIntroduction,
+  className,
+}: MemberTableProps) {
   const { t } = useTranslation('member');
   const { t: tc } = useTranslation();
   const f = useFormatter();
@@ -103,6 +130,9 @@ export function MemberTable({ rows, empty, hideServiceMode, className }: MemberT
       hideCaption
       columns={columns
         .filter(({ key }) => !(hideServiceMode && key === 'serviceMode'))
+        .filter(
+          ({ key }) => showIntroduction || (key !== 'introductionState' && key !== 'acceptRate'),
+        )
         .map((column) => ({ ...column, className: 'whitespace-nowrap' }))}
       rows={rows}
       rowKey={({ userUuid }) => userUuid}

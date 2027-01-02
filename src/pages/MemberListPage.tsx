@@ -118,6 +118,7 @@ export default function MemberListPage({ type }: MemberListPageProps) {
           <MemberTable
             rows={page?.content}
             hideServiceMode={type !== undefined}
+            showIntroduction={type === 'DATE' || type === 'MATCH'}
             className={members.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
             empty={<EmptyState message={t('noResult')} />}
           />

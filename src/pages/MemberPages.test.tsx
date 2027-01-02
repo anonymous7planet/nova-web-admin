@@ -264,6 +264,19 @@ describe('회원 구분별 목록', () => {
     );
   });
 
+  it('소개팅 회원 목록은 소개 상태와 수락률을 보여 준다', async () => {
+    server.use(
+      mock.get(MEMBERS, () =>
+        HttpResponse.json(
+          ok(pageOf([memberSummary({ introductionState: 'INCOMPLETE', acceptRate: 40 })], 0, 1)),
+        ),
+      ),
+    );
+    renderAt('/members/date');
+    expect(await screen.findByText('제외 · 미완성')).toBeInTheDocument();
+    expect(screen.getByText('40%')).toBeInTheDocument();
+  });
+
   it('상세에서 목록으로 가면 보던 구분과 조건으로 돌아온다', async () => {
     mockList();
     mockDetail();
