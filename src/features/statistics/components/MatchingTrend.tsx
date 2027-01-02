@@ -13,16 +13,23 @@ import { cn } from '@/shared/utils/cn';
 import { downloadCsv } from '@/shared/utils/file';
 import { useDailyMatching } from '../hooks/useStatistics';
 import type { StatisticsDays } from '../model/chart';
+import type { StatisticsService } from '../model/types';
 import type { DailyMatchingResponse } from '../model/types';
 import { CsvButton } from './CsvButton';
 import { DailyBarChart } from './DailyBarChart';
 
 const MEASURES = ['recommendations', 'requests', 'friends'] as const;
 
-export function MatchingTrend({ days }: { days: StatisticsDays }) {
+export function MatchingTrend({
+  days,
+  service,
+}: {
+  days: StatisticsDays;
+  service?: StatisticsService;
+}) {
   const { t } = useTranslation('statistics');
   const f = useFormatter();
-  const { data, error, refetch, isFetching, isPlaceholderData } = useDailyMatching(days);
+  const { data, error, refetch, isFetching, isPlaceholderData } = useDailyMatching(days, service);
   const cases = (value: number) => t('matching.cases', { value: f.number(value) });
 
   /** 화면에 받은 값을 그대로 저장한다 (오래된 날부터) */

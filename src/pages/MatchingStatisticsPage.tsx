@@ -6,21 +6,28 @@
 import { useTranslation } from 'react-i18next';
 import {
   DEFAULT_STATISTICS_DAYS,
+  MatchingCompare,
   MatchingSummary,
   MatchingTrend,
   MatchingWeightResults,
   STATISTICS_DAYS,
+  STATISTICS_SERVICES,
   toStatisticsDays,
 } from '@/features/statistics';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { Select } from '@/shared/ui/Select';
 
-const QUERY_DEFAULTS: { days: number } = { days: DEFAULT_STATISTICS_DAYS };
+const QUERY_DEFAULTS: { days: number; service: string } = {
+  days: DEFAULT_STATISTICS_DAYS,
+  service: '',
+};
 
 export default function MatchingStatisticsPage() {
   const { t } = useTranslation('statistics');
   const { params, set } = useListParams(QUERY_DEFAULTS);
   const days = toStatisticsDays(params.days);
+  // 없으면 비교
+  const service = STATISTICS_SERVICES.find((value) => value === params.service);
 
   return (
     <div className="flex flex-col gap-4">
@@ -29,7 +36,16 @@ export default function MatchingStatisticsPage() {
           <h1 className="text-2xl font-bold">{t('matching.title')}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t('matching.description')}</p>
         </div>
-        <div>
+        <div className="flex flex-wrap gap-2">
+          <Select
+            aria-label={t('matching.view.label')}
+            options={['', ...STATISTICS_SERVICES].map((value) => ({
+              value,
+              label: t(`matching.view.${value || 'ALL'}`),
+            }))}
+            value={service ?? ''}
+            onChange={(event) => set({ service: event.target.value })}
+          />
           <Select
             aria-label={t('trend.days')}
             options={STATISTICS_DAYS.map((value) => ({
@@ -41,9 +57,13 @@ export default function MatchingStatisticsPage() {
           />
         </div>
       </div>
-      <MatchingSummary days={days} />
-      <MatchingWeightResults days={days} />
-      <MatchingTrend days={days} />
+      {service ? (
+        <MatchingSummary days={days} service={service} />
+      ) : (
+        <MatchingCompare days={days} />
+      )}
+      <MatchingWeightResults days={days} service={service} />
+      <MatchingTrend days={days} service={service} />
     </div>
   );
 }

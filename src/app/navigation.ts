@@ -35,6 +35,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', group: 'home', labelKey: 'nav.home', end: true },
   { to: '/matching-statistics', group: 'statistics', labelKey: 'nav.matchingStatistics' },
   { to: '/survey-statistics', group: 'statistics', labelKey: 'nav.surveyStatistics' },
+  { to: '/review-statistics', group: 'statistics', labelKey: 'nav.reviewStatistics' },
   {
     to: '/approvals/signup',
     group: 'approvals',

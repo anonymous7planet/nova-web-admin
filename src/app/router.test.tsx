@@ -325,7 +325,7 @@ describe('메뉴 묶음', () => {
     expect(members).toHaveAttribute('aria-expanded', 'true');
     expect(linksOf('회원')).toEqual(['전체 회원', '일반회원', '소개팅 회원', '맞선 회원']);
     await user.click(await group('통계'));
-    expect(linksOf('통계')).toEqual(['매칭 통계', '설문 통계']);
+    expect(linksOf('통계')).toEqual(['매칭 통계', '설문 통계', '심사 통계']);
     expect(members).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('link', { name: '전체 회원' })).not.toBeInTheDocument();
     await user.click(await group('통계'));

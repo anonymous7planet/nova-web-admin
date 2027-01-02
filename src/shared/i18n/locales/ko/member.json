@@ -449,17 +449,6 @@
     "INCOMPLETE": "제외 · 미완성",
     "INACTIVE": "제외 · 미접속"
   },
-  "waiting": {
-    "title": "승인 대기 현황",
-    "signup": "회원가입",
-    "dating": "소개팅",
-    "WAITING": "심사 대기",
-    "ESCALATED": "관리자 확인 중",
-    "count": "{{value}}명",
-    "late": "24시간 넘은 신청 있음",
-    "match": "맞선",
-    "matchLate": "3일 넘은 신청 있음"
-  },
   "inactive": {
     "option": "{{value}}일 이상"
   },

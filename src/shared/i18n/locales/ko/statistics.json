@@ -96,6 +96,63 @@
     "trend": {
       "title": "일별 매칭 추이",
       "description": "소개는 자동과 수동을 더한 수입니다. 친구가 된 수는 요청한 날이 아니라 수락한 날로 셉니다."
+    },
+    "compare": {
+      "title": "소개팅·맞선 비교"
+    },
+    "view": {
+      "label": "보기",
+      "ALL": "비교",
+      "DATE": "소개팅만",
+      "MATCH": "맞선만"
     }
+  },
+  "masked": "5명 미만",
+  "memberTypes": {
+    "title": "회원 종류별 현황",
+    "GENERAL": "일반회원",
+    "DATE": "소개팅",
+    "MATCH": "맞선",
+    "total": "현재 인원",
+    "normal": "정상",
+    "dormantSoon": "휴면 예정",
+    "dormant": "휴면",
+    "suspended": "정지",
+    "todayStarted": "오늘 시작",
+    "todayStopped": "오늘 그만둠",
+    "todayWithdrawn": "오늘 탈퇴"
+  },
+  "approvals": {
+    "title": "승인 대기 현황",
+    "SIGNUP": "회원가입",
+    "DATING": "소개팅",
+    "MATCH": "맞선",
+    "waiting": "심사 대기",
+    "overdue": "24시간 초과",
+    "matchOverdue": "3일 초과",
+    "todayApplied": "오늘 신청",
+    "todayApproved": "승인",
+    "todayRejected": "반려"
+  },
+  "reviews": {
+    "title": "심사 통계",
+    "description": "승인 심사 결과와 친구찾기 회원을 보여 줍니다.",
+    "SIGNUP": "회원가입 심사",
+    "DATING": "소개팅 심사",
+    "MATCH": "맞선 심사",
+    "approved": "승인",
+    "rejected": "반려",
+    "approvalRate": "승인율",
+    "averageHours": "평균 처리 시간",
+    "hours": "{{value}}시간",
+    "overdue": "목표 시간 초과",
+    "categories": "반려 사유",
+    "few": "5건 미만"
+  },
+  "friend": {
+    "title": "친구찾기 회원",
+    "description": "최근 30일 안에 접속한 회원입니다.",
+    "active": "활동 회원",
+    "inactiveEnded": "30일 미접속으로 끝남"
   }
 }

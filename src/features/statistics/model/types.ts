@@ -95,3 +95,52 @@ export interface MatchingWeightResult {
   requestRate: number | null;
   friendRate: number | null;
 }
+
+export const STATISTICS_SERVICES = ['DATE', 'MATCH'] as const;
+export type StatisticsService = (typeof STATISTICS_SERVICES)[number];
+
+/** 아래 수는 분석가에게 5명보다 적으면 null 이다 */
+export interface MemberTypeResponse {
+  type: 'GENERAL' | 'DATE' | 'MATCH';
+  total: number | null;
+  normal: number | null;
+  dormantSoon: number | null;
+  dormant: number | null;
+  suspended: number | null;
+  todayStarted: number | null;
+  todayStopped: number | null;
+  todayWithdrawn: number | null;
+}
+
+export interface ApprovalStageResponse {
+  stage: 'SIGNUP' | 'DATING' | 'MATCH';
+  waiting: number | null;
+  overdue: number | null;
+  todayApplied: number | null;
+  todayApproved: number | null;
+  todayRejected: number | null;
+}
+
+export interface MaskedCount {
+  code: string;
+  count: number | null;
+}
+
+export interface FriendStatisticsResponse {
+  activeMembers: number | null;
+  genders: MaskedCount[];
+  ageGroups: MaskedCount[];
+  inactiveEnded: number | null;
+}
+
+export interface ReviewStageResponse {
+  stage: 'SIGNUP' | 'DATING' | 'MATCH';
+  approved: number | null;
+  rejected: number | null;
+  /** % */
+  approvalRate: number | null;
+  averageHours: number | null;
+  rejectCategories: MaskedCount[];
+  waiting: number | null;
+  overdue: number | null;
+}

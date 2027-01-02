@@ -73,6 +73,9 @@ export const handlers = [
   ),
   http.get(API('/api/member/v1/admin/statistics/signups'), () => HttpResponse.json(ok([]))),
 
+  http.get(API('/api/member/v1/admin/statistics/member-types'), () => HttpResponse.json(ok([]))),
+  http.get(API('/api/member/v1/admin/statistics/approvals'), () => HttpResponse.json(ok([]))),
+
   // 서버 코드 (shared/api/enumCodes.ts). 이름은 Accept-Language 언어로 준다
   http.get(API('/api/system/v1/codes/enums/:name'), ({ params, request }) => {
     const name = String(params.name);

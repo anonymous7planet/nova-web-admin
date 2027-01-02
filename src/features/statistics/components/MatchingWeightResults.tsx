@@ -13,12 +13,19 @@ import { cn } from '@/shared/utils/cn';
 import { MATCHING_WEIGHT_FIELDS } from '@/shared/utils/matchingWeight';
 import { useMatchingWeightResults } from '../hooks/useStatistics';
 import type { StatisticsDays } from '../model/chart';
+import type { StatisticsService } from '../model/types';
 
-export function MatchingWeightResults({ days }: { days: StatisticsDays }) {
+export function MatchingWeightResults({
+  days,
+  service,
+}: {
+  days: StatisticsDays;
+  service?: StatisticsService;
+}) {
   const { t } = useTranslation('statistics');
   const { t: tc } = useTranslation();
   const f = useFormatter();
-  const { data, error, refetch, isPlaceholderData } = useMatchingWeightResults(days);
+  const { data, error, refetch, isPlaceholderData } = useMatchingWeightResults(days, service);
 
   const cases = (value: number) => t('matching.cases', { value: f.number(value) });
   /** 수가 적으면 비율만으로 판단하기 어려워 항상 함께 보여 준다 */
