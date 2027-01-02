@@ -83,6 +83,7 @@ export default function CommonCodePage() {
         closeOnBackdrop={false}
         size="lg"
         title={form?.code ? `${t('title')} ${t('action.edit')}` : t('action.create')}
+        fullOnPhone
       >
         {form && data && (
           <CodeForm

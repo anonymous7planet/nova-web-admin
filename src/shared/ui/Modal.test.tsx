@@ -63,4 +63,12 @@ describe('Modal', () => {
     await userEvent.click(screen.getByText('약관 내용'));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
+
+  it('fullOnPhone 인 창만 휴대폰에서 전체 화면이 된다', () => {
+    const { rerender } = render(<Modal open onClose={() => {}} title="반려" fullOnPhone />);
+    expect(screen.getByRole('dialog')).toHaveClass('max-md:h-dvh');
+
+    rerender(<Modal open onClose={() => {}} title="반려" />);
+    expect(screen.getByRole('dialog')).not.toHaveClass('max-md:h-dvh');
+  });
 });

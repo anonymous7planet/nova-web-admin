@@ -26,7 +26,7 @@ export function TextAnswersButton({
       <Button variant="outline" size="sm" className="max-md:h-10" onClick={() => setOpen(true)}>
         {t('statistics.viewTexts')}
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} title={question}>
+      <Modal open={open} onClose={() => setOpen(false)} title={question} fullOnPhone>
         <TextAnswers questionId={questionId} />
       </Modal>
     </>

@@ -38,8 +38,25 @@ export interface ModalProps {
   size?: 'sm' | 'md' | 'lg';
   /** 바깥(어두운 부분)을 누르면 닫기 (기본 true). 입력 중인 폼이면 false 를 권장 */
   closeOnBackdrop?: boolean;
+  /**
+   * 휴대폰(768px 미만)에서 전체 화면으로 연다. 입력 칸이 여러 개이거나 목록이 긴 창에 쓴다.
+   * 내용이 `form` 이면 그 마지막 줄(버튼)을 화면 아래에 붙인다.
+   */
+  fullOnPhone?: boolean;
   className?: string;
 }
+
+const FULL =
+  'max-md:m-0 max-md:h-dvh max-md:max-h-none max-md:w-screen max-md:max-w-none max-md:rounded-none';
+
+const FULL_BODY = [
+  'max-md:flex max-md:flex-1 max-md:flex-col',
+  // 버튼 줄이 바닥에 닿게 아래 여백은 버튼 줄이 갖는다
+  'max-md:has-[>form]:pb-0 max-md:[&>form]:shrink-0 max-md:[&>form]:grow',
+  'max-md:[&>form>:last-child]:sticky max-md:[&>form>:last-child]:bottom-0 max-md:[&>form>:last-child]:mt-auto',
+  'max-md:[&>form>:last-child]:-mx-5 max-md:[&>form>:last-child]:border-t max-md:[&>form>:last-child]:border-border',
+  'max-md:[&>form>:last-child]:bg-card max-md:[&>form>:last-child]:px-5 max-md:[&>form>:last-child]:py-3',
+];
 
 const SIZE = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl' } as const;
 
@@ -51,6 +68,7 @@ export function Modal({
   footer,
   size = 'md',
   closeOnBackdrop = true,
+  fullOnPhone,
   className,
 }: ModalProps) {
   const { t } = useTranslation();
@@ -74,6 +92,7 @@ export function Modal({
       className={cn(
         'm-auto max-h-[85vh] w-[calc(100vw-2rem)] flex-col rounded-xl bg-card p-0 shadow-xl backdrop:bg-black/40 open:flex',
         SIZE[size],
+        fullOnPhone && FULL,
         className,
       )}
       // Esc: 브라우저가 바로 닫지 않게 막고, 열림 상태는 밖에서 바꾸게 한다
@@ -103,7 +122,9 @@ export function Modal({
               </span>
             </button>
           </div>
-          <div className="overflow-y-auto px-5 py-4">{children}</div>
+          <div className={cn('overflow-y-auto px-5 py-4', fullOnPhone && FULL_BODY)}>
+            {children}
+          </div>
           {footer && (
             <div className="flex justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>
           )}

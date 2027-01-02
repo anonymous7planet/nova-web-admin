@@ -22,7 +22,13 @@ export function MatchingButton({ question }: { question: SurveyQuestion }) {
       <Button variant="outline" onClick={() => setOpen(true)}>
         {t('action.matching')}
       </Button>
-      <Modal open={open} onClose={close} closeOnBackdrop={false} title={t('action.matching')}>
+      <Modal
+        open={open}
+        onClose={close}
+        closeOnBackdrop={false}
+        title={t('action.matching')}
+        fullOnPhone
+      >
         <MatchingForm question={question} onClose={close} />
       </Modal>
     </>

@@ -74,7 +74,14 @@ export function ApprovalActions({
       <Button loading={approve.isPending} onClick={() => void handleApprove()}>
         {approveText}
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} closeOnBackdrop={false} title={rejectText}>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        closeOnBackdrop={false}
+        title={rejectText}
+        // 사유만 다시 적는 반려는 칸이 하나라 팝업 그대로다
+        fullOnPhone={!again}
+      >
         {again ? (
           // 이미 반려한 신청은 종류는 두고 사유만 바꾼다
           <ReasonForm

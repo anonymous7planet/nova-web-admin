@@ -41,6 +41,7 @@ export function ReviewActions({ report }: { report: ReportDetail }) {
         onClose={close}
         closeOnBackdrop={false}
         title={t('review.violationTitle')}
+        fullOnPhone
       >
         <ViolationForm report={summary} onClose={close} />
       </Modal>
