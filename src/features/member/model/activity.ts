@@ -76,6 +76,8 @@ export interface MemberActivities {
         /** 주관식은 null */
         choiceNo: number | null;
         answerText?: string | null;
+        /** 고른 보기 글. 주관식은 null */
+        choiceText?: string | null;
         answeredOn: string;
       }[]
     | null;

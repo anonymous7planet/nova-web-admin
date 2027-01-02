@@ -38,6 +38,10 @@ export interface MemberSummary {
   lastLoginAt: string | null;
   reportCount: number | null;
   approval: SignupApproval;
+  /** 소개팅/맞선을 켠 정상 회원만. 받는 중, 필수 항목이 모자라 제외 */
+  introductionState?: 'RECEIVING' | 'INCOMPLETE' | null;
+  /** 받은 친구 요청의 수락률 (%). 받은 요청이 없으면 null */
+  acceptRate?: number | null;
 }
 
 /** `ProfileImageDto.ImageResponse`. 사진은 로그인 토큰을 보내야 받을 수 있다 */
@@ -139,4 +143,6 @@ export interface RejectRequest {
   reason: string;
   type?: RejectType;
   opinion?: string;
+  /** 사유 분류 (`RejectCategoryCode`) */
+  category?: string;
 }

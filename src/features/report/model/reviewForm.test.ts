@@ -10,6 +10,7 @@ const VALID: ViolationFormValues = {
   points: '',
   sameIncidentReportId: '',
   memo: '욕설 확인',
+  source: 'DATE',
 };
 
 it.each<[string, Partial<ViolationFormValues>, string[][]]>([
@@ -56,4 +57,9 @@ it('점수는 기타 위반일 때만 보낸다', () => {
 
 it('금전 요구·사기는 3점, 영업·종교 권유는 2점이다', () => {
   expect(VIOLATION_POINTS).toMatchObject({ MONEY_SCAM: 3, SOLICITATION: 2 });
+});
+
+it('신고 출처는 바꿨을 때만 보낸다', () => {
+  expect(toViolationRequest(VALID, 'DATE')).not.toHaveProperty('source');
+  expect(toViolationRequest(VALID, 'FRIEND')).toHaveProperty('source', 'DATE');
 });

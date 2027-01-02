@@ -10,7 +10,7 @@ import { FormField } from '@/shared/ui/FormField';
 import { Select } from '@/shared/ui/Select';
 import { SITES } from '@/shared/utils/siteContent';
 import type { DisplayFilters } from '../model/displayQuery';
-import { DISPLAY_SHAPES, DISPLAY_STATUSES } from '../model/types';
+import { DISPLAY_CONTENT_TYPES, DISPLAY_SHAPES, DISPLAY_STATUSES } from '../model/types';
 
 export interface DisplayFilterFormProps {
   /** 지금 적용된 조건 */
@@ -32,6 +32,10 @@ export function DisplayFilterForm({ filters, onSubmit, onReset }: DisplayFilterF
       options: DISPLAY_SHAPES.map((value) => ({ value, label: t(`shape.${value}`) })),
     },
     {
+      name: 'contentType',
+      options: DISPLAY_CONTENT_TYPES.map((value) => ({ value, label: t(`contentType.${value}`) })),
+    },
+    {
       name: 'site',
       options: SITES.map((value) => ({ value, label: tc(`site.${value}`) })),
     },
@@ -41,7 +45,12 @@ export function DisplayFilterForm({ filters, onSubmit, onReset }: DisplayFilterF
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const value = (name: keyof DisplayFilters) => String(form.get(name) ?? '');
-    onSubmit({ site: value('site'), shape: value('shape'), status: value('status') });
+    onSubmit({
+      site: value('site'),
+      shape: value('shape'),
+      status: value('status'),
+      contentType: value('contentType'),
+    });
   };
 
   return (

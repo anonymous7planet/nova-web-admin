@@ -94,6 +94,11 @@ it('받은 값은 폼으로 되돌린다', () => {
 });
 
 it('주소의 잘못된 조건은 빼고 보낸다', () => {
-  const query = sanitizeSurveyQuestionQuery({ category: 'WRONG', visible: 'false', page: 1 });
-  expect(toRequestParams(query)).toEqual({ visible: 'false', page: 1 });
+  const query = sanitizeSurveyQuestionQuery({
+    category: 'WRONG',
+    visible: 'false',
+    type: 'TEXT',
+    page: 1,
+  });
+  expect(toRequestParams(query)).toEqual({ visible: 'false', type: 'TEXT', page: 1 });
 });

@@ -37,7 +37,9 @@
     "reported": "신고받은 적",
     "lastLoginFrom": "마지막 로그인 시작",
     "lastLoginTo": "마지막 로그인 끝",
-    "sort": "정렬"
+    "sort": "정렬",
+    "introductionState": "소개 상태",
+    "acceptRate": "수락률"
   },
   "status": {
     "PENDING": "가입 대기",
@@ -221,7 +223,23 @@
       "PERMANENT": "{{nickname}}님은 소개팅을 다시 신청할 수 없습니다."
     },
     "datingAction": "소개팅 반려",
-    "datingDone": "소개팅 신청을 반려했습니다."
+    "datingDone": "소개팅 신청을 반려했습니다.",
+    "category": "사유 분류",
+    "categories": {
+      "FACE_NOT_VISIBLE": "얼굴이 안 보임",
+      "NICKNAME": "닉네임 문제",
+      "INTRODUCTION_SHORT": "자기소개 부족",
+      "PHOTO_REQUIREMENT": "사진 장수·증명사진 기준 미달",
+      "INFO_MISMATCH": "입력 정보가 빠졌거나 서로 다름",
+      "FALSE_INFO": "거짓 정보",
+      "CONTACT_AD": "연락처·광고 반복",
+      "INAPPROPRIATE_PHOTO": "노출·폭력 등 부적절한 사진",
+      "STOLEN_PHOTO": "다른 사람의 사진 사용",
+      "BANNED_HISTORY": "영구 정지 이력",
+      "FORGED_DOCUMENT": "서류 위조",
+      "MARRIED": "혼인 중으로 확인",
+      "OTHER": "기타"
+    }
   },
   "links": {
     "label": "이 회원의 기록",
@@ -312,6 +330,13 @@
     "stage": {
       "signup": "회원가입",
       "dating": "소개팅"
+    },
+    "inReview": "심사 중",
+    "assigneeFilter": {
+      "ALL": "전체",
+      "ME": "나",
+      "NONE": "없음",
+      "OTHER": "다른 관리자"
     }
   },
   "approval": {
@@ -370,5 +395,9 @@
     "empty": "접속 기록이 없습니다.",
     "summary": "{{count}}회 · 마지막 {{last}}",
     "detail": "{{date}} 접속 기록"
+  },
+  "introductionState": {
+    "RECEIVING": "받는 중",
+    "INCOMPLETE": "제외 · 미완성"
   }
 }

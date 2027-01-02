@@ -1,6 +1,11 @@
 /** 신고 1차 검토 폼의 입력 규칙과 서버 값 변환 (규칙은 서버 `ReportDto.HandleRequest` 와 같음) */
 import { z } from 'zod';
-import { VIOLATION_CODES, type ViolationCode } from '@/shared/api/moderation';
+import {
+  REPORT_SOURCES,
+  VIOLATION_CODES,
+  type ReportSource,
+  type ViolationCode,
+} from '@/shared/api/moderation';
 import type { HandleRequest } from './types';
 
 export const MEMO_MAX = 1000;
@@ -38,6 +43,8 @@ export const violationSchema = z
       .trim()
       .refine((value) => /^(|[1-9]\d{0,14})$/.test(value), 'report:review.sameIncidentFormat'),
     memo: memoSchema,
+    /** 빈 값이면 출처를 모른다 */
+    source: z.enum(['', ...REPORT_SOURCES]),
   })
   .superRefine(({ violationCode, points, sameIncidentReportId }, context) => {
     if (needsPoints(violationCode, sameIncidentReportId) && points === '') {
@@ -46,20 +53,33 @@ export const violationSchema = z
   });
 export type ViolationFormValues = z.infer<typeof violationSchema>;
 
+/** 출처는 바꿨을 때만 보낸다 */
+const changedSource = (source: ReportSource | '', current: ReportSource | null | undefined) =>
+  source !== '' && source !== current ? { source } : {};
+
 /** 위반으로 판단한 폼 → 1차 검토 요청 */
-export const toViolationRequest = (form: ViolationFormValues): HandleRequest => ({
+export const toViolationRequest = (
+  form: ViolationFormValues,
+  current?: ReportSource | null,
+): HandleRequest => ({
   accepted: true,
   memo: form.memo,
   violationCode: form.violationCode,
   points: needsPoints(form.violationCode, form.sameIncidentReportId) ? Number(form.points) : null,
   sameIncidentReportId: form.sameIncidentReportId === '' ? null : Number(form.sameIncidentReportId),
+  ...changedSource(form.source, current),
 });
 
 /** 기각 → 1차 검토 요청 */
-export const toRejectRequest = (memo: string): HandleRequest => ({
+export const toRejectRequest = (
+  memo: string,
+  source: ReportSource | '' = '',
+  current?: ReportSource | null,
+): HandleRequest => ({
   accepted: false,
   memo,
   violationCode: null,
   points: null,
   sameIncidentReportId: null,
+  ...changedSource(source, current),
 });

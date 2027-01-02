@@ -19,6 +19,10 @@ export type ViolationCode = (typeof VIOLATION_CODES)[number];
 export const SANCTION_TYPES = ['WARNING', 'SUSPENSION', 'PERMANENT_REVIEW', 'PERMANENT'] as const;
 export type SanctionType = (typeof SANCTION_TYPES)[number];
 
+/** `ReportSourceCode`: 친구찾기, 소개팅, 맞선 */
+export const REPORT_SOURCES = ['FRIEND', 'DATE', 'MATCH'] as const;
+export type ReportSource = (typeof REPORT_SOURCES)[number];
+
 /** `SanctionDto.SanctionResponse`. 글자는 HTML 이 아니므로 글자로만 보여 준다 */
 export interface SanctionResponse {
   sanctionId: number;
@@ -34,6 +38,8 @@ export interface SanctionResponse {
   /** 이 제재까지 더한 최근 2년 점수 */
   totalPoints: number;
   type: SanctionType;
+  /** 심각한 위반으로 바로 정지한 제재인지 */
+  serious?: boolean;
   startedAt: string;
   /** 경고와 영구 정지는 null */
   endsAt: string | null;

@@ -1,5 +1,5 @@
 /** 회원 신고 타입 (nova-api member 서비스 `ReportDto` 와 1:1) */
-import type { SanctionResponse, ViolationCode } from '@/shared/api/moderation';
+import type { ReportSource, SanctionResponse, ViolationCode } from '@/shared/api/moderation';
 import type { Attachment } from '@/shared/hooks/useAttachment';
 
 /** `ReportStatusCode`: 접수, 확정 대기(1차 검토 끝), 확정, 기각 */
@@ -31,6 +31,7 @@ export interface ReportSummary {
   reportedAt: string;
   /** 1차 검토 일시. 검토 전이면 null */
   handledAt: string | null;
+  source?: ReportSource | null;
 }
 
 /** `ReportDto.ChatMessage`: 신고할 때 함께 저장한 대화. 글과 사진 중 하나만 있다 */
@@ -80,6 +81,8 @@ export interface HandleRequest {
   /** 위반 항목이 OTHER 일 때만 (1~3) */
   points: number | null;
   sameIncidentReportId: number | null;
+  /** 신고 출처를 바로잡을 때만 */
+  source?: ReportSource;
 }
 
 /** `ReportDto.ConfirmRequest`: 2차 확인 */
@@ -87,4 +90,6 @@ export interface ConfirmRequest {
   /** true 면 확정하고 제재, false 면 1차 검토로 돌려보냄 */
   approved: boolean;
   memo: string;
+  /** 심각한 위반. 확정하면 바로 정지하고 최고관리자가 영구 정지를 결정한다 */
+  serious?: boolean;
 }

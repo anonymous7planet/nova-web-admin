@@ -27,6 +27,7 @@ import {
 } from '../model/reviewForm';
 import type { ReportSummary } from '../model/types';
 import { MemoField } from './MemoField';
+import { SourceField } from './SourceField';
 
 export interface ViolationFormProps {
   report: ReportSummary;
@@ -50,6 +51,7 @@ export function ViolationForm({ report, onClose }: ViolationFormProps) {
       points: '',
       sameIncidentReportId: '',
       memo: '',
+      source: report.source ?? '',
     },
   });
   const [violationCode, sameIncidentReportId] = useWatch({
@@ -59,7 +61,10 @@ export function ViolationForm({ report, onClose }: ViolationFormProps) {
 
   const submit = handleSubmit(async (values) => {
     try {
-      await review.mutateAsync({ reportId: report.reportId, request: toViolationRequest(values) });
+      await review.mutateAsync({
+        reportId: report.reportId,
+        request: toViolationRequest(values, report.source),
+      });
       toast.success(t('review.violated'));
       onClose();
     } catch (error) {
@@ -75,6 +80,11 @@ export function ViolationForm({ report, onClose }: ViolationFormProps) {
   return (
     <form onSubmit={(e) => void submit(e)} noValidate className="flex flex-col gap-4">
       <p>{t('review.violationMessage')}</p>
+      <SourceField
+        // 출처를 모르는 예전 신고는 고르지 않고 둘 수 있다
+        placeholder={report.source ? undefined : t('none')}
+        {...register('source')}
+      />
       <FormField
         label={t('field.violationCode')}
         htmlFor="violationCode"

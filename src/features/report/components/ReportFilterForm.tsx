@@ -5,7 +5,7 @@
  */
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { VIOLATION_CODES } from '@/shared/api/moderation';
+import { REPORT_SOURCES, VIOLATION_CODES } from '@/shared/api/moderation';
 import { FilterForm } from '@/shared/ui/FilterForm';
 import { FormField } from '@/shared/ui/FormField';
 import { Input } from '@/shared/ui/Input';
@@ -26,6 +26,10 @@ export function ReportFilterForm({ filters, onSubmit, onReset }: ReportFilterFor
       name: 'reasonCode',
       options: VIOLATION_CODES.map((value) => ({ value, label: t(`reason.${value}`) })),
     },
+    {
+      name: 'source',
+      options: REPORT_SOURCES.map((value) => ({ value, label: t(`source.${value}`) })),
+    },
   ] as const;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -37,6 +41,7 @@ export function ReportFilterForm({ filters, onSubmit, onReset }: ReportFilterFor
       status: filters.status,
       reasonCode: value('reasonCode'),
       reportedUserUuid: value('reportedUserUuid'),
+      source: value('source'),
     });
   };
 

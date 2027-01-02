@@ -19,7 +19,8 @@
     "compare": "비교 방법",
     "answered": "답변한 회원",
     "actions": "관리",
-    "type": "유형"
+    "type": "유형",
+    "content": "내용"
   },
   "category": {
     "MARRIAGE": "결혼관",

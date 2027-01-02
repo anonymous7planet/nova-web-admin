@@ -55,6 +55,12 @@ function columnsOf(
       ),
     },
     {
+      key: 'source',
+      header: t('field.source'),
+      className: nowrap,
+      cell: ({ source }) => (source ? t(`source.${source}`) : t('none')),
+    },
+    {
       key: 'reported',
       header: t('field.reported'),
       className: 'min-w-32',

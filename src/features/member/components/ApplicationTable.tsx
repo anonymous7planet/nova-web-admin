@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { useNickname } from '@/shared/hooks/useNickname';
+import { Badge } from '@/shared/ui/Badge';
 import { DataTable } from '@/shared/ui/DataTable';
 import { cn } from '@/shared/utils/cn';
 import type { ApplicationItem, ReviewStage } from '../model/approval';
@@ -58,10 +59,14 @@ export function ApplicationTable({
         {
           key: 'status',
           header: t('review.statusLabel'),
-          cell: (row) =>
-            row.appealStatus
-              ? t(`review.appealStatus.${row.appealStatus}`)
-              : t(`review.status.${row.status}`),
+          cell: (row) => (
+            <span className="whitespace-nowrap">
+              {row.appealStatus
+                ? t(`review.appealStatus.${row.appealStatus}`)
+                : t(`review.status.${row.status}`)}
+              {row.inReview && <Badge className="ml-2">{t('review.inReview')}</Badge>}
+            </span>
+          ),
         },
         {
           key: 'rejectType',

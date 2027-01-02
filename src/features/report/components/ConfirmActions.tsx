@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { usePermission } from '@/shared/auth/usePermission';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
+import { Checkbox } from '@/shared/ui/Checkbox';
 import { Modal } from '@/shared/ui/Modal';
 import { useConfirmReport } from '../hooks/useReports';
 import type { ReportDetail } from '../model/types';
@@ -27,7 +28,12 @@ export function ConfirmActions({ report, myLoginId }: ConfirmActionsProps) {
   const confirm = useConfirmReport();
   /** 고른 처리: 확정(true), 돌려보내기(false). null 이면 팝업을 닫은 상태 */
   const [approved, setApproved] = useState<boolean | null>(null);
-  const close = () => setApproved(null);
+  /** 심각한 위반으로 표시했는지 */
+  const [serious, setSerious] = useState(false);
+  const close = () => {
+    setApproved(null);
+    setSerious(false);
+  };
 
   const isReviewer =
     myLoginId !== undefined && report.handledByLoginId?.toLowerCase() === myLoginId.toLowerCase();
@@ -63,22 +69,37 @@ export function ConfirmActions({ report, myLoginId }: ConfirmActionsProps) {
         onClose={close}
         closeOnBackdrop={false}
         title={t(approved ? 'confirm.approveTitle' : 'confirm.returnTitle')}
+        fullOnPhone={approved === true}
       >
         <MemoForm
-          message={approved ? approveMessage : t('confirm.returnMessage')}
+          message={
+            !approved
+              ? t('confirm.returnMessage')
+              : serious
+                ? t('confirm.seriousMessage')
+                : approveMessage
+          }
           label={t(approved ? 'field.approveMemo' : 'field.returnMemo')}
           submitText={t(approved ? 'confirm.approve' : 'confirm.return')}
           danger={approved === true}
           onSubmit={async (memo) => {
             await confirm.mutateAsync({
               reportId: report.summary.reportId,
-              request: { approved: approved === true, memo },
+              request: { approved: approved === true, memo, ...(serious && { serious }) },
             });
             toast.success(t(approved ? 'confirm.approveDone' : 'confirm.returnDone'));
             close();
           }}
           onCancel={close}
-        />
+        >
+          {approved && (
+            <Checkbox
+              label={t('field.serious')}
+              checked={serious}
+              onChange={(e) => setSerious(e.target.checked)}
+            />
+          )}
+        </MemoForm>
       </Modal>
     </Card>
   );

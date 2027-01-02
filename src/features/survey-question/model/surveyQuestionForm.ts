@@ -10,6 +10,7 @@ import {
 
 export const QUESTION_MAX = 50;
 export const CHOICE_MAX = 50;
+export const CONTENT_MAX = 200;
 export const CHOICES_MIN = 2;
 export const CHOICES_MAX = 4;
 export const SORT_ORDER_MAX = 999_999;
@@ -34,6 +35,10 @@ const commonShape = {
   questionEn: required(QUESTION_MAX),
   questionJa: required(QUESTION_MAX),
   questionZh: required(QUESTION_MAX),
+  content: text(CONTENT_MAX),
+  contentEn: text(CONTENT_MAX),
+  contentJa: text(CONTENT_MAX),
+  contentZh: text(CONTENT_MAX),
 };
 
 const choiceQuestionSchema = z.object({
@@ -83,6 +88,10 @@ export const EMPTY_FORM: SurveyQuestionFormValues = {
   questionEn: '',
   questionJa: '',
   questionZh: '',
+  content: '',
+  contentEn: '',
+  contentJa: '',
+  contentZh: '',
   choices: [EMPTY_CHOICE, EMPTY_CHOICE],
 };
 
@@ -94,6 +103,10 @@ export const toFormValues = (question: SurveyQuestion): SurveyQuestionFormValues
   questionEn: question.questionEn,
   questionJa: question.questionJa ?? '',
   questionZh: question.questionZh ?? '',
+  content: question.content ?? '',
+  contentEn: question.contentEn ?? '',
+  contentJa: question.contentJa ?? '',
+  contentZh: question.contentZh ?? '',
   choices:
     question.type === 'TEXT'
       ? [EMPTY_CHOICE, EMPTY_CHOICE]
@@ -113,6 +126,10 @@ export const toSaveRequest = (form: SurveyQuestionFormValues): SaveRequest => ({
   type: form.type,
   questionJa: form.questionJa || null,
   questionZh: form.questionZh || null,
+  content: form.content || null,
+  contentEn: form.contentEn || null,
+  contentJa: form.contentJa || null,
+  contentZh: form.contentZh || null,
   choices:
     form.type === 'TEXT'
       ? []

@@ -44,6 +44,11 @@ export interface SaveRequest {
   type: SurveyType;
   /** 객관식은 2~4개를 회원에게 보여 줄 순서대로. 주관식은 빈 목록 */
   choices: Choice[];
+  /** 문항 아래에 보여 줄 설명 글 (선택) */
+  content?: string | null;
+  contentEn?: string | null;
+  contentJa?: string | null;
+  contentZh?: string | null;
 }
 
 /** `SurveyQuestionDto.MatchingRequest` */

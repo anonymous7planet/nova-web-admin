@@ -114,7 +114,8 @@ function SanctionCard({ sanction }: { sanction: NonNullable<ReportDetail['sancti
   const { t } = useTranslation('report');
   const { t: ts } = useTranslation('sanction');
   const f = useFormatter();
-  const type = ts(`type.${sanction.type}`);
+  const name = ts(`type.${sanction.type}`);
+  const type = sanction.serious ? t('sanction.serious', { type: name }) : name;
   return (
     <Card as="section" title={t('sanction.title')}>
       <Rows
@@ -148,6 +149,7 @@ export function ReportDetailCards({ report }: { report: ReportDetail }) {
       <Card as="section" title={t('content')}>
         <Rows
           items={[
+            [t('field.source'), summary.source ? t(`source.${summary.source}`) : t('none')],
             [t('field.reasonCode'), t(`reason.${summary.reasonCode}`)],
             [t('field.reportedAt'), f.dateTime(summary.reportedAt)],
             [t('field.description'), purged || description || t('noDescription')],
