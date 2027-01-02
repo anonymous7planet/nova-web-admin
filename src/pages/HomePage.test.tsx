@@ -395,3 +395,30 @@ describe('할 일', () => {
     expect((await screen.findByText('전체 회원')).parentElement).toHaveTextContent('1,200명');
   });
 });
+
+describe('숫자를 누르면 회원 목록', () => {
+  afterEach(() => tokenStore.clear());
+
+  const open = async (role: string) => {
+    tokenStore.setTokens({ ...tokenInfo(), accessToken: accessTokenOf(role) });
+    mockApi();
+    renderWithProviders(<HomePage />);
+    await screen.findByText('오늘 가입');
+  };
+
+  it('관리자는 숫자와 이용 서비스를 눌러 조건에 맞는 목록으로 간다', async () => {
+    await open('ROLE_ADMIN');
+    expect(screen.getByRole('link', { name: '1명' })).toHaveAttribute(
+      'href',
+      '/members?status=SUSPENDED',
+    );
+    expect(screen.getByRole('link', { name: '1,200명' })).toHaveAttribute('href', '/members');
+    expect(screen.getByRole('link', { name: '소개팅' })).toHaveAttribute('href', '/members/date');
+  });
+
+  it('분석가에게는 링크가 없다', async () => {
+    await open('ROLE_ANALYST');
+    expect(screen.queryByRole('link', { name: '1,200명' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '소개팅' })).not.toBeInTheDocument();
+  });
+});

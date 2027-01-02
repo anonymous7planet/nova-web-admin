@@ -77,7 +77,7 @@ export function Tabs({ items, label, value, defaultValue, onChange, className }:
       <div
         role="tablist"
         aria-label={label}
-        className="flex gap-1 overflow-x-auto border-b border-border"
+        className="flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-border)]"
       >
         {items.map((item, index) => {
           const selected = item.value === active?.value;
@@ -97,7 +97,7 @@ export function Tabs({ items, label, value, defaultValue, onChange, className }:
               onClick={() => select(item.value)}
               onKeyDown={onKeyDown}
               className={cn(
-                '-mb-px shrink-0 border-b-2 px-4 py-2 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40',
+                'shrink-0 border-b-2 px-4 py-2 text-sm font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40',
                 selected
                   ? 'border-primary text-primary'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
