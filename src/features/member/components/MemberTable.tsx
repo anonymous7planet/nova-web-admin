@@ -60,7 +60,9 @@ function columnsOf(
       key: 'status',
       align: 'center',
       header: t('field.status'),
-      cell: ({ status, approval }) => <MemberStatusBadge status={status} approval={approval} />,
+      cell: ({ status, approval, dormantAt }) => (
+        <MemberStatusBadge status={status} approval={approval} dormantAt={dormantAt} />
+      ),
     },
     {
       key: 'serviceMode',
@@ -104,9 +106,9 @@ function columnsOf(
     },
     { key: 'joinedAt', header: t('field.joinedAt'), cell: ({ joinedAt }) => f.date(joinedAt) },
     {
-      key: 'lastLoginAt',
-      header: t('field.lastLoginAt'),
-      cell: ({ lastLoginAt }) => f.dateTime(lastLoginAt) || none,
+      key: 'lastAccessAt',
+      header: t('field.lastAccessAt'),
+      cell: ({ lastAccessAt }) => f.dateTime(lastAccessAt ?? null) || none,
     },
   ];
 }

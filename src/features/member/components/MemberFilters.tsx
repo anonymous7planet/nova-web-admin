@@ -12,6 +12,8 @@ import { Input } from '@/shared/ui/Input';
 import { Select } from '@/shared/ui/Select';
 import { KOREA_CITIES } from '@/shared/utils/koreaCity';
 import {
+  DORMANT_VALUES,
+  INACTIVE_DAYS,
   isAge,
   MEMBER_SORTS,
   NICKNAME_MAX,
@@ -76,6 +78,8 @@ export function MemberFilters({ scope, query, onSubmit, onReset }: MemberFilters
       reported: value('reported'),
       lastLoginFrom: value('lastLoginFrom'),
       lastLoginTo: value('lastLoginTo'),
+      inactiveDays: value('inactiveDays'),
+      dormant: value('dormant'),
       sort: value('sort'),
     };
     const found = validate(filters);
@@ -165,6 +169,14 @@ export function MemberFilters({ scope, query, onSubmit, onReset }: MemberFilters
       {select(
         'reported',
         REPORTED_VALUES.map((value) => ({ value, label: t(`reported.${value}`) })),
+      )}
+      {select(
+        'inactiveDays',
+        INACTIVE_DAYS.map((value) => ({ value, label: t('inactive.option', { value }) })),
+      )}
+      {select(
+        'dormant',
+        DORMANT_VALUES.map((value) => ({ value, label: t(`dormant.${value}`) })),
       )}
       {select(
         'sort',

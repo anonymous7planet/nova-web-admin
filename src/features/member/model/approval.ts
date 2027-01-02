@@ -82,6 +82,18 @@ export interface Review {
   /** 지난번 반려 때와 달라진 항목. 처음 신청이거나 비교할 기록이 없으면 null */
   changedItems?: string[] | null;
   applications: Application[];
+  /** 같은 본인인증으로 만들었던 다른 계정의 기록 */
+  pastAccounts?: PastAccount[];
+  /** 지난 반려 때의 사진 파일 이름 */
+  previousPhotos?: string[];
+}
+
+export interface PastAccount {
+  joinedAt: string;
+  /** 탈퇴하지 않았으면 null */
+  withdrawnAt: string | null;
+  /** 모든 단계, 최근 것부터 */
+  applications: Application[];
 }
 
 export const DECISIONS = ['UPHOLD', 'CHANGE', 'APPROVE', 'RETURN'] as const;

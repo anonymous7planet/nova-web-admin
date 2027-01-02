@@ -392,3 +392,34 @@ it('관리자는 맞선 신청을 승인하고, 서류 위조 사유를 고르�
   await user.click(dialogs().getByRole('button', { name: '맞선 승인' }));
   await waitFor(() => expect(sent).toEqual(['approve']));
 });
+
+it('같은 본인인증의 과거 계정 기록과 지난 반려 때 사진을 보여 준다', async () => {
+  signInAs('ROLE_MANAGER');
+  mockDetail();
+  server.use(
+    mock.post(`${ADMIN}/members/uuid-1/application/open`, () =>
+      HttpResponse.json(
+        ok({
+          editable: false,
+          assignee: null,
+          applications: [application({})],
+          previousPhotos: ['old.jpg'],
+          pastAccounts: [
+            {
+              joinedAt: '2026-01-05T09:00:00',
+              withdrawnAt: '2026-03-10T09:00:00',
+              applications: [application({ status: 'REJECTED', reason: '예전 반려 사유' })],
+            },
+          ],
+        }),
+      ),
+    ),
+    mock.get(`${ADMIN}/members/uuid-1/previous-images/old.jpg`, () => new HttpResponse('x')),
+  );
+  renderAt('/approvals/signup/uuid-1');
+  expect(
+    await screen.findByRole('heading', { name: '과거 계정 (2026-01-05 가입, 2026-03-10 탈퇴)' }),
+  ).toBeInTheDocument();
+  expect(screen.getByText('예전 반려 사유')).toBeInTheDocument();
+  expect(await screen.findByRole('img', { name: '지난 사진 1' })).toBeInTheDocument();
+});

@@ -20,7 +20,10 @@ export function ApplicationHistory({
     <Card as="section" title={title ?? t('review.history')}>
       <ul className="flex flex-col gap-4">
         {applications.map((a) => (
-          <li key={a.attemptNo} className="border-b pb-4 last:border-0 last:pb-0">
+          <li
+            key={`${a.attemptNo}-${a.appliedAt}`}
+            className="border-b pb-4 last:border-0 last:pb-0"
+          >
             <Rows
               items={[
                 [t('review.attempt'), t('review.again', { value: a.attemptNo })],
