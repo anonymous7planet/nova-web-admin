@@ -1,6 +1,7 @@
+import { tokenStore } from '@/shared/auth/tokenStore';
 import { screen, waitFor, within } from '@testing-library/react';
 import { http as mock, HttpResponse } from 'msw';
-import { fail, ok } from '@/test/msw/fixtures';
+import { fail, ok, accessTokenOf, tokenInfo } from '@/test/msw/fixtures';
 import { API } from '@/test/msw/handlers';
 import { server } from '@/test/msw/server';
 import { renderWithProviders } from '@/test/render';
@@ -115,5 +116,44 @@ describe('설문 통계', () => {
     mockApi();
     await user.click(screen.getByRole('button', { name: '다시 시도' }));
     expect(await screen.findByText('돈은 어떻게 쓰나요?')).toBeInTheDocument();
+  });
+});
+
+describe('주관식 문항의 답', () => {
+  const textQuestion = {
+    questionId: 3,
+    category: 'LIFE',
+    categoryName: '살고 싶은 삶',
+    question: '어디에서 살고 싶나요?',
+    visible: true,
+    answers: 7,
+    hidden: false,
+    type: 'TEXT',
+    choices: [],
+  };
+  const signIn = (role: string) =>
+    tokenStore.setTokens({ ...tokenInfo(), accessToken: accessTokenOf(role) });
+
+  it('관리자 이상은 "답변 보기"로 읽는다', async () => {
+    signIn('ROLE_ADMIN');
+    mockApi([textQuestion]);
+    server.use(
+      mock.get(`${URL}/3/texts`, () =>
+        HttpResponse.json(
+          ok({ content: [{ text: '바닷가' }], page: 0, size: 20, totalElements: 1, totalPages: 1 }),
+        ),
+      ),
+    );
+    const { user } = renderWithProviders(<SurveyStatisticsPage />);
+    await user.click(await screen.findByRole('button', { name: '답변 보기' }));
+    expect(await screen.findByText('바닷가')).toBeInTheDocument();
+  });
+
+  it('매니저에게는 "답변 보기"가 없다', async () => {
+    signIn('ROLE_MANAGER');
+    mockApi([textQuestion]);
+    renderWithProviders(<SurveyStatisticsPage />);
+    await screen.findByRole('region', { name: '어디에서 살고 싶나요?' });
+    expect(screen.queryByRole('button', { name: '답변 보기' })).not.toBeInTheDocument();
   });
 });

@@ -67,9 +67,9 @@ describe('팝업·배너 입력 규칙', () => {
     [button('/\\example.com'), [['linkUrl', LINK]]],
     [button('javascript:alert(1)'), [['linkUrl', LINK]]],
     // 순서
-    [{ sortOrder: '9999' }, []],
-    [{ sortOrder: '10000' }, [['sortOrder', 'display:form.sortRange']]],
-    [{ sortOrder: '-1' }, [['sortOrder', 'display:form.sortRange']]],
+    [{ sortOrder: '10' }, []],
+    [{ sortOrder: '11' }, [['sortOrder', 'validation.select']]],
+    [{ sortOrder: '' }, [['sortOrder', 'validation.select']]],
   ])('%j → %j', (overrides, issues) => {
     expect(issuesOf(overrides)).toEqual(issues);
   });
@@ -90,7 +90,7 @@ it('일시는 시간대를 바꾸지 않고 서버 형식으로, 빈 글자는 n
     content: '첫 줄\n둘째 줄',
     titleJa: null,
     linkUrl: null,
-    sortOrder: 0,
+    sortOrder: 1,
   });
   const response: DisplayResponse = {
     ...request,

@@ -18,7 +18,8 @@
     "importance": "중요도",
     "compare": "비교 방법",
     "answered": "답변한 회원",
-    "actions": "관리"
+    "actions": "관리",
+    "type": "유형"
   },
   "category": {
     "MARRIAGE": "결혼관",
@@ -69,16 +70,17 @@
     "editTitle": "설문 문항 수정",
     "createHint": "숨긴 상태로 맨 뒤에 등록됩니다. 내용을 확인한 뒤 공개해 주세요.",
     "editHint": "답변한 회원이 생기면 더는 수정할 수 없습니다.",
-    "fallbackHint": "일본어·중국어를 비우면 한국어로 보입니다.",
     "choices": "보기",
-    "choicesHint": "2~4개를 회원에게 보여 줄 순서대로 입력해 주세요. 일본어·중국어를 비우면 한국어로 보입니다.",
+    "choicesHint": "2~4개를 회원에게 보여 줄 순서대로, 네 언어를 모두 입력해 주세요.",
     "addChoice": "보기 추가",
     "removeChoice": "보기 {{no}} 삭제",
     "duplicated": "같은 보기가 있습니다.",
     "selectCategory": "분류 선택",
     "create": "등록",
     "created": "숨긴 상태로 등록했습니다. 확인한 뒤 공개해 주세요.",
-    "updated": "수정했습니다."
+    "updated": "수정했습니다.",
+    "languageHint": "네 언어를 모두 입력해 주세요.",
+    "textAnswerHint": "200자까지 글로 답합니다."
   },
   "order": {
     "hint": "0~999999, 작은 수를 먼저 묻습니다. 10과 20 사이로 옮기려면 15를 입력해 주세요.",
@@ -108,8 +110,13 @@
     "description": "맞선 설문의 문항별 답변입니다. 회원에게 묻는 순서대로 나오고, 누가 골랐는지는 알 수 없습니다.",
     "summary": "{{category}} · 답변 {{value}}명",
     "people": "{{value}}명",
-    "hidden": "답변이 5개가 되면 볼 수 있어요."
+    "hidden": "답변이 5개가 되면 볼 수 있어요.",
+    "viewTexts": "답변 보기"
   },
   "shown": "공개했습니다.",
-  "hidden": "숨겼습니다."
+  "hidden": "숨겼습니다.",
+  "type": {
+    "CHOICE": "객관식",
+    "TEXT": "주관식"
+  }
 }

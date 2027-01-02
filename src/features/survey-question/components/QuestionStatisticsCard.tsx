@@ -5,14 +5,17 @@
  * @example <QuestionStatisticsCard question={question} />
  */
 import { useTranslation } from 'react-i18next';
+import { usePermission } from '@/shared/auth/usePermission';
 import { useFormatter } from '@/shared/hooks/useFormatter';
 import { Card } from '@/shared/ui/Card';
 import type { SurveyQuestionStatistics } from '../model/types';
 import { QuestionStatusBadge } from './QuestionStatusBadge';
+import { TextAnswersButton } from './TextAnswersButton';
 
 export function QuestionStatisticsCard({ question }: { question: SurveyQuestionStatistics }) {
   const { t } = useTranslation('surveyQuestion');
   const f = useFormatter();
+  const canReadTexts = usePermission('survey:edit');
   const percent = (rate: number) => f.percent(rate / 100, 1);
 
   return (
@@ -29,6 +32,10 @@ export function QuestionStatisticsCard({ question }: { question: SurveyQuestionS
         <p className="rounded-lg bg-muted px-4 py-6 text-center text-sm text-muted-foreground">
           {t('statistics.hidden')}
         </p>
+      ) : question.type === 'TEXT' ? (
+        canReadTexts && (
+          <TextAnswersButton questionId={question.questionId} question={question.question} />
+        )
       ) : (
         <ol className="flex flex-col gap-3 text-sm">
           {question.choices.map(({ choiceNo, text, count, rate }) => (

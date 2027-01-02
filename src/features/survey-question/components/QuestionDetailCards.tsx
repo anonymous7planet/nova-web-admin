@@ -18,12 +18,19 @@ export interface QuestionDetailCardsProps {
 
 export function QuestionDetailCards({ question, canEdit }: QuestionDetailCardsProps) {
   const { t } = useTranslation('surveyQuestion');
+  const isText = question.type === 'TEXT';
   const settings = [
     [t('field.questionId'), question.questionId],
     [t('field.category'), question.categoryName],
+    [t('field.type'), t(`type.${question.type}`)],
     [t('field.sortOrder'), question.sortOrder],
-    [t('field.importance'), t(`importance.${question.importance as 1 | 2 | 3}`)],
-    [t('field.compare'), t(`matching.${question.compare}`)],
+    // 주관식은 소개 점수에 쓰지 않는다
+    ...(isText
+      ? []
+      : [
+          [t('field.importance'), t(`importance.${question.importance as 1 | 2 | 3}`)] as const,
+          [t('field.compare'), t(`matching.${question.compare}`)] as const,
+        ]),
     [t('field.answered'), t(`answered.${question.answered}`)],
   ] as const;
 
@@ -41,7 +48,7 @@ export function QuestionDetailCards({ question, canEdit }: QuestionDetailCardsPr
         {canEdit && (
           <div className="mt-4 flex flex-wrap gap-2">
             <OrderButton question={question} />
-            <MatchingButton question={question} />
+            {!isText && <MatchingButton question={question} />}
           </div>
         )}
       </Card>
