@@ -53,7 +53,7 @@ describe('화면 오류', () => {
     );
     renderApp('/');
     expect(
-      await screen.findByRole('heading', { name: '페이지를 표시할 수 없습니다.' }),
+      await screen.findByRole('heading', { name: '앗, 별 사이에서 길을 잃었어요' }),
     ).toBeInTheDocument();
   });
 });
@@ -283,7 +283,7 @@ describe('관리자 화면 흐름', () => {
   it('없는 주소와 /error 는 같은 화면이고, 로그인했으면 메뉴가 보인다', async () => {
     signedIn();
     const { router } = renderApp('/nope');
-    const title = { name: '페이지를 표시할 수 없습니다.' };
+    const title = { name: '앗, 별 사이에서 길을 잃었어요' };
     expect(await screen.findByRole('heading', title)).toBeInTheDocument();
     expect(await screen.findByRole('navigation', { name: '메뉴' })).toBeInTheDocument();
     expect(screen.queryByText('404')).not.toBeInTheDocument();
@@ -299,7 +299,7 @@ describe('관리자 화면 흐름', () => {
   it('로그인하지 않았으면 오류 화면에 메뉴가 없다', async () => {
     renderApp('/nope');
     expect(
-      await screen.findByRole('heading', { name: '페이지를 표시할 수 없습니다.' }),
+      await screen.findByRole('heading', { name: '앗, 별 사이에서 길을 잃었어요' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: '메뉴' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /문의 번호/ })).not.toBeInTheDocument();
