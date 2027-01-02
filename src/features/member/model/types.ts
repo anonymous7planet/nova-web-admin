@@ -36,10 +36,14 @@ export interface MemberSummary {
   birthDate: string | null;
   joinedAt: string;
   lastLoginAt: string | null;
+  /** 마지막 접속 일시 (자동 로그인 포함, 하루 한 번 갱신) */
+  lastAccessAt?: string | null;
+  /** 휴면이 된 일시. 휴면이 아니면 null. 로그인하면 풀린다 */
+  dormantAt?: string | null;
   reportCount: number | null;
   approval: SignupApproval;
-  /** 소개팅/맞선을 켠 정상 회원만. 받는 중, 필수 항목이 모자라 제외 */
-  introductionState?: 'RECEIVING' | 'INCOMPLETE' | null;
+  /** 소개팅/맞선을 켠 정상 회원만. 받는 중, 7일 이상 미접속이라 제외, 필수 항목이 모자라 제외 */
+  introductionState?: 'RECEIVING' | 'INACTIVE' | 'INCOMPLETE' | null;
   /** 받은 친구 요청의 수락률 (%). 받은 요청이 없으면 null */
   acceptRate?: number | null;
 }

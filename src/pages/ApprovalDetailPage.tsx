@@ -10,6 +10,8 @@ import { toast } from 'sonner';
 import {
   ApplicationHistory,
   ChangedItemsCard,
+  PastAccountsCard,
+  PreviousPhotosCard,
   ApprovalActions,
   AssigneeSelect,
   DecisionForm,
@@ -163,6 +165,10 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
           )}
           {review.data.changedItems && <ChangedItemsCard items={review.data.changedItems} />}
           <ApplicationHistory applications={review.data.applications} />
+          <PastAccountsCard accounts={review.data.pastAccounts ?? []} />
+          {!!review.data.previousPhotos?.length && (
+            <PreviousPhotosCard userUuid={userUuid} fileNames={review.data.previousPhotos} />
+          )}
           <MemberDetailCards member={member.data} compareIdPhoto={stage !== 'signup'} />
           <div className="flex justify-end">
             {/* 올라온 신청은 아래 결정 폼으로만 처리한다 */}

@@ -277,6 +277,32 @@ describe('회원 구분별 목록', () => {
     expect(screen.getByText('40%')).toBeInTheDocument();
   });
 
+  it('미접속 제외와 휴면을 보여 주고, 미접속·휴면 조건을 요청에 담는다', async () => {
+    const requests: Record<string, string>[] = [];
+    server.use(
+      mock.get(MEMBERS, ({ request }) => {
+        requests.push(Object.fromEntries(new URL(request.url).searchParams));
+        const member = memberSummary({
+          introductionState: 'INACTIVE',
+          dormantAt: '2027-01-25T10:00:00',
+          lastAccessAt: '2026-12-20T08:00:00',
+        });
+        return HttpResponse.json(ok(pageOf([member], 0, 1)));
+      }),
+    );
+    const { user } = renderAt('/members/date');
+    const row = within((await screen.findByText('제외 · 미접속')).closest('tr')!);
+    expect(row.getByText('휴면')).toBeInTheDocument();
+    expect(row.getByText('2026-12-20 08:00')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('미접속'), '23일 이상');
+    await user.selectOptions(screen.getByLabelText('휴면'), '휴면만');
+    await user.click(screen.getByRole('button', { name: '검색' }));
+    await waitFor(() =>
+      expect(requests.at(-1)).toMatchObject({ inactiveDays: '23', dormant: 'true' }),
+    );
+  });
+
   it('상세에서 목록으로 가면 보던 구분과 조건으로 돌아온다', async () => {
     mockList();
     mockDetail();

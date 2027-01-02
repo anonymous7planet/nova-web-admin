@@ -17,10 +17,15 @@ const VARIANT = {
 export interface MemberStatusBadgeProps {
   status: MemberStatus;
   approval: SignupApproval;
+  /** 값이 있으면 정상 대신 "휴면" (정지·탈퇴는 그대로) */
+  dormantAt?: string | null;
 }
 
-export function MemberStatusBadge({ status, approval }: MemberStatusBadgeProps) {
+export function MemberStatusBadge({ status, approval, dormantAt }: MemberStatusBadgeProps) {
   const { t } = useTranslation('member');
   if (approval === 'REJECTED') return <Badge variant="danger">{t('status.REJECTED')}</Badge>;
+  if (dormantAt && status === 'NORMAL') {
+    return <Badge variant="warning">{t('status.DORMANT')}</Badge>;
+  }
   return <Badge variant={VARIANT[status]}>{t(`status.${status}`)}</Badge>;
 }

@@ -49,7 +49,11 @@ export default function MemberDetailPage() {
           <div className="detail-head flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold break-all">{nicknameOf(data.summary.nickname)}</h1>
-              <MemberStatusBadge status={data.summary.status} approval={data.summary.approval} />
+              <MemberStatusBadge
+                status={data.summary.status}
+                approval={data.summary.approval}
+                dormantAt={data.summary.dormantAt}
+              />
               {data.purgedAt === null && (
                 <span className="text-sm text-muted-foreground">
                   <ServiceModeText member={data.summary} />

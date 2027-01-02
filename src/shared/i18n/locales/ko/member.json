@@ -39,14 +39,18 @@
     "lastLoginTo": "마지막 로그인 끝",
     "sort": "정렬",
     "introductionState": "소개 상태",
-    "acceptRate": "수락률"
+    "acceptRate": "수락률",
+    "lastAccessAt": "마지막 접속",
+    "inactiveDays": "미접속",
+    "dormant": "휴면"
   },
   "status": {
     "PENDING": "가입 대기",
     "NORMAL": "정상",
     "SUSPENDED": "정지",
     "WITHDRAWN": "탈퇴",
-    "REJECTED": "가입 반려"
+    "REJECTED": "가입 반려",
+    "DORMANT": "휴면"
   },
   "serviceMode": {
     "NONE": "미승인",
@@ -121,7 +125,8 @@
     "rejection": "가입 반려 정보",
     "rejectedAt": "반려 일시",
     "rejectedReason": "반려 사유 (회원에게 보임)",
-    "otherPhotos": "다른 사진"
+    "otherPhotos": "다른 사진",
+    "dormantAt": "휴면 전환"
   },
   "loginProvider": {
     "LOCAL": "이메일",
@@ -375,7 +380,9 @@
       "SMOKING": "흡연",
       "DRINKING": "음주",
       "FAMILY": "가족"
-    }
+    },
+    "previousPhotos": "지난 반려 때 사진",
+    "previousPhoto": "지난 사진 {{number}}"
   },
   "approval": {
     "WAITING": "승인 대기",
@@ -439,7 +446,8 @@
   },
   "introductionState": {
     "RECEIVING": "받는 중",
-    "INCOMPLETE": "제외 · 미완성"
+    "INCOMPLETE": "제외 · 미완성",
+    "INACTIVE": "제외 · 미접속"
   },
   "waiting": {
     "title": "승인 대기 현황",
@@ -451,5 +459,16 @@
     "late": "24시간 넘은 신청 있음",
     "match": "맞선",
     "matchLate": "3일 넘은 신청 있음"
+  },
+  "inactive": {
+    "option": "{{value}}일 이상"
+  },
+  "dormant": {
+    "true": "휴면만",
+    "false": "휴면 제외"
+  },
+  "past": {
+    "withdrawn": "과거 계정 ({{joined}} 가입, {{withdrawn}} 탈퇴)",
+    "active": "다른 계정 ({{joined}} 가입, 이용 중)"
   }
 }

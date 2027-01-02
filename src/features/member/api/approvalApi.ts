@@ -26,6 +26,10 @@ import type { RejectRequest } from '../model/types';
 
 const ADMIN = '/api/member/v1/admin';
 const ofMember = (userUuid: string) => `${ADMIN}/members/${encodeURIComponent(userUuid)}`;
+/** 지난 반려 때 사진의 주소 */
+export const previousImageUrl = (userUuid: string, fileName: string) =>
+  `${ofMember(userUuid)}/previous-images/${encodeURIComponent(fileName)}`;
+
 /** 승인·반려·결정·이의의 앞 주소. 회원가입만 회원 주소 바로 아래다 */
 const ofStage = (stage: ReviewStage, userUuid: string) =>
   stage === 'signup' ? ofMember(userUuid) : `${ofMember(userUuid)}/${stage}-application`;

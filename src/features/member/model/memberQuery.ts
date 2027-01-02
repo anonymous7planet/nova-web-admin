@@ -24,6 +24,10 @@ export const NICKNAME_MAX = 20;
 export const AGE_MAX = 120;
 /** 신고받은 적: 있음, 없음 (기각된 신고도 센다) */
 export const REPORTED_VALUES = ['true', 'false'] as const;
+/** 이 날수 이상 접속하지 않은 회원 */
+export const INACTIVE_DAYS = ['5', '7', '23', '30'] as const;
+/** 휴면: 휴면만, 휴면 아닌 회원만 */
+export const DORMANT_VALUES = ['true', 'false'] as const;
 /** `MemberSortCode`. 빈 값이면 최근 가입 순 */
 export const MEMBER_SORTS = ['LAST_LOGIN', 'REPORT_COUNT'] as const;
 
@@ -45,6 +49,8 @@ export interface MemberQuery {
   /** 직접 로그인한 날짜, 그날 포함. 로그인한 적 없는 회원은 빠진다 */
   lastLoginFrom: string;
   lastLoginTo: string;
+  inactiveDays: string;
+  dormant: string;
   sort: string;
   /** 0부터 */
   page: number;
@@ -65,6 +71,8 @@ export const MEMBER_QUERY_DEFAULTS: MemberQuery = {
   reported: '',
   lastLoginFrom: '',
   lastLoginTo: '',
+  inactiveDays: '',
+  dormant: '',
   sort: '',
   page: 0,
 };
@@ -109,6 +117,8 @@ export function sanitizeMemberQuery(
     reported: oneOf(REPORTED_VALUES, query.reported),
     lastLoginFrom: dateOnly(query.lastLoginFrom),
     lastLoginTo: dateOnly(query.lastLoginTo),
+    inactiveDays: oneOf(INACTIVE_DAYS, query.inactiveDays),
+    dormant: oneOf(DORMANT_VALUES, query.dormant),
     sort: oneOf(MEMBER_SORTS, query.sort),
     page: query.page,
   };
