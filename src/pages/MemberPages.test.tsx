@@ -1028,6 +1028,45 @@ describe('회원 상세의 활동 정보와 비밀번호 초기화', () => {
   const mockActivities = () =>
     server.use(mock.get(`${MEMBERS}/uuid-1/activities`, () => HttpResponse.json(ok(activities))));
 
+  it('승인 기록이 없으면 없다고 알리고, 맞선 승인 기록이 있으면 보여 준다', async () => {
+    signInAs('ROLE_ADMIN');
+    mockDetail();
+    mockActivities();
+    renderAt('/members/uuid-1?tab=approvals');
+    expect(await screen.findByText('승인 기록이 없습니다.')).toBeInTheDocument();
+  });
+
+  it('맞선 승인 기록을 보여 준다', async () => {
+    signInAs('ROLE_ADMIN');
+    mockDetail();
+    server.use(
+      mock.get(`${MEMBERS}/uuid-1/activities`, () =>
+        HttpResponse.json(
+          ok({
+            ...activities,
+            matchApplications: [
+              {
+                attemptNo: 1,
+                status: 'APPROVED',
+                rejectType: null,
+                reason: null,
+                managerOpinion: null,
+                decisionNote: null,
+                appliedAt: '2026-12-01T10:00:00',
+                decidedAt: '2026-12-02T09:00:00',
+                appealContent: null,
+                appealStatus: null,
+              },
+            ],
+          }),
+        ),
+      ),
+    );
+    renderAt('/members/uuid-1?tab=approvals');
+    expect(await screen.findByRole('heading', { name: '맞선 승인 기록' })).toBeInTheDocument();
+    expect(screen.queryByText('승인 기록이 없습니다.')).not.toBeInTheDocument();
+  });
+
   it('활동 정보를 보여 주고, 매니저에게는 설문과 초기화 버튼이 없다', async () => {
     signInAs('ROLE_MANAGER');
     mockDetail(withProvider('LOCAL'));

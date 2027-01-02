@@ -83,46 +83,25 @@ function Cards({
       {sections.includes('preference') && (
         <PreferenceCard preference={data.preference} required={data.preferenceRequired} />
       )}
-      {sections.includes('approvals') && (
-        <>
-          {data.signupApplications.length > 0 && (
-            <ApplicationHistory
-              title={t('activity.signupHistory')}
-              applications={data.signupApplications}
-            />
-          )}
-          {data.datingApplications.length > 0 && (
-            <ApplicationHistory
-              title={t('activity.datingHistory')}
-              applications={data.datingApplications}
-            />
-          )}
-        </>
-      )}
+      {sections.includes('approvals') && <ApprovalCards data={data} />}
       {sections.includes('survey') && (
-        <>
-          {data.surveyAnswers && (
-            <Card as="section" title={t('activity.survey')} className={WIDE}>
-              <Items
-                list={data.surveyAnswers}
-                keyOf={(a) => `${a.answeredOn} ${a.question}`}
-                render={(a) => (
-                  <>
-                    <p className="font-medium">{a.question}</p>
-                    {a.answerText && (
-                      <p className="break-words whitespace-pre-wrap">{a.answerText}</p>
-                    )}
-                    {a.choiceText && <p className="break-words">{a.choiceText}</p>}
-                    <Meta>
-                      {a.choiceNo != null && `${t('activity.choice', { value: a.choiceNo })} · `}
-                      {f.date(a.answeredOn)}
-                    </Meta>
-                  </>
-                )}
-              />
-            </Card>
-          )}
-        </>
+        <Card as="section" title={t('activity.survey')} className={WIDE}>
+          <Items
+            list={data.surveyAnswers ?? []}
+            keyOf={(a) => `${a.answeredOn} ${a.question}`}
+            render={(a) => (
+              <>
+                <p className="font-medium">{a.question}</p>
+                {a.answerText && <p className="break-words whitespace-pre-wrap">{a.answerText}</p>}
+                {a.choiceText && <p className="break-words">{a.choiceText}</p>}
+                <Meta>
+                  {a.choiceNo != null && `${t('activity.choice', { value: a.choiceNo })} · `}
+                  {f.date(a.answeredOn)}
+                </Meta>
+              </>
+            )}
+          />
+        </Card>
       )}
       {sections.includes('counts') && (
         <Card as="section" title={t('activity.counts')}>
@@ -195,6 +174,27 @@ function Cards({
       )}
     </div>
   );
+}
+
+/** 단계별 승인 기록. 하나도 없으면 없다고 알린다 */
+function ApprovalCards({ data }: { data: MemberActivities }) {
+  const { t } = useTranslation('member');
+  const histories = [
+    { title: t('activity.signupHistory'), applications: data.signupApplications },
+    { title: t('activity.datingHistory'), applications: data.datingApplications },
+    { title: t('activity.matchHistory'), applications: data.matchApplications ?? [] },
+  ].filter(({ applications }) => applications.length > 0);
+
+  if (histories.length === 0) {
+    return (
+      <Card as="section" title={t('activity.approvalHistory')} className={WIDE}>
+        <p className="text-sm text-muted-foreground">{t('activity.noApprovals')}</p>
+      </Card>
+    );
+  }
+  return histories.map(({ title, applications }) => (
+    <ApplicationHistory key={title} title={title} applications={applications} />
+  ));
 }
 
 function Items<T>({
