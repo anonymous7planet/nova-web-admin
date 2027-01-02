@@ -1,5 +1,6 @@
 /**
  * 승인 관리 목록: 회원가입·소개팅 승인 (`/approvals/signup`, `/approvals/dating`, 매니저 이상),
+ * 맞선 승인 (`/approvals/match`, 관리자 이상),
  * 반려 승인 요청 (`/approvals/escalations`)·이의 신청 (`/approvals/appeals`, 관리자 이상)
  */
 import { useTranslation } from 'react-i18next';
@@ -7,6 +8,7 @@ import {
   APPLICATION_STATUSES,
   ASSIGNEE_FILTERS,
   ApplicationTable,
+  ESCALATION_STAGES,
   REVIEW_STAGES,
   useApplications,
   type ApplicationStatus,
@@ -20,7 +22,7 @@ import { Pagination } from '@/shared/ui/Pagination';
 import { Select } from '@/shared/ui/Select';
 import { Tabs } from '@/shared/ui/Tabs';
 
-export type ApprovalListKind = 'signup' | 'dating' | 'escalations' | 'appeals';
+export type ApprovalListKind = 'signup' | 'dating' | 'match' | 'escalations' | 'appeals';
 
 const DEFAULTS: { status: string; stage: string; assignee: string; page: number } = {
   status: 'WAITING',
@@ -36,10 +38,13 @@ export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
   const f = useFormatter();
   const canAssign = usePermission('member:assign');
   const { params, set, setPage } = useListParams(DEFAULTS);
-  const status = APPLICATION_STATUSES.find((s) => s === params.status) ?? 'WAITING';
   // 반려 승인 요청·이의 신청은 한 화면에서 단계를 고른다
   const picksStage = kind === 'escalations' || kind === 'appeals';
-  const stage = picksStage ? (REVIEW_STAGES.find((s) => s === params.stage) ?? 'signup') : kind;
+  const stages = kind === 'escalations' ? ESCALATION_STAGES : REVIEW_STAGES;
+  const stage = picksStage ? (stages.find((s) => s === params.stage) ?? 'signup') : kind;
+  // 맞선은 올려 보내는 일이 없다
+  const statuses = APPLICATION_STATUSES.filter((s) => s !== 'ESCALATED' || stage !== 'match');
+  const status = statuses.find((s) => s === params.status) ?? 'WAITING';
   const assignee = ASSIGNEE_FILTERS.find((a) => a === params.assignee);
   const { data, error, refetch } = useApplications(stage, {
     ...(assignee && { assignee }),
@@ -93,7 +98,7 @@ export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
           <Select
             value={stage}
             onChange={(e) => set({ stage: e.target.value })}
-            options={REVIEW_STAGES.map((value) => ({ value, label: t(`review.stage.${value}`) }))}
+            options={stages.map((value) => ({ value, label: t(`review.stage.${value}`) }))}
           />
         </label>
       )}
@@ -116,7 +121,7 @@ export default function ApprovalListPage({ kind }: { kind: ApprovalListKind }) {
           label={t('review.statusLabel')}
           value={status}
           onChange={(value) => set({ status: value })}
-          items={APPLICATION_STATUSES.map((value) => ({
+          items={statuses.map((value) => ({
             value,
             // 받지 못했으면 0 으로 보이지 않게 건수를 뺀다
             label: data

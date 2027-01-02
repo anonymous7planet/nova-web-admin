@@ -1,5 +1,6 @@
 /**
- * 심사 상세 (`/approvals/signup/:userUuid`, `/approvals/dating/:userUuid`, 매니저 이상)
+ * 심사 상세 (`/approvals/signup/:userUuid`, `/approvals/dating/:userUuid`, 매니저 이상.
+ * `/approvals/match/:userUuid`, 관리자 이상)
  *
  * 열면 30분 동안 담당이 된다. 올라온 반려 결정과 이의 처리는 관리자 이상.
  */
@@ -74,7 +75,7 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
     const key = accept ? 'accept' : 'decline';
     const confirmed = await dialog.confirm({
       title: t(`review.${key}.title`),
-      message: t(`review.${key}.${stage === 'dating' ? 'datingMessage' : 'message'}`),
+      message: t(`review.${key}.${stage === 'signup' ? 'message' : `${stage}Message`}`),
       confirmText: t(`review.${key}.action`),
     });
     if (!confirmed) return;
@@ -162,7 +163,7 @@ export default function ApprovalDetailPage({ stage }: { stage: ReviewStage }) {
           )}
           {review.data.changedItems && <ChangedItemsCard items={review.data.changedItems} />}
           <ApplicationHistory applications={review.data.applications} />
-          <MemberDetailCards member={member.data} compareIdPhoto={stage === 'dating'} />
+          <MemberDetailCards member={member.data} compareIdPhoto={stage !== 'signup'} />
           <div className="flex justify-end">
             {/* 올라온 신청은 아래 결정 폼으로만 처리한다 */}
             {review.data.editable &&

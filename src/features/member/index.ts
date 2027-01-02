@@ -27,7 +27,12 @@ export {
   useReview,
 } from './hooks/useApprovals';
 export type { ApplicationStatus, ReviewStage } from './model/approval';
-export { APPLICATION_STATUSES, ASSIGNEE_FILTERS, REVIEW_STAGES } from './model/approval';
+export {
+  APPLICATION_STATUSES,
+  ASSIGNEE_FILTERS,
+  ESCALATION_STAGES,
+  REVIEW_STAGES,
+} from './model/approval';
 export { AssigneeSelect } from './components/AssigneeSelect';
 export { MemberTabs } from './components/MemberTabs';
 export { PasswordResetAction } from './components/PasswordResetAction';

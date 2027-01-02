@@ -1,12 +1,21 @@
 /** 가입 심사 타입 (nova-api member 서비스 `SignupApprovalDto` 와 1:1) */
 import type { RejectType } from './types';
 
-/** 심사 단계. 맞선은 서버가 아직 없다 */
-/** 심사 목표 시간 (24시간). 넘으면 빨갛게 보인다 */
-export const LATE_MS = 24 * 60 * 60 * 1000;
-
-export const REVIEW_STAGES = ['signup', 'dating'] as const;
+/** 심사 단계. 맞선은 관리자 이상만 심사한다 */
+export const REVIEW_STAGES = ['signup', 'dating', 'match'] as const;
 export type ReviewStage = (typeof REVIEW_STAGES)[number];
+
+/** 매니저가 30일·영구 반려를 올릴 수 있는 단계. 맞선은 관리자가 바로 결정한다 */
+export const ESCALATION_STAGES: readonly ReviewStage[] = ['signup', 'dating'];
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/** 심사 목표 시간. 넘으면 빨갛게 보인다 */
+export const LATE_MS: Record<ReviewStage, number> = {
+  signup: 24 * HOUR_MS,
+  dating: 24 * HOUR_MS,
+  match: 72 * HOUR_MS,
+};
 
 export const APPLICATION_STATUSES = ['WAITING', 'ESCALATED', 'APPROVED', 'REJECTED'] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number] | 'CANCELLED';

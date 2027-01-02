@@ -119,14 +119,16 @@ describe('역할별 메뉴 권한', () => {
     expect(screen.queryAllByRole('link', { name: '맞선 회원', hidden: true })).toHaveLength(count);
   });
 
-  it.each(['/manual-matchings', '/members/uuid-1/matching-candidates', '/members/match'])(
-    '매니저가 관리자 이상 주소(%s)로 바로 들어오면 권한 안내를 보여 준다',
-    async (path) => {
-      signedInAs('ROLE_MANAGER');
-      renderApp(path);
-      expect(await screen.findByText(/권한이 없/)).toBeInTheDocument();
-    },
-  );
+  it.each([
+    '/manual-matchings',
+    '/members/uuid-1/matching-candidates',
+    '/members/match',
+    '/approvals/match',
+  ])('매니저가 관리자 이상 주소(%s)로 바로 들어오면 권한 안내를 보여 준다', async (path) => {
+    signedInAs('ROLE_MANAGER');
+    renderApp(path);
+    expect(await screen.findByText(/권한이 없/)).toBeInTheDocument();
+  });
 
   it.each([
     ['ROLE_SYSTEM', 1],

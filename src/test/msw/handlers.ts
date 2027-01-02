@@ -37,6 +37,9 @@ export const handlers = [
   http.get(API('/api/member/v1/admin/signup-applications'), () =>
     HttpResponse.json(null, { status: 404 }),
   ),
+  http.get(API('/api/member/v1/admin/match-applications'), () =>
+    HttpResponse.json(null, { status: 404 }),
+  ),
   http.get(API('/api/member/v1/admin/todos'), () =>
     HttpResponse.json(
       ok({

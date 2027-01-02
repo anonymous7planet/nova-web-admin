@@ -94,7 +94,7 @@ export function ApplicationTable({
               className={cn(
                 'whitespace-nowrap',
                 row.status === 'WAITING' &&
-                  now - new Date(row.appliedAt).getTime() > LATE_MS &&
+                  now - new Date(row.appliedAt).getTime() > LATE_MS[stage] &&
                   'font-semibold text-danger',
               )}
             >

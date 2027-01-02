@@ -129,6 +129,21 @@ export const routes: RouteObject[] = [
                     ],
                   },
                   {
+                    element: <RequirePermission permission="member:viewMatch" />,
+                    children: [
+                      {
+                        path: '/approvals/match',
+                        handle: titled('nav.matchApprovals'),
+                        lazy: () => approvalListOf('match'),
+                      },
+                      {
+                        path: '/approvals/match/:userUuid',
+                        handle: titled('pageTitle.approval'),
+                        lazy: () => approvalDetailOf('match'),
+                      },
+                    ],
+                  },
+                  {
                     element: <RequirePermission permission="member:rejectFinal" />,
                     children: [
                       {
