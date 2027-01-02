@@ -2,6 +2,9 @@
 import type { RejectType } from './types';
 
 /** 심사 단계. 맞선은 서버가 아직 없다 */
+/** 심사 목표 시간 (24시간). 넘으면 빨갛게 보인다 */
+export const LATE_MS = 24 * 60 * 60 * 1000;
+
 export const REVIEW_STAGES = ['signup', 'dating'] as const;
 export type ReviewStage = (typeof REVIEW_STAGES)[number];
 
